@@ -32,15 +32,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Literal, Optional
+from typing import Literal, Optional
 
 from libs.bases import char_wiki_tags, extract_tagged_contents
-from libs.kb import citations as cit
 from libs.kb.query import (
     KB,
     Ambiguous,
-    Resolved,
-    char_appearances,
     event_chars,
     get_card,
     relations_for_entity,
@@ -72,16 +69,32 @@ class Finding:
 # --- wiki parsing ---------------------------------------------------
 
 
+# Tag bodies the audit greps across as one "page text" haystack — used
+# by entity_diff and relation_navigation. Built once at parse time so
+# every pass shares the same string.
+_HAYSTACK_TAGS: tuple[str, ...] = (
+    "相关角色", "详细介绍", "剧情高光", "战斗表现",
+    "trivia", "简要介绍", "角色点评", "相关活动",
+)
+# Tags whose body is a per-line list (`name: description`); pre-parsed
+# at parse_wiki time so passes don't re-split it.
+_BULLETED_TAGS: tuple[str, ...] = ("相关角色", "相关活动")
+
+
 @dataclass(frozen=True)
 class ParsedWiki:
-    """The wiki page split into its tags, plus the source text for any
-    pass that needs to grep across tag boundaries."""
+    """The wiki page split into its tags, plus a precomputed text
+    haystack (`相关角色` + body tags joined) and per-tag bullet lists
+    for the tag-list sections. `parse_wiki` populates everything once
+    so the five passes don't recompute."""
 
     path: str
     text: str
     tags: dict[str, str]
     char_id: Optional[str]
     name: Optional[str]
+    haystack: str = ""
+    bulleted: dict[str, list[str]] = field(default_factory=dict)
 
 
 def parse_wiki(path: Path, text: str) -> ParsedWiki:
@@ -93,12 +106,16 @@ def parse_wiki(path: Path, text: str) -> ParsedWiki:
         bodies = extract_tagged_contents(text, t)
         if bodies:
             tags[t] = bodies[0].strip()
+    haystack = "\n".join(tags.get(t, "") for t in _HAYSTACK_TAGS)
+    bulleted = {t: _bulleted_lines(tags.get(t, "")) for t in _BULLETED_TAGS}
     return ParsedWiki(
         path=str(path),
         text=text,
         tags=tags,
         char_id=(tags.get("ID") or "").strip() or None,
         name=(tags.get("名称") or "").strip() or None,
+        haystack=haystack,
+        bulleted=bulleted,
     )
 
 
@@ -139,9 +156,12 @@ def parse_claims(text: str, *, section: str) -> list[ParsedClaim]:
     until the next numbered item (collecting any `>` blockquote and
     inline `(出自:…)` along the way).
 
-    A sub-bulleted item like `   - 在核心城内…` inside a numbered
-    block also becomes one claim — this matches `<战斗表现>` shape
-    where the parent is a category and each `-` is a separate citation.
+    Sub-bullet behaviour is *section-conditional*. In `<战斗表现>` the
+    numbered parent is a category and each `-` line is its own claim
+    with its own citation, so we split. Elsewhere (`<剧情高光>` /
+    `<trivia>`) the `-` lines are continuation of the parent's narrative
+    and should not be split out — splitting there leaves the parent's
+    citation orphaned.
     """
     if not text:
         return []
@@ -149,6 +169,7 @@ def parse_claims(text: str, *, section: str) -> list[ParsedClaim]:
     blocks: list[tuple[Optional[int], list[str]]] = []
     current: list[str] = []
     current_idx: Optional[int] = None
+    split_sub_bullets = section == "战斗表现"
 
     def _flush() -> None:
         if current:
@@ -157,16 +178,17 @@ def parse_claims(text: str, *, section: str) -> list[ParsedClaim]:
     counter = 0
     for line in lines:
         m_num = _NUMBERED_ITEM_RE.match(line)
-        m_bul = _BULLET_ITEM_RE.match(line) if current_idx is not None else None
+        m_bul = (
+            _BULLET_ITEM_RE.match(line)
+            if split_sub_bullets and current_idx is not None
+            else None
+        )
         if m_num:
             _flush()
             counter += 1
             current_idx = counter
             current = [line[m_num.end():]]
         elif m_bul:
-            # Sub-bullet under a numbered parent: open a new claim for
-            # each `-` line so claims with multiple citations don't get
-            # collapsed.
             _flush()
             counter += 1
             current_idx = counter
@@ -252,7 +274,7 @@ def pass_xref(wiki: ParsedWiki, kb: KB) -> list[Finding]:
     The `<相关角色>` and `<相关活动>` sections list one entity per line,
     typically `名称：描述`. We split on `：` / `:` and take the prefix."""
     findings: list[Finding] = []
-    for line in _bulleted_lines(wiki.tags.get("相关角色", "")):
+    for line in wiki.bulleted.get("相关角色", []):
         name = line.split("：", 1)[0].split(":", 1)[0].strip()
         if not name:
             continue
@@ -269,7 +291,7 @@ def pass_xref(wiki: ParsedWiki, kb: KB) -> list[Finding]:
                 message=f"`{name}` does not resolve to a known operator",
                 detail={"name": name},
             ))
-    for line in _bulleted_lines(wiki.tags.get("相关活动", "")):
+    for line in wiki.bulleted.get("相关活动", []):
         name = line.split("：", 1)[0].split(":", 1)[0].strip()
         if not name:
             continue
@@ -319,18 +341,13 @@ def pass_entity_diff(wiki: ParsedWiki, kb: KB) -> list[Finding]:
     if not wiki.char_id:
         return findings
     related_events = []
-    for line in _bulleted_lines(wiki.tags.get("相关活动", "")):
+    for line in wiki.bulleted.get("相关活动", []):
         name = line.split("：", 1)[0].split(":", 1)[0].strip()
         if not name:
             continue
         res = resolve_event(kb, name)
         if res.kind == "resolved":
             related_events.append((name, res.event_id))
-
-    page_haystack = "\n".join(
-        wiki.tags.get(t, "") for t in
-        ("相关角色", "详细介绍", "剧情高光", "战斗表现", "trivia", "简要介绍", "角色点评")
-    )
 
     # Dedup by (char_id, event_id) — `event_chars` returns one row per
     # stage where the char speaks, but the finding is event-scoped:
@@ -346,7 +363,7 @@ def pass_entity_diff(wiki: ParsedWiki, kb: KB) -> list[Finding]:
             if mf is None:
                 continue
             display = mf.get("name") or a.char_id
-            if display and display in page_haystack:
+            if display and display in wiki.haystack:
                 continue
             key = (a.char_id, eid)
             lines = a.spoke_lines or 0
@@ -434,11 +451,11 @@ def pass_relation_navigation(wiki: ParsedWiki, kb: KB) -> list[Finding]:
     findings: list[Finding] = []
     if not wiki.char_id:
         return findings
-    page_names: set[str] = set()
-    for line in _bulleted_lines(wiki.tags.get("相关角色", "")):
-        name = line.split("：", 1)[0].split(":", 1)[0].strip()
-        if name:
-            page_names.add(name)
+    page_names: set[str] = {
+        line.split("：", 1)[0].split(":", 1)[0].strip()
+        for line in wiki.bulleted.get("相关角色", [])
+    }
+    page_names.discard("")
 
     bake_rows = relations_for_entity(kb, wiki.char_id)
     bake_tail_names: set[str] = set()
@@ -456,22 +473,16 @@ def pass_relation_navigation(wiki: ParsedWiki, kb: KB) -> list[Finding]:
             detail={"name": name, "page_section": "相关角色"},
         ))
 
-    # page_missing — bake has tails the page never names
+    # page_missing — bake has tails not named in <相关角色>. We narrow
+    # the check to that one tag (not the whole haystack): a tail
+    # mentioned only inside `<剧情高光>` prose isn't *asserted* as a
+    # related-char by the wiki, so the bake-vs-page contract still
+    # holds and the auditor should see the omission.
     for name in sorted(bake_tail_names - page_names):
-        # Suppress non-character tails (org, location, etc.) — the
-        # current bake doesn't tell us the tail's entity_type so we
-        # approximate by checking the page haystack; if the name shows
-        # up anywhere on the page, treat as covered.
-        haystack = "\n".join(wiki.tags.get(t, "") for t in
-                              ("相关角色", "详细介绍", "剧情高光",
-                               "战斗表现", "相关活动", "trivia",
-                               "简要介绍", "角色点评"))
-        if name in haystack:
-            continue
         findings.append(Finding(
             pass_name="relation_navigation", severity="info",
             code="page_missing",
-            message=f"relation bake asserts an edge to `{name}` but it does not appear on the page",
+            message=f"relation bake asserts an edge to `{name}` but it is not listed in <相关角色>",
             detail={"name": name},
         ))
 

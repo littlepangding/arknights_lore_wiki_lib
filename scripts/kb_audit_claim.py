@@ -27,100 +27,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import asdict, fields, is_dataclass
 from pathlib import Path
-from typing import Optional
 
 from libs.bases import set_llm_archive_dir, try_get_value
 from libs.kb import audit_claim as audit_claim_lib
 from libs.kb import paths, query, source_pack
-from libs.llm_clients import make_client
-
-
-def _build_client(args: argparse.Namespace):
-    """Mirrors `kb_summarize._build_client` — same precedence rules so
-    a keys.json that works for one bake works for the auditor too."""
-    backend = args.llm or try_get_value("llm_backend", "cli")
-
-    def _resolve_model(specific_key: str) -> Optional[str]:
-        return args.model or try_get_value(specific_key)
-
-    if backend == "cli":
-        kwargs = {}
-        cli_path = try_get_value("gemini_cli_path")
-        if cli_path:
-            kwargs["cli_path"] = cli_path
-        model = _resolve_model("llm_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("cli", **kwargs), backend
-
-    if backend == "gai":
-        from google import genai  # type: ignore[import-not-found]
-
-        api_key = try_get_value("genai_api_key")
-        if not api_key:
-            raise SystemExit("--llm gai requires `genai_api_key` in keys.json")
-        kwargs = {"gai_client": genai.Client(api_key=api_key)}
-        model = _resolve_model("gai_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("gai", **kwargs), backend
-
-    if backend == "claude":
-        kwargs = {}
-        cli_path = try_get_value("claude_cli_path")
-        if cli_path:
-            kwargs["cli_path"] = cli_path
-        model = _resolve_model("claude_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("claude", **kwargs), backend
-
-    raise SystemExit(f"unknown --llm backend: {backend!r}")
-
-
-def _serialize(obj):
-    if is_dataclass(obj):
-        return {k: _serialize(v) for k, v in asdict(obj).items()}
-    if isinstance(obj, (list, tuple)):
-        return [_serialize(x) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _serialize(v) for k, v in obj.items()}
-    return obj
-
-
-def _load_pack_from_file(path: Path) -> source_pack.SourcePack:
-    """Rebuild a SourcePack from its JSON dict. Keeps the recheck step
-    cheap (no KB reload) when the agent has frozen a pack to disk and
-    wants the auditor to consume *exactly* that material."""
-    raw = json.loads(path.read_text(encoding="utf-8"))
-
-    def _rebuild(cls, d):
-        kwargs = {}
-        for f in fields(cls):
-            v = d.get(f.name)
-            if v is None:
-                kwargs[f.name] = None
-                continue
-            if f.name == "candidate_stages":
-                kwargs[f.name] = tuple(source_pack.StageRef(**x) for x in v)
-            elif f.name == "handbook":
-                kwargs[f.name] = tuple(source_pack.HandbookSection(**x) for x in v)
-            elif f.name == "relation_hints":
-                kwargs[f.name] = tuple(source_pack.RelationHint(**x) for x in v)
-            elif f.name == "unresolved":
-                kwargs[f.name] = tuple(source_pack.UnresolvedRef(**x) for x in v)
-            elif f.name == "claimed_source":
-                hints = tuple(source_pack.ResolvedHint(**h) for h in v.get("hints", []))
-                kwargs[f.name] = source_pack.ClaimedSourceParse(raw=v["raw"], hints=hints)
-            elif f.name in ("char_aliases", "char_family", "warnings"):
-                kwargs[f.name] = tuple(v)
-            else:
-                kwargs[f.name] = v
-        return cls(**kwargs)
-
-    return _rebuild(source_pack.SourcePack, raw)
+from libs.kb._io import serialize_for_json
+from libs.llm_clients import add_llm_args, build_client_from_args
 
 
 def _build_pack_from_args(args: argparse.Namespace) -> source_pack.SourcePack:
@@ -157,16 +70,13 @@ def main() -> int:
     parser.add_argument("--max-stages", type=int, default=source_pack.DEFAULT_MAX_STAGES)
     parser.add_argument("--max-stage-chars", type=int, default=source_pack.DEFAULT_MAX_STAGE_CHARS)
 
-    parser.add_argument("--llm", choices=["cli", "gai", "claude"], default="")
-    parser.add_argument("--model", default="")
+    add_llm_args(parser)
 
     parser.add_argument("--dry-run", action="store_true",
                         help="Build the prompt + print the would-be cost; no LLM call.")
     parser.add_argument("--show-prompt", action="store_true",
                         help="Print the user prompt before the verdict JSON.")
 
-    parser.add_argument("--archive-dir", default="")
-    parser.add_argument("--no-archive", action="store_true")
     parser.add_argument("--kb-root", default="")
     parser.add_argument("--summaries-root", default="")
 
@@ -178,7 +88,8 @@ def main() -> int:
         parser.error("either --pack-file or --claim is required.")
 
     if args.pack_file:
-        pack = _load_pack_from_file(Path(args.pack_file))
+        raw = json.loads(Path(args.pack_file).read_text(encoding="utf-8"))
+        pack = source_pack.from_json_dict(raw)
     else:
         pack = _build_pack_from_args(args)
 
@@ -215,14 +126,14 @@ def main() -> int:
         archive_dir = try_get_value("llm_archive_path", "llm_archive")
     set_llm_archive_dir(archive_dir)
 
-    client, backend = _build_client(args)
+    client, backend = build_client_from_args(args)
 
     verdict = audit_claim_lib.audit_claim(
         pack, client, model=args.model or None, backend_label=backend
     )
 
     print(json.dumps({
-        "verdict": _serialize(verdict),
+        "verdict": serialize_for_json(verdict),
         "pack_summary": {
             "char_id": pack.char_id,
             "char_name": pack.char_name,

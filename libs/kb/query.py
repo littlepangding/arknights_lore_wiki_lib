@@ -250,6 +250,14 @@ class KB:
     # loads cleanly.
     cooccurrence: list[dict] = field(default_factory=list)
     relations: list[dict] = field(default_factory=list)
+    # Read-through caches for the hot disk-read paths the source_pack
+    # builder hits per-claim. The audit orchestrator runs `build_source_pack`
+    # ~N claims × ~M stages × ~handbook_files times against the same KB;
+    # without caching that's thousands of cold reads per page audit.
+    # Sentinel for "we tried and the file isn't there" is the empty tuple
+    # below; missing key means "we haven't tried yet."
+    _stage_text_cache: dict[tuple[str, int], Optional[str]] = field(default_factory=dict)
+    _char_section_cache: dict[tuple[str, str], Optional[str]] = field(default_factory=dict)
 
 
 def load_kb(
@@ -394,11 +402,33 @@ def get_stage_meta(kb: KB, event_id: str, stage_idx: int) -> dict | None:
 
 
 def get_stage_text(kb: KB, event_id: str, stage_idx: int) -> str | None:
+    """Cached read of the stage chunk's text. `None` for "no such stage"
+    or "stage file missing"; the cache records the negative so the audit
+    orchestrator doesn't re-stat the path per claim."""
+    key = (event_id, stage_idx)
+    if key in kb._stage_text_cache:
+        return kb._stage_text_cache[key]
     s = get_stage_meta(kb, event_id, stage_idx)
     if not s:
+        kb._stage_text_cache[key] = None
         return None
     p = paths.event_dir(kb.root, event_id) / s["file"]
-    return p.read_text(encoding="utf-8") if p.is_file() else None
+    text = p.read_text(encoding="utf-8") if p.is_file() else None
+    kb._stage_text_cache[key] = text
+    return text
+
+
+def read_char_section_cached(kb: KB, char_id: str, section: str) -> str | None:
+    """Cached read of `chars/<id>/<section>.txt`. Same motivation as
+    `get_stage_text` — `_collect_handbook` is called per-claim and reads
+    the same files repeatedly. `None` for missing files."""
+    key = (char_id, section)
+    if key in kb._char_section_cache:
+        return kb._char_section_cache[key]
+    p = paths.char_section_path(kb.root, char_id, section)  # type: ignore[arg-type]
+    text = p.read_text(encoding="utf-8") if p.is_file() else None
+    kb._char_section_cache[key] = text
+    return text
 
 
 # --- character data ----------------------------------------------------

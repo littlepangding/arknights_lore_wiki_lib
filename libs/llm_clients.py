@@ -247,3 +247,87 @@ def make_client(backend: str = "cli", **kwargs) -> LLMClient:
     if backend == "claude":
         return ClaudeCLIClient(**kwargs)
     raise ValueError(f"unknown llm backend: {backend!r}")
+
+
+def build_client_from_args(args) -> tuple[LLMClient, str]:
+    """Construct an `LLMClient` from an argparse namespace + keys.json.
+
+    `args` must carry `.llm` (one of "cli"/"gai"/"claude"/"") and
+    `.model` (str). Backend defaults to `keys.json::llm_backend` then
+    `"cli"`. Model resolution is asymmetric per backend so a shared
+    `llm_model` key in keys.json doesn't leak gemini model names into
+    claude / vice versa.
+
+    Hoisted out of the per-script `_build_client` clones in
+    `kb_summarize.py` / `kb_relations.py` / `kb_audit_claim.py` /
+    `kb_audit_wiki.py` — the rules were identical and drifting.
+    """
+    # Imported here to avoid a circular import (bases imports from this module).
+    from libs.bases import try_get_value
+
+    backend = args.llm or try_get_value("llm_backend", "cli")
+
+    def _resolve_model(specific_key: str) -> Optional[str]:
+        return args.model or try_get_value(specific_key)
+
+    if backend == "cli":
+        kwargs: dict = {}
+        cli_path = try_get_value("gemini_cli_path")
+        if cli_path:
+            kwargs["cli_path"] = cli_path
+        model = _resolve_model("llm_model")
+        if model:
+            kwargs["default_model"] = model
+        return make_client("cli", **kwargs), backend
+
+    if backend == "gai":
+        from google import genai  # type: ignore[import-not-found]
+
+        api_key = try_get_value("genai_api_key")
+        if not api_key:
+            raise SystemExit("--llm gai requires `genai_api_key` in keys.json")
+        kwargs = {"gai_client": genai.Client(api_key=api_key)}
+        model = _resolve_model("gai_model")
+        if model:
+            kwargs["default_model"] = model
+        return make_client("gai", **kwargs), backend
+
+    if backend == "claude":
+        kwargs = {}
+        cli_path = try_get_value("claude_cli_path")
+        if cli_path:
+            kwargs["cli_path"] = cli_path
+        model = _resolve_model("claude_model")
+        if model:
+            kwargs["default_model"] = model
+        return make_client("claude", **kwargs), backend
+
+    raise SystemExit(f"unknown --llm backend: {backend!r}")
+
+
+def add_llm_args(parser) -> None:
+    """Attach `--llm` / `--model` / `--archive-dir` / `--no-archive` to
+    an argparse parser. Pair with `build_client_from_args(args)` so all
+    LLM-driven CLIs share one flag surface."""
+    parser.add_argument(
+        "--llm",
+        choices=["cli", "gai", "claude"],
+        default="",
+        help="LLM backend; default reads keys.json llm_backend or 'cli'.",
+    )
+    parser.add_argument(
+        "--model",
+        default="",
+        help="Override default model for the chosen backend.",
+    )
+    parser.add_argument(
+        "--archive-dir",
+        default="",
+        help="Where to stash every raw LLM response. Default: keys.json "
+        "`llm_archive_path`, else ./llm_archive. Gitignored.",
+    )
+    parser.add_argument(
+        "--no-archive",
+        action="store_true",
+        help="Don't archive raw LLM responses.",
+    )

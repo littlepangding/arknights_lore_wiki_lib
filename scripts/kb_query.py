@@ -16,30 +16,19 @@ errors go to stderr with a non-zero exit code.
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
 from libs.kb import paths, query
+from libs.kb._io import serialize_for_json
 from libs.kb.entities import ENTITY_TYPES
 from libs.kb.paths import FAMILIES
 
 
-def _serialize(obj: Any) -> Any:
-    """Convert dataclasses + tuples to plain JSON-serializable values."""
-    if dataclasses.is_dataclass(obj):
-        return {k: _serialize(v) for k, v in dataclasses.asdict(obj).items()}
-    if isinstance(obj, (list, tuple)):
-        return [_serialize(x) for x in obj]
-    if isinstance(obj, dict):
-        return {k: _serialize(v) for k, v in obj.items()}
-    return obj
-
-
 def _print_json(obj: Any) -> None:
-    print(json.dumps(_serialize(obj), ensure_ascii=False, indent=2))
+    print(json.dumps(serialize_for_json(obj), ensure_ascii=False, indent=2))
 
 
 def _load(args: argparse.Namespace) -> query.KB:

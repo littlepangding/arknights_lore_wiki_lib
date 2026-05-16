@@ -192,17 +192,55 @@ def _normalize_verdict(raw: str) -> Verdict:
     return "malformed"
 
 
-_QUOTE_STRIP = '\'\'""“”"\'《》「」『』 \t'
+_QUOTE_PAIRS: tuple[tuple[str, str], ...] = (
+    ("《", "》"),
+    ("「", "」"),
+    ("『", "』"),
+    ("“", "”"),  # curly double quotes “”
+    ("‘", "’"),  # curly single quotes ‘’
+    ('"', '"'),
+    ("'", "'"),
+)
 
 
 def _clean_quote(raw: str) -> Optional[str]:
-    """Strip wrapping quote characters + leading wiki blockquote `>`.
-    Returns `None` for the explicit `无` (`<证据>无</证据>`) or empty."""
+    """Strip outer wrapping quote *pairs* + leading wiki blockquote `>`.
+
+    Only strips a wrapping pair when (a) both ends carry the matching
+    delimiter and (b) the delimiter doesn't appear in between — so a
+    legitimate `《罗德岛实战手册》第三章` keeps its `《》` instead of
+    losing the opener (the old global `strip(_QUOTE_STRIP)` ate any
+    of those chars regardless of pairing). Returns `None` for the
+    explicit `无` (`<证据>无</证据>`) or empty."""
     s = raw.strip()
     if not s or s == "无":
         return None
-    s = re.sub(r"^\s*>\s*", "", s, count=1)
-    return s.strip(_QUOTE_STRIP).strip() or None
+    s = re.sub(r"^\s*>\s*", "", s, count=1).strip()
+    while True:
+        stripped = False
+        for opener, closer in _QUOTE_PAIRS:
+            if (
+                s.startswith(opener)
+                and s.endswith(closer)
+                and len(s) > len(opener) + len(closer)
+            ):
+                inner = s[len(opener) : -len(closer)]
+                # Only strip when the *same* pair doesn't appear mid-string;
+                # otherwise we're peeling a legitimate quoted-title within
+                # the evidence. Same-char pairs (ASCII `"`, `'`) get the
+                # straight-no-other check via `opener not in inner`.
+                if opener == closer:
+                    if opener not in inner:
+                        s = inner.strip()
+                        stripped = True
+                        break
+                elif opener not in inner and closer not in inner:
+                    s = inner.strip()
+                    stripped = True
+                    break
+        if not stripped:
+            break
+    return s or None
 
 
 def _find_grounding(pack: SourcePack, quote: str) -> Optional[GroundingCite]:

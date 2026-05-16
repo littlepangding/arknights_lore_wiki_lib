@@ -52,7 +52,7 @@ from libs.kb import (
     source_pack as source_pack_lib,
 )
 from libs.kb._io import atomic_write_json, atomic_write_text, read_json_or
-from libs.llm_clients import make_client
+from libs.llm_clients import add_llm_args, build_client_from_args
 
 
 AUDIT_OUTPUT_ROOT = Path("tmp/audit")
@@ -65,45 +65,6 @@ def _hash_text(text: str) -> str:
 
 def _now_stamp() -> str:
     return dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-
-
-def _build_client(args: argparse.Namespace):
-    """Mirror of `kb_summarize._build_client`."""
-    backend = args.llm or try_get_value("llm_backend", "cli")
-
-    def _resolve_model(key: str) -> Optional[str]:
-        return args.model or try_get_value(key)
-
-    if backend == "cli":
-        kwargs = {}
-        cli_path = try_get_value("gemini_cli_path")
-        if cli_path:
-            kwargs["cli_path"] = cli_path
-        model = _resolve_model("llm_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("cli", **kwargs), backend
-    if backend == "gai":
-        from google import genai  # type: ignore[import-not-found]
-
-        api_key = try_get_value("genai_api_key")
-        if not api_key:
-            raise SystemExit("--llm gai requires `genai_api_key` in keys.json")
-        kwargs = {"gai_client": genai.Client(api_key=api_key)}
-        model = _resolve_model("gai_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("gai", **kwargs), backend
-    if backend == "claude":
-        kwargs = {}
-        cli_path = try_get_value("claude_cli_path")
-        if cli_path:
-            kwargs["cli_path"] = cli_path
-        model = _resolve_model("claude_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("claude", **kwargs), backend
-    raise SystemExit(f"unknown --llm backend: {backend!r}")
 
 
 def _load_manifest(root: Path) -> dict:
@@ -145,10 +106,7 @@ def main() -> int:
     parser.add_argument("--force", action="store_true",
                         help="Re-run even if the wiki file's hash matches the cached run.")
 
-    parser.add_argument("--llm", choices=["cli", "gai", "claude"], default="")
-    parser.add_argument("--model", default="")
-    parser.add_argument("--archive-dir", default="")
-    parser.add_argument("--no-archive", action="store_true")
+    add_llm_args(parser)
 
     args = parser.parse_args()
 
@@ -233,7 +191,7 @@ def main() -> int:
             archive_dir = try_get_value("llm_archive_path", "llm_archive")
         set_llm_archive_dir(archive_dir)
 
-        client, backend = _build_client(args)
+        client, backend = build_client_from_args(args)
         backend_label = backend
         model_label = args.model or client.default_model
 

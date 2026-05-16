@@ -43,9 +43,9 @@ preserves as written here).
 from __future__ import annotations
 
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Optional
 
 from libs.kb import citations as cit
 from libs.kb import paths
@@ -56,6 +56,7 @@ from libs.kb.query import (
     char_alters,
     get_card,
     get_stage_text,
+    read_char_section_cached,
     relations_for_entity,
     resolve_event,
     safe_appearances,
@@ -84,6 +85,22 @@ class ResolvedHint:
     notes: tuple[str, ...]
     resolution: Optional[dict]
     unresolved_reason: Optional[str]
+
+    @classmethod
+    def from_hints(
+        cls,
+        h: "CitationHints",
+        resolution: Optional[dict],
+        unresolved_reason: Optional[str],
+    ) -> "ResolvedHint":
+        """Lift a `CitationHints` plus resolution status into a
+        `ResolvedHint`. Keeps the field mirror in one place so adding a
+        slot to `CitationHints` doesn't silently desync the JSON pack."""
+        return cls(
+            raw=h.raw, kind=h.kind, kind_surface=h.kind_surface,
+            name=h.name, sub=h.sub, notes=h.notes,
+            resolution=resolution, unresolved_reason=unresolved_reason,
+        )
 
 
 @dataclass(frozen=True)
@@ -172,6 +189,98 @@ def to_json_dict(pack: SourcePack) -> dict:
     Tuple fields become lists, dataclasses recurse — `asdict` does it
     in one pass."""
     return asdict(pack)
+
+
+def from_json_dict(data: dict) -> SourcePack:
+    """Inverse of `to_json_dict`. The gate flow freezes a pack to disk
+    via `kb_source_pack`, the agent reviews it, then `kb_audit_claim
+    --pack-file <path>` consumes *exactly* that pack — this is the
+    round-trip. Lists become tuples; nested dicts become their
+    dataclasses. Missing fields default to `None` / empty tuple /
+    empty dict so an older pack format won't crash a new loader."""
+    return SourcePack(
+        claim=data["claim"],
+        char_id=data.get("char_id"),
+        char_name=data.get("char_name"),
+        char_aliases=tuple(data.get("char_aliases") or ()),
+        char_family=tuple(data.get("char_family") or ()),
+        claimed_source=_parsed_from_dict(data.get("claimed_source")),
+        candidate_stages=tuple(
+            _stage_from_dict(s) for s in data.get("candidate_stages") or ()
+        ),
+        handbook=tuple(
+            _handbook_from_dict(h) for h in data.get("handbook") or ()
+        ),
+        card=data.get("card"),
+        relation_hints=tuple(
+            _relation_hint_from_dict(r) for r in data.get("relation_hints") or ()
+        ),
+        unresolved=tuple(
+            UnresolvedRef(**u) for u in data.get("unresolved") or ()
+        ),
+        warnings=tuple(data.get("warnings") or ()),
+        budget=data.get("budget") or {},
+    )
+
+
+def _parsed_from_dict(d: Optional[dict]) -> Optional[ClaimedSourceParse]:
+    if d is None:
+        return None
+    return ClaimedSourceParse(
+        raw=d["raw"],
+        hints=tuple(_resolved_hint_from_dict(h) for h in d.get("hints") or ()),
+    )
+
+
+def _resolved_hint_from_dict(d: dict) -> ResolvedHint:
+    return ResolvedHint(
+        raw=d["raw"],
+        kind=d.get("kind"),
+        kind_surface=d.get("kind_surface"),
+        name=d.get("name"),
+        sub=d.get("sub"),
+        notes=tuple(d.get("notes") or ()),
+        resolution=d.get("resolution"),
+        unresolved_reason=d.get("unresolved_reason"),
+    )
+
+
+def _stage_from_dict(d: dict) -> "StageRef":
+    return StageRef(
+        event_id=d["event_id"],
+        event_name=d.get("event_name"),
+        stage_idx=d["stage_idx"],
+        stage_name=d.get("stage_name"),
+        avg_tag=d.get("avg_tag"),
+        text=d["text"],
+        line_count=d["line_count"],
+        char_count=d["char_count"],
+        truncated=d["truncated"],
+        selected_via=tuple(d.get("selected_via") or ()),
+        overlap_score=d["overlap_score"],
+    )
+
+
+def _handbook_from_dict(d: dict) -> "HandbookSection":
+    return HandbookSection(
+        char_id=d["char_id"],
+        char_name=d["char_name"],
+        section=d["section"],
+        text=d["text"],
+        line_count=d["line_count"],
+        char_count=d["char_count"],
+    )
+
+
+def _relation_hint_from_dict(d: dict) -> "RelationHint":
+    return RelationHint(
+        head=d["head"],
+        type=d["type"],
+        tail=d.get("tail"),
+        tail_name=d.get("tail_name"),
+        notes=d.get("notes"),
+        navigation_only=d.get("navigation_only", True),
+    )
 
 
 # --- public API ---------------------------------------------------------
@@ -333,18 +442,7 @@ def _resolve_citation(
 
     for h in hints:
         resolution, reason = _resolve_one_hint(kb, h, char_id, char_family)
-        resolved_hints.append(
-            ResolvedHint(
-                raw=h.raw,
-                kind=h.kind,
-                kind_surface=h.kind_surface,
-                name=h.name,
-                sub=h.sub,
-                notes=h.notes,
-                resolution=resolution,
-                unresolved_reason=reason,
-            )
-        )
+        resolved_hints.append(ResolvedHint.from_hints(h, resolution, reason))
         if resolution is None:
             unresolved.append(
                 UnresolvedRef(
@@ -460,11 +558,13 @@ def _resolve_stage_by_name(kb: KB, event_id: str, sub: str) -> Optional[int]:
 
 
 # Content-token extractor for literal-overlap ranking. We score by:
-#   - 2-3 char CJK n-grams (the wiki's claim text is mostly CJK)
+#   - 3-char CJK n-grams (the wiki's claim text is mostly CJK)
+#   - 2-char runs (when the run itself is exactly 2 chars — `阿米` etc.)
 #   - 4+ char ASCII words (rare names like "Sticker", proper nouns)
-# 1-char tokens are too noisy in CJK; 4-grams are sparse and don't add
-# much signal. The n-gram set is de-duplicated before scoring so a
-# claim line that repeats a phrase doesn't inflate the count.
+# Why not 2-grams from longer runs: every 2-gram inside a 3-gram is
+# already covered by the 3-gram; counting both inflates score for short
+# repeated prefixes (`明日方` ⊃ `明日`, `日方`). Per Plan-B review pass.
+# 1-char tokens are too noisy in CJK; 4-grams are sparse.
 _CJK_RE = re.compile(r"[㐀-鿿]+")
 _ASCII_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]{3,}")
 
@@ -472,18 +572,34 @@ _ASCII_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]{3,}")
 def _claim_tokens(claim: str) -> frozenset[str]:
     tokens: set[str] = set()
     for run in _CJK_RE.findall(claim):
-        for n in (2, 3):
-            for i in range(len(run) - n + 1):
-                tokens.add(run[i : i + n])
+        if len(run) >= 3:
+            for i in range(len(run) - 3 + 1):
+                tokens.add(run[i : i + 3])
+        elif len(run) == 2:
+            tokens.add(run)
     tokens.update(w.lower() for w in _ASCII_WORD_RE.findall(claim))
     return frozenset(tokens)
 
 
-def _overlap_score(text: str, tokens: frozenset[str]) -> int:
+def _compile_token_pattern(tokens: frozenset[str]) -> Optional[re.Pattern]:
+    """Single regex disjunction over every token — `pattern.findall(text)`
+    scans the body once instead of once-per-token. Longest tokens first
+    so the alternation doesn't prefix-match a 2-gram inside a 3-gram."""
     if not tokens:
+        return None
+    parts = sorted((re.escape(t) for t in tokens), key=len, reverse=True)
+    return re.compile("|".join(parts))
+
+
+def _overlap_score(text: str, pattern: Optional[re.Pattern]) -> int:
+    """Count of token occurrences in `text`. Length-weighted via
+    `len(pattern.findall(...))` — a 3-gram match counts the same as a
+    2-gram, but the token set already drops 2-grams that are substrings
+    of longer 3-grams (see `_claim_tokens`), so the count reflects
+    *distinct* matches rather than substring-overlap inflation."""
+    if pattern is None or not text:
         return 0
-    lower = text.lower()
-    return sum(1 for t in tokens if t in lower)
+    return len(pattern.findall(text.lower()))
 
 
 def _safe_appearance_stages(
@@ -540,9 +656,13 @@ def _select_candidate_stages(
           Fills the remaining slots up to `max_stages`.
 
     A stage shows up at most once; `selected_via` carries every reason
-    it qualified ("claimed_source" + "safe_appearances" + … ).
+    it qualified ("claimed_source" + "safe_appearances" + … ). Final
+    sort order: citation rows first (regardless of overlap), then
+    higher-overlap rows — keeps the wiki author's stated source visible
+    even when a peripheral stage scored higher.
     """
     tokens = _claim_tokens(claim)
+    pattern = _compile_token_pattern(tokens)
 
     selected: dict[tuple[str, int], StageRef] = {}
 
@@ -552,7 +672,7 @@ def _select_candidate_stages(
             selected[(eid, sidx)] = _with_selected_via(ref, "claimed_source")
             continue
         ref = _materialize_stage(
-            kb, eid, sidx, tokens, max_stage_chars, ("claimed_source",)
+            kb, eid, sidx, pattern, max_stage_chars, ("claimed_source",)
         )
         if ref is not None:
             selected[(eid, sidx)] = ref
@@ -567,7 +687,7 @@ def _select_candidate_stages(
             text = get_stage_text(kb, eid, sidx)
             if text is None:
                 continue
-            score = _overlap_score(text, tokens)
+            score = _overlap_score(text, pattern)
             pool.append((score, eid, sidx))
         pool.sort(key=lambda r: (-r[0], r[1], r[2]))
         for score, eid, sidx in pool:
@@ -580,13 +700,20 @@ def _select_candidate_stages(
                 # initial-empty guard above covers that.)
                 break
             ref = _materialize_stage(
-                kb, eid, sidx, tokens, max_stage_chars, ("safe_appearances",)
+                kb, eid, sidx, pattern, max_stage_chars, ("safe_appearances",)
             )
             if ref is not None:
                 selected[(eid, sidx)] = ref
 
     out = list(selected.values())
-    out.sort(key=lambda s: (-s.overlap_score, s.event_id, s.stage_idx))
+    out.sort(key=lambda s: (
+        # Citation stages first, even at zero overlap — they're what the
+        # wiki author claimed as source.
+        "claimed_source" not in s.selected_via,
+        -s.overlap_score,
+        s.event_id,
+        s.stage_idx,
+    ))
     return tuple(out)
 
 
@@ -608,26 +735,57 @@ def _with_selected_via(ref: StageRef, extra: str) -> StageRef:
     )
 
 
+def _line_count(text: str) -> int:
+    """Number of lines a `text` body contains (1 for a one-liner with
+    no trailing newline; 0 for empty)."""
+    if not text:
+        return 0
+    return text.count("\n") + (0 if text.endswith("\n") else 1)
+
+
+def _select_window(
+    text: str, pattern: Optional[re.Pattern], max_chars: int
+) -> tuple[str, bool]:
+    """Pick the highest-overlap `max_chars` window of `text`. Returns
+    `(window, truncated)`. When the whole text fits, returns it
+    untruncated.
+
+    Why windowing: a long stage with the supporting line at the end
+    would lose its evidence to head-truncation (`text[:max_chars]`).
+    We scan every quarter-window step, score, and slice the best.
+    Sub-line precision isn't tracked — `_line_containing` re-numbers
+    from the window start, which is the only line_no the auditor
+    surfaces."""
+    if len(text) <= max_chars:
+        return text, False
+    step = max(1, max_chars // 4)
+    best_score = -1
+    best_start = 0
+    for start in range(0, len(text) - max_chars + 1, step):
+        score = _overlap_score(text[start : start + max_chars], pattern)
+        if score > best_score:
+            best_score = score
+            best_start = start
+    return text[best_start : best_start + max_chars], True
+
+
 def _materialize_stage(
     kb: KB,
     event_id: str,
     stage_idx: int,
-    tokens: frozenset[str],
+    pattern: Optional[re.Pattern],
     max_stage_chars: int,
     selected_via: tuple[str, ...],
 ) -> Optional[StageRef]:
-    """Read the stage chunk; truncate to `max_stage_chars` chars; score.
-    Returns `None` if the chunk is missing (a stale manifest entry —
-    the auditor should re-build the KB)."""
-    text = get_stage_text(kb, event_id, stage_idx)
-    if text is None:
+    """Read the stage chunk; window to `max_stage_chars` around the
+    highest-overlap region; score the kept slice. Returns `None` if
+    the chunk is missing (a stale manifest entry — the auditor should
+    re-build the KB)."""
+    full = get_stage_text(kb, event_id, stage_idx)
+    if full is None:
         return None
-    full_len = len(text)
-    truncated = False
-    if full_len > max_stage_chars:
-        text = text[:max_stage_chars]
-        truncated = True
-    score = _overlap_score(text, tokens)
+    text, truncated = _select_window(full, pattern, max_stage_chars)
+    score = _overlap_score(text, pattern)
 
     ev = kb.event_manifests.get(event_id) or {}
     stage_name: Optional[str] = None
@@ -645,7 +803,7 @@ def _materialize_stage(
         stage_name=stage_name,
         avg_tag=avg_tag,
         text=text,
-        line_count=text.count("\n") + (0 if text.endswith("\n") or text == "" else 1),
+        line_count=_line_count(text),
         char_count=len(text),
         truncated=truncated,
         selected_via=selected_via,
@@ -680,11 +838,8 @@ def _collect_handbook(
             continue
         name = mf.get("name") or cid
         for sec in paths.HANDBOOK_SECTIONS:
-            p = paths.char_section_path(kb.root, cid, sec)
-            if not p.is_file():
-                continue
-            text = p.read_text(encoding="utf-8")
-            if not text.strip():
+            text = read_char_section_cached(kb, cid, sec)
+            if not text or not text.strip():
                 continue
             out.append(
                 HandbookSection(
@@ -692,7 +847,7 @@ def _collect_handbook(
                     char_name=name,
                     section=sec,
                     text=text,
-                    line_count=text.count("\n") + (0 if text.endswith("\n") or text == "" else 1),
+                    line_count=_line_count(text),
                     char_count=len(text),
                 )
             )
