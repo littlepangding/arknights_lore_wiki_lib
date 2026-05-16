@@ -21,10 +21,7 @@ _T = TypeVar("_T")
 
 def serialize_for_json(obj: Any) -> Any:
     """Recursively convert dataclasses + tuples to plain JSON-serializable
-    values — what every kb CLI script needs to pipe its results through
-    `json.dumps(..., ensure_ascii=False, indent=2)`. Hoisted because
-    `scripts/kb_query.py` and `scripts/kb_audit_claim.py` had identical
-    private copies."""
+    values for `json.dumps(..., ensure_ascii=False, indent=2)`."""
     if dataclasses.is_dataclass(obj):
         return {k: serialize_for_json(v) for k, v in dataclasses.asdict(obj).items()}
     if isinstance(obj, (list, tuple)):

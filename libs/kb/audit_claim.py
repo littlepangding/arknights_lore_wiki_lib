@@ -192,12 +192,13 @@ def _normalize_verdict(raw: str) -> Verdict:
     return "malformed"
 
 
-_QUOTE_PAIRS: tuple[tuple[str, str], ...] = (
-    ("《", "》"),
-    ("「", "」"),
-    ("『", "』"),
-    ("“", "”"),  # curly double quotes “”
-    ("‘", "’"),  # curly single quotes ‘’
+# Distinct-pair delimiters come from the shared canonical list in
+# `citations.QUOTE_PAIRS` so the audit and the citation parser can't
+# drift. Same-char ASCII pairs are appended locally — citations handles
+# those via `_balance_ascii_quotes` instead.
+from libs.kb.citations import QUOTE_PAIRS as _CITATION_QUOTE_PAIRS
+
+_QUOTE_PAIRS: tuple[tuple[str, str], ...] = _CITATION_QUOTE_PAIRS + (
     ('"', '"'),
     ("'", "'"),
 )

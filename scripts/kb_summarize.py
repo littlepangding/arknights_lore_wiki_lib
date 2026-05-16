@@ -36,7 +36,7 @@ from typing import Optional
 from libs.bases import set_llm_archive_dir, try_get_value
 from libs.kb import paths, summarize
 from libs.kb.summarize import ProgressEvent
-from libs.llm_clients import make_client
+from libs.llm_clients import add_llm_args, build_client_from_args
 
 
 def _fmt_dur(s: Optional[float]) -> str:
@@ -78,65 +78,9 @@ def _print_progress(ev: ProgressEvent) -> None:
     print(head + tail, flush=True)
 
 
-def _build_client(args: argparse.Namespace):
-    """Backend precedence for default_model: --model > <backend>_model >
-    the client's built-in default. The cli (gemini) backend's specific key
-    *is* `llm_model`, so the legacy shared key still resolves there; other
-    backends do not cross-fall back, to avoid leaking a gemini model name
-    to claude or vice versa."""
-    backend = args.llm or try_get_value("llm_backend", "cli")
-
-    def _resolve_model(specific_key: str) -> Optional[str]:
-        return args.model or try_get_value(specific_key)
-
-    if backend == "cli":
-        kwargs = {}
-        cli_path = try_get_value("gemini_cli_path")
-        if cli_path:
-            kwargs["cli_path"] = cli_path
-        model = _resolve_model("llm_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("cli", **kwargs), backend
-
-    if backend == "gai":
-        from google import genai  # type: ignore[import-not-found]
-
-        api_key = try_get_value("genai_api_key")
-        if not api_key:
-            raise SystemExit("--llm gai requires `genai_api_key` in keys.json")
-        kwargs = {"gai_client": genai.Client(api_key=api_key)}
-        model = _resolve_model("gai_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("gai", **kwargs), backend
-
-    if backend == "claude":
-        kwargs = {}
-        cli_path = try_get_value("claude_cli_path")
-        if cli_path:
-            kwargs["cli_path"] = cli_path
-        model = _resolve_model("claude_model")
-        if model:
-            kwargs["default_model"] = model
-        return make_client("claude", **kwargs), backend
-
-    raise SystemExit(f"unknown --llm backend: {backend!r}")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--llm",
-        choices=["cli", "gai", "claude"],
-        default="",
-        help="LLM backend; default reads keys.json llm_backend or 'cli'.",
-    )
-    parser.add_argument(
-        "--model",
-        default="",
-        help="Override default model for the chosen backend.",
-    )
+    add_llm_args(parser)
     parser.add_argument(
         "--stages",
         action="store_true",
@@ -166,18 +110,6 @@ def main() -> int:
         "--no-prune",
         action="store_true",
         help="Keep kb_summaries/events/<id>.md files for events absent from the current KB.",
-    )
-    parser.add_argument(
-        "--archive-dir",
-        default="",
-        help="Where to stash every raw LLM response (these cost tokens; the "
-        "kept summary is only a canonicalized subset). Default: keys.json "
-        "`llm_archive_path`, else ./llm_archive. Gitignored.",
-    )
-    parser.add_argument(
-        "--no-archive",
-        action="store_true",
-        help="Don't archive raw LLM responses.",
     )
     parser.add_argument(
         "--kb-root",
@@ -224,7 +156,7 @@ def main() -> int:
         )
         return 0
 
-    client, backend = _build_client(args)
+    client, backend = build_client_from_args(args)
     model = args.model or None
 
     if args.no_archive:

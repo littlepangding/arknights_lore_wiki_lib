@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, replace as dc_replace
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Iterable, Literal, Optional
 
 from libs.kb import cooccurrence as cooccurrence_mod
 from libs.kb import entities as entities_mod

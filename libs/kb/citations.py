@@ -87,6 +87,19 @@ class CitationHints:
 _BRACKETS_PAIRS = (("（", "）"), ("(", ")"), ("【", "】"), ("[", "]"))
 _QUOTE_OPEN = "“\"《「『〈"
 _QUOTE_CLOSE = "”\"》」』〉"
+# Canonical (opener, closer) pairs the wiki uses to wrap names / quotes.
+# Same-char pairs (ASCII `"`, `'`) are deliberately *not* listed here —
+# they're handled separately by `_balance_ascii_quotes` (citations) and
+# by `_clean_quote`'s same-char branch (audit_claim). Sharing this list
+# keeps the two modules from drifting on which CJK pairs to recognize.
+QUOTE_PAIRS: tuple[tuple[str, str], ...] = (
+    ("《", "》"),
+    ("「", "」"),
+    ("『", "』"),
+    ("〈", "〉"),
+    ("“", "”"),
+    ("‘", "’"),
+)
 # Both 《》 and "" / "" appear; we normalize the *quote pair* to '《》'
 # internally so the name extractor only needs one rule.
 # CJK quote / bracket variants — each has a *distinct* open and close
@@ -94,10 +107,9 @@ _QUOTE_CLOSE = "”\"》」』〉"
 # code point (U+0022) used for both open and close — handled separately
 # by `_balance_ascii_quotes`, which pairs successive occurrences.
 _QUOTE_NORMALIZE = str.maketrans({
-    "“": "《", "”": "》",
-    "「": "《", "」": "》",
-    "『": "《", "』": "》",
-    "〈": "《", "〉": "》",
+    opener: "《" for opener, _ in QUOTE_PAIRS if opener != "《"
+} | {
+    closer: "》" for _, closer in QUOTE_PAIRS if closer != "》"
 })
 
 

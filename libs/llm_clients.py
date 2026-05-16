@@ -257,10 +257,6 @@ def build_client_from_args(args) -> tuple[LLMClient, str]:
     `"cli"`. Model resolution is asymmetric per backend so a shared
     `llm_model` key in keys.json doesn't leak gemini model names into
     claude / vice versa.
-
-    Hoisted out of the per-script `_build_client` clones in
-    `kb_summarize.py` / `kb_relations.py` / `kb_audit_claim.py` /
-    `kb_audit_wiki.py` — the rules were identical and drifting.
     """
     # Imported here to avoid a circular import (bases imports from this module).
     from libs.bases import try_get_value

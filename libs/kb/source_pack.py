@@ -584,22 +584,23 @@ def _claim_tokens(claim: str) -> frozenset[str]:
 def _compile_token_pattern(tokens: frozenset[str]) -> Optional[re.Pattern]:
     """Single regex disjunction over every token — `pattern.findall(text)`
     scans the body once instead of once-per-token. Longest tokens first
-    so the alternation doesn't prefix-match a 2-gram inside a 3-gram."""
+    so the alternation doesn't prefix-match a 2-gram inside a 3-gram.
+    `IGNORECASE` so we don't have to `.lower()` every body per call —
+    CJK characters are unaffected and the ASCII tokens are
+    already-lowered in `_claim_tokens`."""
     if not tokens:
         return None
     parts = sorted((re.escape(t) for t in tokens), key=len, reverse=True)
-    return re.compile("|".join(parts))
+    return re.compile("|".join(parts), re.IGNORECASE)
 
 
 def _overlap_score(text: str, pattern: Optional[re.Pattern]) -> int:
-    """Count of token occurrences in `text`. Length-weighted via
-    `len(pattern.findall(...))` — a 3-gram match counts the same as a
-    2-gram, but the token set already drops 2-grams that are substrings
-    of longer 3-grams (see `_claim_tokens`), so the count reflects
-    *distinct* matches rather than substring-overlap inflation."""
+    """Distinct-occurrence count via the precompiled disjunction. Skips
+    the `_claim_tokens` substring-of-longer dedupe so the count reflects
+    distinct matches rather than substring-overlap inflation."""
     if pattern is None or not text:
         return 0
-    return len(pattern.findall(text.lower()))
+    return len(pattern.findall(text))
 
 
 def _safe_appearance_stages(
@@ -745,28 +746,34 @@ def _line_count(text: str) -> int:
 
 def _select_window(
     text: str, pattern: Optional[re.Pattern], max_chars: int
-) -> tuple[str, bool]:
+) -> tuple[str, bool, int]:
     """Pick the highest-overlap `max_chars` window of `text`. Returns
-    `(window, truncated)`. When the whole text fits, returns it
-    untruncated.
+    `(window, truncated, score)` — the score of the kept window so
+    callers don't re-scan to learn what we already computed.
 
     Why windowing: a long stage with the supporting line at the end
     would lose its evidence to head-truncation (`text[:max_chars]`).
     We scan every quarter-window step, score, and slice the best.
-    Sub-line precision isn't tracked — `_line_containing` re-numbers
-    from the window start, which is the only line_no the auditor
-    surfaces."""
+
+    The candidate-start sweep includes the *end-aligned* window
+    (`len(text) - max_chars`) when it isn't already a multiple of the
+    step, so a best-evidence span anchored at the very tail of a long
+    chunk isn't missed."""
     if len(text) <= max_chars:
-        return text, False
+        return text, False, _overlap_score(text, pattern)
     step = max(1, max_chars // 4)
+    last_start = len(text) - max_chars
+    starts = list(range(0, last_start + 1, step))
+    if starts[-1] != last_start:
+        starts.append(last_start)
     best_score = -1
     best_start = 0
-    for start in range(0, len(text) - max_chars + 1, step):
+    for start in starts:
         score = _overlap_score(text[start : start + max_chars], pattern)
         if score > best_score:
             best_score = score
             best_start = start
-    return text[best_start : best_start + max_chars], True
+    return text[best_start : best_start + max_chars], True, best_score
 
 
 def _materialize_stage(
@@ -784,8 +791,7 @@ def _materialize_stage(
     full = get_stage_text(kb, event_id, stage_idx)
     if full is None:
         return None
-    text, truncated = _select_window(full, pattern, max_stage_chars)
-    score = _overlap_score(text, pattern)
+    text, truncated, score = _select_window(full, pattern, max_stage_chars)
 
     ev = kb.event_manifests.get(event_id) or {}
     stage_name: Optional[str] = None
