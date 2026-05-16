@@ -13,7 +13,7 @@ display names plus curated aliases that point at duplicate canonicals
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace as dc_replace
 from pathlib import Path
 from typing import Iterable, Literal
 
@@ -23,7 +23,7 @@ from libs.kb import indexer, paths
 from libs.kb import relations as relations_mod
 from libs.kb._io import read_json, read_json_or
 from libs.kb.entities import ENTITY_TYPES, EntityType
-from libs.kb.participants import Tier, TIERS, tier_at_least
+from libs.kb.participants import AliasMode, Tier, TIERS, alias_mode, tier_at_least
 from libs.kb.paths import Family, FAMILIES, Section, SECTIONS
 
 
@@ -99,6 +99,12 @@ class Appearance:
     mention_count: int | None = None
     matched_aliases: tuple[str, ...] | None = None
     story_set_name: str | None = None
+    # Workbench-rev-4 risk flags attached by `safe_appearances` (and only
+    # by safe_appearances — `char_appearances` leaves this empty). One
+    # known code today: `"single_cjk_alias"` (every matched alias was a
+    # 1-char CJK surface, so the underlying narration count is
+    # substring-prone — `年`/`今年`/`年幼`).
+    warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -168,6 +174,30 @@ class MissingEntity:
 
 
 EntityResolution = ResolvedEntity | AmbiguousEntity | MissingEntity
+
+
+# Event resolver — same pattern, ranges over events.
+
+
+@dataclass(frozen=True)
+class ResolvedEvent:
+    event_id: str
+    kind: Literal["resolved"] = "resolved"
+
+
+@dataclass(frozen=True)
+class AmbiguousEvent:
+    candidates: tuple[str, ...]
+    kind: Literal["ambiguous"] = "ambiguous"
+
+
+@dataclass(frozen=True)
+class MissingEvent:
+    name: str
+    kind: Literal["missing"] = "missing"
+
+
+EventResolution = ResolvedEvent | AmbiguousEvent | MissingEvent
 
 
 # --- the loaded KB -----------------------------------------------------
@@ -362,6 +392,69 @@ def list_chars(kb: KB, nation: str | None = None) -> list[CharMeta]:
     return [_char_meta(c) for c in items]
 
 
+_CHAR_ID_ALTER_SUFFIX = re.compile(r"(\d+)$")
+
+
+def _operator_slug_root(char_id: str) -> str | None:
+    """Strip the alter-digit suffix off the slug part of a char_id.
+
+    `char_010_chen` / `char_1013_chen2` / `char_1050_chen3` all reduce
+    to `chen`. Returns None for any id that does not follow the
+    `char_<digits>_<slug>` shape (curated NPCs and `extended_char_<sha>`
+    placeholders don't have an operator family)."""
+    parts = char_id.split("_", 2)
+    if len(parts) < 3 or parts[0] != "char":
+        return None
+    return _CHAR_ID_ALTER_SUFFIX.sub("", parts[2])
+
+
+def char_alters(kb: KB, char_id: str) -> list[CharMeta]:
+    """Return the operator family — every char whose id shares the
+    given char's slug root (i.e. base + every alter), including the
+    input itself. Sorted by char_id. Empty list if the input is unknown
+    or has no recognisable slug.
+
+    Audit fix-up: the freestyle audit of `char_010_chen` discovered that
+    `char_1050_chen3` (赤刃明霄陈) had its own archive paragraph quoted
+    in the wiki, but the agent had no deterministic way to enumerate
+    the family — this primitive makes the lookup explicit, so the
+    citation parser can hand "the operator named 陈" to the audit
+    engine and get all three id's back."""
+    if char_id not in kb.char_manifests:
+        return []
+    root = _operator_slug_root(char_id)
+    if root is None:
+        return []
+    return [
+        _char_meta(kb.char_manifests[cid])
+        for cid in sorted(kb.char_manifests)
+        if _operator_slug_root(cid) == root
+    ]
+
+
+def resolve_event(kb: KB, name_or_id: str) -> EventResolution:
+    """Resolve an event display name (`苦难摇篮`) or event_id (`main_7`)
+    to an event_id. Direct event_id match wins; otherwise an exact match
+    against `event.name` is tried. Multiple-name hits produce Ambiguous
+    (459/461 event names are unique today; the two known collisions are
+    `起点` and `小队长`). No fuzzy / substring matching — the citation
+    parser upstream is expected to strip wiki prefixes like `活动剧情/`
+    before calling.
+
+    Mirrors `resolve_operator_name`'s tagged-union contract so the agent
+    can branch on `.kind` uniformly across resolvers."""
+    if name_or_id in kb.event_manifests:
+        return ResolvedEvent(event_id=name_or_id)
+    candidates = [
+        eid for eid, ev in kb.event_manifests.items() if ev.get("name") == name_or_id
+    ]
+    if not candidates:
+        return MissingEvent(name=name_or_id)
+    if len(candidates) == 1:
+        return ResolvedEvent(event_id=candidates[0])
+    return AmbiguousEvent(candidates=tuple(sorted(candidates)))
+
+
 def resolve_operator_name(kb: KB, name_or_alias: str) -> Resolution:
     """Resolve against (a) every char's `name` + `appellation` and
     (b) the curated alias index when present. Multi-target rows from
@@ -466,6 +559,74 @@ def char_appearances(
             if _passes(a, source, min_tier):
                 out.append(a)
     out.sort(key=_sort_key)
+    return out
+
+
+# Warning code emitted by `safe_appearances` when a row's only matched
+# aliases are single-CJK surfaces. The narration mention_count is then
+# substring-prone (`年`/`今年`/`年幼`), so the audit engine should treat
+# the row as low-evidence even when its tier looks high.
+WARN_SINGLE_CJK_ALIAS = "single_cjk_alias"
+
+
+def _all_single_cjk(matched_aliases: tuple[str, ...] | None) -> bool:
+    """True iff `matched_aliases` exists and every surface is `cjk_single`
+    (1 non-ASCII char). An empty / missing tuple is False — there is no
+    single-CJK risk to flag if there was no narration match."""
+    if not matched_aliases:
+        return False
+    return all(alias_mode(a) == "cjk_single" for a in matched_aliases)
+
+
+def safe_appearances(
+    kb: KB,
+    char_id: str,
+    *,
+    include_narration: bool = False,
+) -> list[Appearance]:
+    """Curated cross-reference for the audit / source-pack flow.
+
+    Defaults (the "safe" set, per the freestyle audit findings):
+      - `source ∈ {deterministic, summary}` always pass (storyset edges
+        are ground truth; summary edges are LLM-vetted at bake time).
+      - `source = participant`: only `tier=speaker` rows pass.
+
+    With `include_narration=True`, `participant` rows at `named` and
+    `mentioned` tiers join — *except* when the row's matched aliases are
+    all 1-char CJK surfaces (`年`, `黍`, `颉`). Those need `tier=speaker`
+    to clear, full stop: `count ≥ 2` is defeated by Chinese substrings
+    (`今年` / `年幼` / `年龄` each push `年`'s `mention_count` up by 1).
+
+    Every surviving row whose only matched aliases were single-CJK gets
+    a `warnings=("single_cjk_alias",)` overlay so downstream consumers
+    can deprioritise the cite during grounding even when the row passed
+    the tier check.
+
+    The output preserves `char_appearances`'s sort order
+    (`(event_id, stage_first, source)`)."""
+    out: list[Appearance] = []
+    for a in char_appearances(kb, char_id, source="all", min_tier="mentioned"):
+        is_single_cjk = _all_single_cjk(a.matched_aliases)
+
+        if a.source in ("deterministic", "summary"):
+            out.append(a)
+            continue
+
+        # source == "participant" — gate on tier.
+        if a.tier == "speaker":
+            keep = True
+        elif include_narration and not is_single_cjk:
+            keep = True
+        else:
+            keep = False
+        if not keep:
+            continue
+
+        if is_single_cjk:
+            existing = a.warnings or ()
+            if WARN_SINGLE_CJK_ALIAS not in existing:
+                a = dc_replace(a, warnings=existing + (WARN_SINGLE_CJK_ALIAS,))
+        out.append(a)
     return out
 
 

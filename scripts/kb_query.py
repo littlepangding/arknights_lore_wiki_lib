@@ -75,6 +75,13 @@ def cmd_event_get(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_event_resolve(args: argparse.Namespace) -> int:
+    kb = _load(args)
+    res = query.resolve_event(kb, args.name_or_id)
+    _print_json(res)
+    return 0 if res.kind != "missing" else 1
+
+
 def cmd_event_chars(args: argparse.Namespace) -> int:
     kb = _load(args)
     _print_json(
@@ -189,6 +196,28 @@ def cmd_char_get(args: argparse.Namespace) -> int:
             "manifest": kb.char_manifests[char_id],
             "text": text,
         }
+    )
+    return 0
+
+
+def cmd_char_alters(args: argparse.Namespace) -> int:
+    kb = _load(args)
+    char_id = _resolve_char_id_or_name(kb, args.char_id)
+    if char_id is None:
+        return 1
+    _print_json(query.char_alters(kb, char_id))
+    return 0
+
+
+def cmd_char_safe_appearances(args: argparse.Namespace) -> int:
+    kb = _load(args)
+    char_id = _resolve_char_id_or_name(kb, args.char_id)
+    if char_id is None:
+        return 1
+    _print_json(
+        query.safe_appearances(
+            kb, char_id, include_narration=args.include_narration
+        )
     )
     return 0
 
@@ -402,6 +431,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=cmd_event_get)
 
     p = g_event_sub.add_parser(
+        "resolve",
+        help="Resolve a display name or event_id; returns "
+             "resolved/ambiguous/missing as JSON.",
+    )
+    _add_common(p)
+    p.add_argument("name_or_id")
+    p.set_defaults(fn=cmd_event_resolve)
+
+    p = g_event_sub.add_parser(
         "chars", help="List char appearances across all stages of an event."
     )
     _add_common(p)
@@ -454,6 +492,30 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--section", choices=list(query.SECTIONS_OR_ALL), default="all")
     p.add_argument("--text", action="store_true")
     p.set_defaults(fn=cmd_char_get)
+
+    p = g_char_sub.add_parser(
+        "alters",
+        help="List every char in the same operator family (base + alters), "
+             "including the input itself.",
+    )
+    _add_common(p)
+    p.add_argument("char_id", help="char_id, canonical name, or curated alias.")
+    p.set_defaults(fn=cmd_char_alters)
+
+    p = g_char_sub.add_parser(
+        "safe_appearances",
+        help="Curated appearances for audit: storyset + speaker-tier + summary "
+             "by default; --include-narration adds named/mentioned (except "
+             "single-CJK aliases, which still require speaker tier).",
+    )
+    _add_common(p)
+    p.add_argument("char_id", help="char_id, canonical name, or curated alias.")
+    p.add_argument(
+        "--include-narration", action="store_true",
+        help="Widen to participant rows at named/mentioned tier "
+             "(single-CJK aliases still need speaker).",
+    )
+    p.set_defaults(fn=cmd_char_safe_appearances)
 
     p = g_char_sub.add_parser(
         "appearances", help="List a char's appearances across the corpus."

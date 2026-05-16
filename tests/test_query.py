@@ -199,6 +199,228 @@ def test_resolve_unique_curated_alias(ambiguous_kb):
     assert r.char_id == "char_amiya"
 
 
+# --- event resolver -------------------------------------------------
+
+
+def test_resolve_event_by_id_idempotent(loaded_kb):
+    r = query.resolve_event(loaded_kb, "act_test")
+    assert isinstance(r, query.ResolvedEvent)
+    assert r.event_id == "act_test"
+
+
+def test_resolve_event_by_name_returns_resolved(loaded_kb):
+    r = query.resolve_event(loaded_kb, "测试活动")
+    assert isinstance(r, query.ResolvedEvent)
+    assert r.event_id == "act_test"
+
+
+def test_resolve_event_unknown_returns_missing(loaded_kb):
+    r = query.resolve_event(loaded_kb, "不存在的活动")
+    assert isinstance(r, query.MissingEvent)
+    assert r.name == "不存在的活动"
+
+
+def test_resolve_event_ambiguous_name(tmp_path, make_event):
+    """Two events sharing a display name surface as Ambiguous — the
+    real KB has this for `起点` (gnosis vs nearl2) and `小队长` (ifrit
+    vs melan); the citation parser upstream can't disambiguate from the
+    name alone."""
+    kb_root = tmp_path / "kb"
+    make_event(kb_root, "evt_a", [("ch1", "x")], name="起点", source_family="activity")
+    make_event(kb_root, "evt_b", [("ch1", "y")], name="起点", source_family="activity")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    r = query.resolve_event(kb, "起点")
+    assert isinstance(r, query.AmbiguousEvent)
+    assert sorted(r.candidates) == ["evt_a", "evt_b"]
+
+
+# --- char_alters ----------------------------------------------------
+
+
+def test_char_alters_groups_operator_family(tmp_path, make_char):
+    """Three chars sharing slug root `chen` (chen / chen2 / chen3) form
+    one family. Includes the input itself, sorted by char_id."""
+    kb_root = tmp_path / "kb"
+    make_char(kb_root, "char_010_chen", name="陈")
+    make_char(kb_root, "char_1013_chen2", name="假日威龙陈")
+    make_char(kb_root, "char_1050_chen3", name="赤刃明霄陈")
+    make_char(kb_root, "char_002_amiya", name="阿米娅")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    alters = query.char_alters(kb, "char_010_chen")
+    assert [a.char_id for a in alters] == [
+        "char_010_chen", "char_1013_chen2", "char_1050_chen3"
+    ]
+
+
+def test_char_alters_from_alter_id_returns_same_family(tmp_path, make_char):
+    """Asking from any sibling returns the whole family — bidirectional."""
+    kb_root = tmp_path / "kb"
+    make_char(kb_root, "char_010_chen", name="陈")
+    make_char(kb_root, "char_1050_chen3", name="赤刃明霄陈")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    alters = query.char_alters(kb, "char_1050_chen3")
+    assert {a.char_id for a in alters} == {"char_010_chen", "char_1050_chen3"}
+
+
+def test_char_alters_solo_operator_returns_self_only(tmp_path, make_char):
+    """An operator with no alters yet still returns a one-element list
+    so callers don't need to special-case the singleton."""
+    kb_root = tmp_path / "kb"
+    make_char(kb_root, "char_002_amiya", name="阿米娅")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    alters = query.char_alters(kb, "char_002_amiya")
+    assert [a.char_id for a in alters] == ["char_002_amiya"]
+
+
+def test_char_alters_unknown_id_returns_empty(loaded_kb):
+    assert query.char_alters(loaded_kb, "char_999_missing") == []
+
+
+# --- safe_appearances + single-CJK regression ----------------------
+
+
+@pytest.fixture
+def nian_kb(tmp_path, make_event, make_char):
+    """Synthetic KB for the 年/今年 false-positive class — the regression
+    the rev-4 design surfaces. Three stages of varying noise:
+
+      - `ev1/s0` — `今年` once, no speaker. Tier=mentioned. (Must drop.)
+      - `ev2/s0` — `今年` + `年幼` + `年龄`, no speaker. Substring abuse
+        pushes mention_count to 3 → tier=named via the `count ≥ 2` rule.
+        (Must drop in safe view even with `--include-narration`.)
+      - `ev3/s0` — `年` actually speaks: `年:今天我来主持。`. Tier=speaker.
+        (Must keep — but warning attached because alias is single-CJK.)
+    """
+    kb = tmp_path / "kb"
+    make_event(kb, "ev1", [("s0", "今年的故事就此展开。")])
+    make_event(kb, "ev2", [("s0", "今年和年幼时不同；年龄越长，越看清局势。")])
+    make_event(kb, "ev3", [("s0", "年:今天我来主持。\n（旁白）：会议开始。")])
+    make_char(kb, "char_nian", name="年")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb)
+    return query.load_kb(kb)
+
+
+def test_safe_appearances_drops_mentioned_single_cjk(nian_kb):
+    """Default safe view: mentioned-tier participant rows are dropped."""
+    rows = query.safe_appearances(nian_kb, "char_nian")
+    assert all(r.event_id != "ev1" for r in rows), (
+        "ev1 (`今年` once, tier=mentioned) must not survive the default."
+    )
+
+
+def test_safe_appearances_drops_substring_inflated_named(nian_kb):
+    """The named-from-substring failure class: `今年`+`年幼`+`年龄` pushes
+    mention_count past the count≥2 floor, but the row is still a
+    single-CJK false positive."""
+    rows = query.safe_appearances(nian_kb, "char_nian")
+    assert all(r.event_id != "ev2" for r in rows), (
+        "ev2 (single-CJK 年 reached named via substring inflation) must "
+        "not survive the default safe view."
+    )
+
+
+def test_safe_appearances_keeps_speaker_with_warning(nian_kb):
+    """Speaker-tier 年 is real evidence — kept, but the row carries
+    a single_cjk_alias warning so the audit engine can downgrade
+    grounding-cite confidence for it."""
+    rows = [r for r in query.safe_appearances(nian_kb, "char_nian") if r.event_id == "ev3"]
+    assert len(rows) == 1
+    row = rows[0]
+    assert row.tier == "speaker"
+    assert row.warnings == (query.WARN_SINGLE_CJK_ALIAS,)
+
+
+def test_safe_appearances_include_narration_still_drops_single_cjk_named(nian_kb):
+    """`--include-narration` widens the non-single-CJK gate; single-CJK
+    rows still must reach speaker tier. The 年/年龄/年幼 row stays out."""
+    rows = query.safe_appearances(nian_kb, "char_nian", include_narration=True)
+    assert all(r.event_id != "ev2" for r in rows), (
+        "include_narration must NOT rescue single-CJK substring-inflated rows."
+    )
+    # ev1 (mentioned) is also still dropped — single-CJK below speaker.
+    assert all(r.event_id != "ev1" for r in rows)
+
+
+def test_safe_appearances_multi_char_alias_passes_named_with_include_narration(
+    tmp_path, make_event, make_char,
+):
+    """Multi-char alias (`凯尔希`) at named tier passes when narration
+    is opted in — no warning, no drop."""
+    kb = tmp_path / "kb"
+    make_event(kb, "ev1", [("s0", "凯尔希走进会议室。她没有说话。")])
+    make_char(kb, "char_kal", name="凯尔希")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb)
+    real_kb = query.load_kb(kb)
+
+    default_rows = query.safe_appearances(real_kb, "char_kal")
+    assert default_rows == [], "named-tier rows are not in the default safe set"
+
+    widened = query.safe_appearances(real_kb, "char_kal", include_narration=True)
+    assert len(widened) == 1
+    assert widened[0].tier == "named"
+    assert widened[0].warnings == ()
+
+
+def test_safe_appearances_summary_and_deterministic_always_kept(
+    tmp_path, make_event, make_char,
+):
+    """Storyset edges + summary edges bypass tier gates entirely (they
+    are ground truth / LLM-vetted). Even for a single-CJK-aliased char."""
+    kb = tmp_path / "kb"
+    make_event(kb, "ev1", [("s0", "今年是新的一年。")])
+    make_char(
+        kb, "char_nian", name="年",
+        storysets=[{
+            "storySetName": "x", "storyTxt": "y",
+            "linked_event_id": "ev1", "linked_stage_idx": 0,
+        }],
+    )
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb)
+    real_kb = query.load_kb(kb)
+
+    sources = {r.source for r in query.safe_appearances(real_kb, "char_nian")}
+    assert "deterministic" in sources
+
+
+def test_char_alters_unrelated_chars_not_grouped(tmp_path, make_char):
+    """Operators with different slug roots stay separate even when they
+    share a numeric prefix — the digit-strip is slug-local."""
+    kb_root = tmp_path / "kb"
+    make_char(kb_root, "char_010_chen", name="陈")
+    make_char(kb_root, "char_017_huang", name="黄")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    assert [a.char_id for a in query.char_alters(kb, "char_010_chen")] == ["char_010_chen"]
+    assert [a.char_id for a in query.char_alters(kb, "char_017_huang")] == ["char_017_huang"]
+
+
+def test_resolve_event_id_collides_with_a_name_prefers_id(tmp_path, make_event):
+    """If a name happens to look like an event_id, the direct event_id
+    match wins (the resolver short-circuits before scanning names)."""
+    kb_root = tmp_path / "kb"
+    # An event whose id is `evt_a` and another event whose display name is `evt_a`.
+    make_event(kb_root, "evt_a", [("ch1", "x")], name="real-name", source_family="activity")
+    make_event(kb_root, "evt_b", [("ch1", "y")], name="evt_a", source_family="activity")
+    from libs.kb import indexer
+    indexer.build_all_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    r = query.resolve_event(kb, "evt_a")
+    assert isinstance(r, query.ResolvedEvent)
+    assert r.event_id == "evt_a"
+
+
 # --- cross-references -----------------------------------------------
 
 
