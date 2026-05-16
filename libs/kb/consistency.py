@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Iterable, Literal, Optional
 
 from libs.bases import extract_tagged_contents
+from libs.kb.audit_wiki import _BULLET_ITEM_RE, _NUMBERED_ITEM_RE
 from libs.kb.query import KB, get_card
 
 
@@ -46,6 +47,14 @@ Seed = Literal[
     "hinted_relation_over_id",
     "sibling_card_conflict",
 ]
+# The canonical seed list — drives argparse choices, ProbeReport iteration,
+# and summarize_report. Single source of truth so adding a seed touches
+# only the implementation + this tuple.
+SEEDS: tuple[Seed, ...] = (
+    "shared_named_entity_drift",
+    "hinted_relation_over_id",
+    "sibling_card_conflict",
+)
 Severity = Literal["error", "warn", "info"]
 
 
@@ -70,30 +79,23 @@ class ProbeQuestion:
 
 # `<相关角色>` bullets are one per line: "name：description" with either
 # the Chinese full-width colon or the ASCII one. We split on the first
-# colon found (ASCII tried first because the full-width one can appear
-# inside the description — e.g. nested quotes — and would otherwise win
-# a leftmost split when the leading punctuation is ASCII).
+# colon found.
 _COLON_SPLIT_RE = re.compile(r"[:：]")
-# Strip a leading list marker (`-`, `*`, `1.`, `1、`, `一、`) so the name
-# is unambiguous. Mirrors audit_wiki._BULLET_ITEM_RE + _NUMBERED_ITEM_RE
-# but inline here to keep this module independent of the audit_wiki
-# internals (they belong to a sibling concern).
-_LIST_MARKER_RE = re.compile(
-    r"^\s*(?:[-*]\s+|(?:\d+|[一二三四五六七八九十]+)[.、]\s*)"
-)
 
 
 def _parse_related_chars_block(text: str) -> list[tuple[str, str]]:
     """Pull bullets out of the wiki's ``<相关角色>`` block. Returns
-    ``[(name, description)]`` with leading list markers stripped and
-    surrounding whitespace trimmed. Lines without a colon are dropped
-    — the schema requires ``name：description``."""
+    ``[(name, description)]`` with leading list markers (``-``, ``*``,
+    ``1.``, ``1、``, ``一、``) stripped and surrounding whitespace
+    trimmed. Lines without a colon are dropped — the schema requires
+    ``name：description``. Reuses audit_wiki's bullet/numbered regexes
+    so a new marker style added there is picked up here automatically."""
     bodies = extract_tagged_contents(text, "相关角色")
     if not bodies:
         return []
     out: list[tuple[str, str]] = []
     for raw in bodies[0].splitlines():
-        line = _LIST_MARKER_RE.sub("", raw.strip())
+        line = _NUMBERED_ITEM_RE.sub("", _BULLET_ITEM_RE.sub("", raw.strip()))
         if not line:
             continue
         m = _COLON_SPLIT_RE.search(line)
@@ -151,7 +153,7 @@ def find_shared_named_entities(
     pages: dict[str, str],
     *,
     min_pages: int = 2,
-    max_pages_per_name: int = DEFAULT_MAX_PAGES_PER_NAME,
+    max_pages_per_name: Optional[int] = DEFAULT_MAX_PAGES_PER_NAME,
     head_pages: Optional[Iterable[str]] = None,
 ) -> list[ProbeQuestion]:
     """A name appearing in ``<相关角色>`` on ≥``min_pages`` distinct
@@ -359,7 +361,7 @@ SIBLING_DIFF_FIELDS: tuple[str, ...] = ("nationId", "种族", "出身地", "生�
 # probe. Live bake (1693 edges) carries ~169 `family_of` rows; this
 # filter prunes the ~half that are parent/uncle/foster/etc.
 _SIBLING_NOTE_MARKERS: tuple[str, ...] = (
-    "兄", "姐", "弟", "妹", "胞", "孪生", "双胞胎", "siblings",
+    "兄", "姐", "弟", "妹", "胞", "孪生", "双胞胎",
 )
 
 
@@ -424,6 +426,11 @@ def find_sibling_card_conflicts(
         tail_card = get_card(kb, tail)
         if head_card is None or tail_card is None:
             continue
+        # Pre-bind the sorted-side cards so the evidence dict doesn't
+        # re-fetch via `get_card`. `get_card` reads from disk every
+        # call; with up to ~340 conflicts on the live corpus this
+        # saved ~340 redundant JSON reads per probe run.
+        a_card, b_card = (head_card, tail_card) if a == head else (tail_card, head_card)
         for field_name in SIBLING_DIFF_FIELDS:
             va = _card_value(head_card, field_name)
             vb = _card_value(tail_card, field_name)
@@ -446,8 +453,8 @@ def find_sibling_card_conflicts(
                 pages=[f"card:{a}", f"card:{b}"],
                 evidence={
                     "field": field_name,
-                    "left": {"char_id": a, "value": _card_value(get_card(kb, a) or {}, field_name)},
-                    "right": {"char_id": b, "value": _card_value(get_card(kb, b) or {}, field_name)},
+                    "left": {"char_id": a, "value": _card_value(a_card, field_name)},
+                    "right": {"char_id": b, "value": _card_value(b_card, field_name)},
                     "relation_notes": row.get("notes", ""),
                 },
                 suggested_source_pack={
@@ -487,19 +494,33 @@ def load_char_v3_pages(
 @dataclass(frozen=True)
 class ProbeReport:
     """Aggregated probe output — one entry per seed plus a flat ``all``
-    convenience view. The CLI prints the seeds in this order."""
+    convenience view. The CLI prints seeds in ``SEEDS`` order.
 
-    shared_named_entity_drift: list[ProbeQuestion] = field(default_factory=list)
-    hinted_relation_over_id: list[ProbeQuestion] = field(default_factory=list)
-    sibling_card_conflict: list[ProbeQuestion] = field(default_factory=list)
+    ``by_seed`` is the canonical storage; the per-seed attribute
+    properties exist for backwards compatibility with callers that
+    indexed individual fields. Adding a seed: extend ``SEEDS`` + add
+    the bucket to ``by_seed`` at construction — nothing else changes."""
+
+    by_seed: dict[Seed, list[ProbeQuestion]] = field(default_factory=dict)
 
     @property
     def all(self) -> list[ProbeQuestion]:
-        return (
-            list(self.shared_named_entity_drift)
-            + list(self.hinted_relation_over_id)
-            + list(self.sibling_card_conflict)
-        )
+        out: list[ProbeQuestion] = []
+        for s in SEEDS:
+            out.extend(self.by_seed.get(s, []))
+        return out
+
+    @property
+    def shared_named_entity_drift(self) -> list[ProbeQuestion]:
+        return list(self.by_seed.get("shared_named_entity_drift", []))
+
+    @property
+    def hinted_relation_over_id(self) -> list[ProbeQuestion]:
+        return list(self.by_seed.get("hinted_relation_over_id", []))
+
+    @property
+    def sibling_card_conflict(self) -> list[ProbeQuestion]:
+        return list(self.by_seed.get("sibling_card_conflict", []))
 
 
 def run_consistency_probe(
@@ -509,7 +530,7 @@ def run_consistency_probe(
     seeds: Optional[Iterable[Seed]] = None,
     head_pages: Optional[Iterable[str]] = None,
     head_char_ids: Optional[Iterable[str]] = None,
-    max_pages_per_name: int = DEFAULT_MAX_PAGES_PER_NAME,
+    max_pages_per_name: Optional[int] = DEFAULT_MAX_PAGES_PER_NAME,
 ) -> ProbeReport:
     """Run every seed against the given ``{path: text}`` page dict + KB.
     ``seeds`` restricts which seeds to run; ``None`` runs all three.
@@ -518,39 +539,28 @@ def run_consistency_probe(
     skill passes both, so a full-corpus walk is reduced to the
     findings actually relevant to the page under audit.
     ``max_pages_per_name`` is forwarded to seed 1."""
-    seeds_set = set(seeds) if seeds is not None else None
-    s1 = (
-        find_shared_named_entities(
+    seeds_set = set(seeds) if seeds is not None else set(SEEDS)
+    by_seed: dict[Seed, list[ProbeQuestion]] = {s: [] for s in SEEDS}
+    if "shared_named_entity_drift" in seeds_set:
+        by_seed["shared_named_entity_drift"] = find_shared_named_entities(
             pages,
             head_pages=head_pages,
             max_pages_per_name=max_pages_per_name,
         )
-        if seeds_set is None or "shared_named_entity_drift" in seeds_set
-        else []
-    )
-    s2 = (
-        find_hinted_relation_over_id(pages, kb, head_char_ids=head_char_ids)
-        if seeds_set is None or "hinted_relation_over_id" in seeds_set
-        else []
-    )
-    s3 = (
-        find_sibling_card_conflicts(kb, head_char_ids=head_char_ids)
-        if seeds_set is None or "sibling_card_conflict" in seeds_set
-        else []
-    )
-    return ProbeReport(
-        shared_named_entity_drift=s1,
-        hinted_relation_over_id=s2,
-        sibling_card_conflict=s3,
-    )
+    if "hinted_relation_over_id" in seeds_set:
+        by_seed["hinted_relation_over_id"] = find_hinted_relation_over_id(
+            pages, kb, head_char_ids=head_char_ids,
+        )
+    if "sibling_card_conflict" in seeds_set:
+        by_seed["sibling_card_conflict"] = find_sibling_card_conflicts(
+            kb, head_char_ids=head_char_ids,
+        )
+    return ProbeReport(by_seed=by_seed)
 
 
 def summarize_report(report: ProbeReport) -> dict[str, int]:
     """One-line counters per seed for the CLI header and the
     ``audit-wiki-page`` skill's gate summary."""
-    return {
-        "shared_named_entity_drift": len(report.shared_named_entity_drift),
-        "hinted_relation_over_id": len(report.hinted_relation_over_id),
-        "sibling_card_conflict": len(report.sibling_card_conflict),
-        "total": len(report.all),
-    }
+    out: dict[str, int] = {s: len(report.by_seed.get(s, [])) for s in SEEDS}
+    out["total"] = len(report.all)
+    return out

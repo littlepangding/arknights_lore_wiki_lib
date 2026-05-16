@@ -304,7 +304,7 @@ def kb_with_family(tmp_path: Path) -> query.KB:
         {
             "head": "char_a", "type": "family_of",
             "tail": "char_b", "tail_name": "B",
-            "notes": "siblings",
+            "notes": "姐妹",
             "source": "bake",
         },
         # An ally_of edge must be ignored even with disagreeing cards.
@@ -317,7 +317,7 @@ def kb_with_family(tmp_path: Path) -> query.KB:
         {
             "head": "char_d", "type": "family_of",
             "tail": "char_e", "tail_name": "E",
-            "notes": "全等家族",
+            "notes": "兄弟",
             "source": "bake",
         },
     ])
@@ -487,3 +487,42 @@ def test_load_char_v3_pages_filters_by_stem(tmp_path: Path) -> None:
 
 def test_load_char_v3_pages_missing_root_returns_empty(tmp_path: Path) -> None:
     assert consistency.load_char_v3_pages(tmp_path / "nope") == {}
+
+
+def test_seeds_constant_matches_runner_dispatch() -> None:
+    """`SEEDS` is the single source of truth; the runner must dispatch
+    for every name in it and `ProbeReport.by_seed` must carry every
+    name. A new seed name added to the Literal that isn't added here
+    would silently produce no findings."""
+    pages = {
+        "/x/a.txt": _wiki_page("char_a", [("n", "x")]),
+        "/x/b.txt": _wiki_page("char_b", [("n", "y")]),
+    }
+    # Build a no-relation KB so every seed runs but produces 0 findings.
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        kb_root = Path(td) / "kb"
+        kb_root.mkdir()
+        _write_indexes(kb_root, relations=[])
+        kb = query.load_kb(kb_root)
+        report = consistency.run_consistency_probe(pages, kb)
+    for seed in consistency.SEEDS:
+        assert seed in report.by_seed, f"runner did not dispatch for {seed}"
+    summary = consistency.summarize_report(report)
+    assert "total" in summary
+    for seed in consistency.SEEDS:
+        assert seed in summary
+
+
+def test_max_pages_per_name_none_disables_cap() -> None:
+    """`None` is the documented sentinel for 'no cap' — the CLI passes
+    it when the user sets `--max-pages-per-name 0` to disable, so the
+    library must accept it without TypeError."""
+    pages = {
+        f"/x/page_{i}.txt": _wiki_page(f"char_{i:03d}", [("博士", f"on {i}")])
+        for i in range(20)  # well above DEFAULT_MAX_PAGES_PER_NAME=8
+    }
+    capped = consistency.find_shared_named_entities(pages)
+    uncapped = consistency.find_shared_named_entities(pages, max_pages_per_name=None)
+    assert capped == []
+    assert len(uncapped) == 1

@@ -23,7 +23,6 @@ Examples:
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -36,14 +35,18 @@ from libs.kb._io import serialize_for_json
 
 def _resolve_char_v3_root(arg: Optional[str]) -> Path:
     """Locate ``<lore_wiki_path>/data/char_v3`` from explicit arg, then
-    keys.json, then the conventional sibling-repo layout. Exits with a
-    clear hint when none of them resolve to a real directory."""
+    keys.json's `lore_wiki_path`. Exits with a clear hint if neither
+    resolves — better than a silent fallback to a hard-coded sibling
+    layout that may not match the user's checkout."""
     if arg:
         return Path(arg)
     wiki_root = try_get_value("lore_wiki_path")
     if wiki_root:
         return Path(wiki_root) / "data" / "char_v3"
-    return Path.cwd().parent / "arknights_lore_wiki" / "data" / "char_v3"
+    sys.exit(
+        "kb_consistency: char_v3 root unresolved — pass --char-v3-root or "
+        "set `lore_wiki_path` in keys.json"
+    )
 
 
 def _expand_only(args_chars: list[str], args_alters: bool, kb: query.KB) -> Optional[set[str]]:
@@ -62,37 +65,45 @@ def _expand_only(args_chars: list[str], args_alters: bool, kb: query.KB) -> Opti
 
 
 def _render_markdown(report: consistency.ProbeReport) -> str:
-    lines: list[str] = []
-    lines.append("# Consistency probe\n")
+    """Markdown view of the probe report. Section blocks are separated
+    by explicit blank entries in the line list (joined with `\\n`) so a
+    future seed addition can't accidentally drop trailing whitespace
+    and collapse two sections."""
     summary = consistency.summarize_report(report)
-    lines.append(
+    lines: list[str] = [
+        "# Consistency probe",
+        "",
         f"- seeds: shared={summary['shared_named_entity_drift']} "
         f"hint={summary['hinted_relation_over_id']} "
         f"card={summary['sibling_card_conflict']} "
-        f"(total {summary['total']})\n"
-    )
-    for seed_name, items in (
-        ("shared_named_entity_drift", report.shared_named_entity_drift),
-        ("hinted_relation_over_id", report.hinted_relation_over_id),
-        ("sibling_card_conflict", report.sibling_card_conflict),
-    ):
-        lines.append(f"\n## {seed_name} ({len(items)})\n")
+        f"(total {summary['total']})",
+    ]
+    for seed_name in consistency.SEEDS:
+        items = report.by_seed.get(seed_name, [])
+        lines.append("")
+        lines.append(f"## {seed_name} ({len(items)})")
         if not items:
-            lines.append("_(none)_\n")
+            lines.append("_(none)_")
             continue
         for q in items:
-            lines.append(f"### [{q.severity}] {q.code}\n")
-            lines.append(f"{q.message}\n")
-            lines.append("**Pages:**\n")
+            lines.append("")
+            lines.append(f"### [{q.severity}] {q.code}")
+            lines.append(q.message)
+            lines.append("")
+            lines.append("**Pages:**")
             for p in q.pages:
-                lines.append(f"- `{p}`\n")
-            lines.append("**Evidence:**\n```json\n")
+                lines.append(f"- `{p}`")
+            lines.append("")
+            lines.append("**Evidence:**")
+            lines.append("```json")
             lines.append(json.dumps(q.evidence, ensure_ascii=False, indent=2))
-            lines.append("\n```\n")
-            lines.append("**Suggested source_pack call:**\n```json\n")
+            lines.append("```")
+            lines.append("")
+            lines.append("**Suggested source_pack call:**")
+            lines.append("```json")
             lines.append(json.dumps(q.suggested_source_pack, ensure_ascii=False, indent=2))
-            lines.append("\n```\n")
-    return "".join(lines)
+            lines.append("```")
+    return "\n".join(lines) + "\n"
 
 
 def main() -> int:
@@ -102,21 +113,22 @@ def main() -> int:
                     help="Override the char_v3 wiki root. Defaults to "
                          "keys.json `lore_wiki_path`/data/char_v3.")
     ap.add_argument("--char", action="append", default=[],
-                    help="Restrict to this char_v3 stem (repeatable). "
-                         "Default: walk every page.")
+                    help="Restrict the pages walked to this char_v3 stem "
+                         "(repeatable). Default: walk every page.")
     ap.add_argument("--alters", action="store_true",
                     help="Expand each --char into its alters (chen → chen2/chen3).")
     ap.add_argument("--seed", action="append", default=[],
-                    choices=[
-                        "shared_named_entity_drift",
-                        "hinted_relation_over_id",
-                        "sibling_card_conflict",
-                    ],
+                    choices=list(consistency.SEEDS),
                     help="Restrict to these seeds (repeatable). Default: all.")
     ap.add_argument("--head", action="append", default=[],
-                    help="Restrict seed 1 to names that appear on this "
-                         "char_v3 stem (repeatable). Without this flag a "
-                         "full-corpus run flags 900+ shared-name candidates.")
+                    help="Scope every seed to this char_v3 stem (repeatable). "
+                         "Seed 1 keeps only names mentioned on this page; "
+                         "seeds 2/3 keep only relation rows where this id is "
+                         "the head (or, for seed 3, head OR tail). Treated "
+                         "as a char_id for the relation scopes — works for "
+                         "playable operators (stem == char_id). Without "
+                         "--head a full-corpus run emits 900+ shared-name "
+                         "candidates + dozens of card conflicts.")
     ap.add_argument("--max-pages-per-name", type=int,
                     default=consistency.DEFAULT_MAX_PAGES_PER_NAME,
                     help=f"Seed 1 cap: skip names appearing on more than "
@@ -138,6 +150,12 @@ def main() -> int:
 
     char_v3_root = _resolve_char_v3_root(args.char_v3_root or None)
     only = _expand_only(args.char, args.alters, kb)
+    head_set: Optional[set[str]] = set(args.head) if args.head else None
+    # `--head` does NOT narrow the page walk: seed 1 needs the full
+    # corpus to detect cross-page name drift (its `head_pages` filter
+    # keeps only names that appear on the head, but the comparison
+    # itself spans every page that mentions the name). Use `--char`
+    # explicitly to scope the page set.
     pages = consistency.load_char_v3_pages(char_v3_root, only=only)
     if only is not None and not pages:
         print(
@@ -145,17 +163,27 @@ def main() -> int:
             file=sys.stderr,
         )
 
-    seeds: Optional[Iterable[consistency.Seed]] = args.seed or None
     head_pages: Optional[list[str]] = None
     head_char_ids: Optional[list[str]] = None
-    if args.head:
-        head_set = set(args.head)
+    if head_set is not None:
         head_pages = [p for p in pages if Path(p).stem in head_set]
-        # The CLI accepts wiki stems (`char_2025_shu`); the relations
-        # bake keys on char_ids. For playable operators they're the
-        # same string. Plumb both through so seeds 2/3 also scope.
-        head_char_ids = list(head_set)
-    max_per_name = args.max_pages_per_name if args.max_pages_per_name > 0 else 10**9
+        # Stems and char_ids match for playable operators; warn loudly
+        # when a --head value doesn't look like one so the user doesn't
+        # silently get a no-op on seeds 2/3.
+        for stem in sorted(head_set):
+            if not stem.startswith("char_"):
+                print(
+                    f"kb_consistency: warning: --head {stem!r} doesn't look "
+                    f"like a char_id; seeds 2/3 (relation-scoped) may "
+                    f"return no findings.",
+                    file=sys.stderr,
+                )
+        head_char_ids = sorted(head_set)
+
+    seeds: Optional[Iterable[consistency.Seed]] = args.seed or None
+    max_per_name: Optional[int] = (
+        args.max_pages_per_name if args.max_pages_per_name > 0 else None
+    )
     report = consistency.run_consistency_probe(
         pages, kb, seeds=seeds,
         head_pages=head_pages,
@@ -171,15 +199,10 @@ def main() -> int:
         "char_v3_root": str(char_v3_root),
         "pages_walked": len(pages),
         "summary": consistency.summarize_report(report),
-        "shared_named_entity_drift": [
-            serialize_for_json(q) for q in report.shared_named_entity_drift
-        ],
-        "hinted_relation_over_id": [
-            serialize_for_json(q) for q in report.hinted_relation_over_id
-        ],
-        "sibling_card_conflict": [
-            serialize_for_json(q) for q in report.sibling_card_conflict
-        ],
+        **{
+            seed_name: [serialize_for_json(q) for q in report.by_seed.get(seed_name, [])]
+            for seed_name in consistency.SEEDS
+        },
     }
     json.dump(payload, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
