@@ -3,6 +3,46 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-16 — Plan B shipped: source_pack + audit engine
+
+**User intent:** Continue from the Plan A `kb-workbench-foundations`
+branch and land Plan B (source pack + LLM claim verdict + six-pass
+orchestrator) per the rev-4 lore-accuracy-plan §7. Plan A's primitives
+(`kb_health`, `resolve_event`, `char_alters`, `safe_appearances`,
+`citations`) were the foundation Plan B composes against. The chen3
+freestyle-audit findings were the acceptance target — chen3 archive
+quote-magnification, `main_6` 黑蓑 omission class, 水上跳板
+paraphrasing.
+
+**Outcome:** Three commits on branch `kb-audit-engine` off
+`kb-workbench-foundations`:
+
+- **B1** `libs/kb/source_pack.py` + `scripts/kb_source_pack.py` — the
+  central evidence bundle. Citation hints → resolved event/stage/char
+  via `_NAME_TO_SECTION` + `_KIND_SURFACE_TO_SECTION`; candidate
+  stages selected Priority A (citation) then Priority B (safe
+  appearances ranked by literal n-gram overlap), capped at 3 stages
+  × 8K chars; handbook collects for the operator family;
+  card + relation hints attached; unresolved refs surfaced with
+  reason. 15 tests.
+- **B2** `libs/kb/audit_claim.py` + `scripts/kb_audit_claim.py` — one
+  LLM call against a frozen pack. `<判断>`/`<证据>`/`<说明>` parsed
+  per P3b/P4. Evidence quote code-rechecked against pack lines
+  (`quote_in_pack` + `grounding_cite` taxonomy `event_stage` /
+  `char_section`). 12 tests via injected `query_fn`.
+- **B3** `libs/kb/audit_wiki.py` + `scripts/kb_audit_wiki.py` —
+  six-pass orchestrator: tags, xref, entity_diff (deduped by
+  (char,event), prominence sort), card_check, relation_navigation,
+  claim_grounding (LLM via B2, capped by `--max-claims`).
+  Hash-gated manifest at `tmp/audit/manifest.json`; report at
+  `tmp/audit/<basename>_<ts>.md`. 14 tests.
+
+Live-KB smoke on `char_010_chen` deterministic-only produced 63
+findings (52 page_omits_source_speaker, 7 bake_missing, 3
+unresolved NPCs = same class as freestyle 绩/颉/神农 hits, 8
+infos). 442 tests pass. Plan C (consistency_probe + skill) blocked
+on this merging.
+
 ### 2026-05-14 — kb_relations bake with flash (not pro)
 
 **User intent:** With `kb_summaries` confirmed complete (461 events / 1937 stages) and `ArknightsGameData` pulled (CI-only delta, no new content), kick off the next remaining headline work — the kb_relations bake — and use `gemini-3-flash-preview` instead of the CLAUDE.md-default `gemini-3.1-pro-preview` to keep cost down.
