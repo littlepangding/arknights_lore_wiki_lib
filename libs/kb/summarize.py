@@ -23,7 +23,6 @@ scope per design (DESIGN.md "summarize.py rationale").
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -193,16 +192,10 @@ def _read_stage_texts(event_dir: Path, stages: list[dict]) -> list[tuple[str, st
     ]
 
 
-def hash_stage_texts(stage_texts: Iterable[tuple[str, str]]) -> str:
-    """Stable hash over (filename, text) pairs sorted by filename. Used for
-    skip-on-unchanged detection."""
-    h = hashlib.sha256()
-    for name, text in sorted(stage_texts, key=lambda x: x[0]):
-        h.update(name.encode("utf-8"))
-        h.update(b"\0")
-        h.update(text.encode("utf-8"))
-        h.update(b"\0")
-    return h.hexdigest()
+# Canonical definition lives in `_io`; re-exported here for back-compat
+# (the rest of the bake code, plus `relations_bake`, imports it from
+# this module by historical reason).
+from libs.kb._io import hash_stage_texts  # noqa: F401, E402
 
 
 def should_multi_pass(total_length: int, stage_count: int) -> bool:

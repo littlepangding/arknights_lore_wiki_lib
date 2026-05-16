@@ -221,6 +221,17 @@ class KB:
     # rather than O(chars). Built from name + appellation; the curated
     # alias index is layered on top in `resolve_operator_name`.
     direct_name_to_char_ids: dict[str, list[str]] = field(default_factory=dict)
+    # Event name → event_ids (mostly 1:1; `起点` and `小队长` are the two
+    # known multi-target collisions). Drives `resolve_event` so the
+    # per-call cost stays O(1) when the audit engine calls it per claim.
+    event_name_to_ids: dict[str, list[str]] = field(default_factory=dict)
+    # Operator-family indexes for `char_alters`: `char_id_to_family` maps
+    # each char's id to its slug root (`chen`); `char_family_members`
+    # maps each root to its sorted member list (base + every alter).
+    # Built once at load — Plan B's source_pack calls `char_alters` per
+    # named entity per claim, so the lookup must be O(1).
+    char_id_to_family: dict[str, str] = field(default_factory=dict)
+    char_family_members: dict[str, list[str]] = field(default_factory=dict)
     # `entities` is the JSONL load; `entities_by_id` is a dict view
     # for O(1) `get`; `entity_alias_to_ids` is the resolver lookup for
     # `resolve_entity`. A build without an `entities.jsonl` on disk
@@ -278,6 +289,23 @@ def load_kb(
         if ap and cid not in direct.setdefault(ap, []):
             direct[ap].append(cid)
 
+    event_name_to_ids: dict[str, list[str]] = {}
+    for eid, ev in event_manifests.items():
+        nm = ev.get("name")
+        if nm:
+            event_name_to_ids.setdefault(nm, []).append(eid)
+
+    char_id_to_family: dict[str, str] = {}
+    char_family_members: dict[str, list[str]] = {}
+    for cid in char_manifests:
+        family = _operator_slug_root(cid)
+        if family is None:
+            continue
+        char_id_to_family[cid] = family
+        char_family_members.setdefault(family, []).append(cid)
+    for members in char_family_members.values():
+        members.sort()
+
     ent_list = entities_mod.load_entities(paths.entities_jsonl_path(root))
     entities_by_id = {e["id"]: e for e in ent_list}
     entity_alias_index = entities_mod.build_entity_alias_index(ent_list)
@@ -304,6 +332,9 @@ def load_kb(
         char_table=char_table,
         alias_to_char_ids=alias_index.get("alias_to_char_ids", {}),
         direct_name_to_char_ids=direct,
+        event_name_to_ids=event_name_to_ids,
+        char_id_to_family=char_id_to_family,
+        char_family_members=char_family_members,
         entities=ent_list,
         entities_by_id=entities_by_id,
         entity_alias_to_ids=entity_alias_index,
@@ -420,34 +451,26 @@ def char_alters(kb: KB, char_id: str) -> list[CharMeta]:
     the family — this primitive makes the lookup explicit, so the
     citation parser can hand "the operator named 陈" to the audit
     engine and get all three id's back."""
-    if char_id not in kb.char_manifests:
-        return []
-    root = _operator_slug_root(char_id)
+    root = kb.char_id_to_family.get(char_id)
     if root is None:
         return []
-    return [
-        _char_meta(kb.char_manifests[cid])
-        for cid in sorted(kb.char_manifests)
-        if _operator_slug_root(cid) == root
-    ]
+    return [_char_meta(kb.char_manifests[cid]) for cid in kb.char_family_members[root]]
 
 
 def resolve_event(kb: KB, name_or_id: str) -> EventResolution:
     """Resolve an event display name (`苦难摇篮`) or event_id (`main_7`)
     to an event_id. Direct event_id match wins; otherwise an exact match
-    against `event.name` is tried. Multiple-name hits produce Ambiguous
-    (459/461 event names are unique today; the two known collisions are
-    `起点` and `小队长`). No fuzzy / substring matching — the citation
-    parser upstream is expected to strip wiki prefixes like `活动剧情/`
-    before calling.
+    against `event.name` is tried via the precomputed `event_name_to_ids`
+    index. Multiple-name hits produce Ambiguous (459/461 event names are
+    unique today; the two known collisions are `起点` and `小队长`). No
+    fuzzy / substring matching — the citation parser upstream is
+    expected to strip wiki prefixes like `活动剧情/` before calling.
 
     Mirrors `resolve_operator_name`'s tagged-union contract so the agent
     can branch on `.kind` uniformly across resolvers."""
     if name_or_id in kb.event_manifests:
         return ResolvedEvent(event_id=name_or_id)
-    candidates = [
-        eid for eid, ev in kb.event_manifests.items() if ev.get("name") == name_or_id
-    ]
+    candidates = kb.event_name_to_ids.get(name_or_id, [])
     if not candidates:
         return MissingEvent(name=name_or_id)
     if len(candidates) == 1:
@@ -606,26 +629,15 @@ def safe_appearances(
     (`(event_id, stage_first, source)`)."""
     out: list[Appearance] = []
     for a in char_appearances(kb, char_id, source="all", min_tier="mentioned"):
+        if a.source != "participant":
+            out.append(a)  # storyset / summary edges are LLM- or storyset-vetted
+            continue
+
         is_single_cjk = _all_single_cjk(a.matched_aliases)
-
-        if a.source in ("deterministic", "summary"):
-            out.append(a)
+        if a.tier != "speaker" and not (include_narration and not is_single_cjk):
             continue
-
-        # source == "participant" — gate on tier.
-        if a.tier == "speaker":
-            keep = True
-        elif include_narration and not is_single_cjk:
-            keep = True
-        else:
-            keep = False
-        if not keep:
-            continue
-
         if is_single_cjk:
-            existing = a.warnings or ()
-            if WARN_SINGLE_CJK_ALIAS not in existing:
-                a = dc_replace(a, warnings=existing + (WARN_SINGLE_CJK_ALIAS,))
+            a = dc_replace(a, warnings=(a.warnings or ()) + (WARN_SINGLE_CJK_ALIAS,))
         out.append(a)
     return out
 

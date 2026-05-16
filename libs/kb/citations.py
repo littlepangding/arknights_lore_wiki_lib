@@ -36,8 +36,8 @@ No LLM. Pure regex + table lookup. Deterministic.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from typing import Iterable, Literal, Optional
+from dataclasses import dataclass
+from typing import Literal, Optional
 
 
 CitationKind = Literal[
@@ -53,23 +53,29 @@ CitationKind = Literal[
 class CitationHints:
     """One (best-effort) parse of a wiki citation segment.
 
-    Slot status is recorded as three booleans so the consumer can branch
-    on partial parses. `notes` accumulates ad-hoc warnings (multi-target
-    splits, mid-citation prose, unrecognized suffixes)."""
+    `notes` accumulates ad-hoc warnings (multi-target splits, mid-citation
+    prose, unrecognized suffixes). Per-slot success is derived: a slot
+    is "parsed" iff its value made it out of the parser as non-None
+    (the parser only returns a value when it recognized the surface)."""
 
     raw: str
     kind: Optional[CitationKind] = None
     kind_surface: Optional[str] = None
     name: Optional[str] = None
     sub: Optional[str] = None
-    # Per-slot success — True iff the slot was recognized (not just
-    # "absent" — `name=None, name_parsed=False` means we couldn't even
-    # locate a candidate). Useful for telling "incomplete cite" apart
-    # from "weak cite the parser saw clearly".
-    kind_parsed: bool = False
-    name_parsed: bool = False
-    sub_parsed: bool = False
     notes: tuple[str, ...] = ()
+
+    @property
+    def kind_parsed(self) -> bool:
+        return self.kind is not None and self.kind != "unknown"
+
+    @property
+    def name_parsed(self) -> bool:
+        return self.name is not None
+
+    @property
+    def sub_parsed(self) -> bool:
+        return self.sub is not None
 
 
 # --- normalization tables -------------------------------------------------
@@ -168,22 +174,22 @@ _CHAR_SECTION_NAMES = frozenset({
 
 def parse(text: str) -> list[CitationHints]:
     """Top-level entry: handles brackets, multi-target separators, and
-    falls back to `parse_one` per segment. Returns `[]` if the input has
-    no `出自` marker at all (it's not a citation, just prose).
+    delegates each segment to `parse_one`. Returns `[]` if the input
+    has no `出自` marker at all (it's not a citation, just prose).
 
     Multi-target citations (the wiki occasionally writes `（出自X；Y；
     Z）` with one prefix and several targets) produce one `CitationHints`
-    per segment. The first segment inherits any leading kind marker; the
-    others are parsed independently."""
+    per segment. Each segment is normalized independently by `parse_one`."""
     if not text or "出自" not in text:
         return []
-    body = _strip_brackets(text)
-    body = _balance_ascii_quotes(body.translate(_QUOTE_NORMALIZE))
-    body = _LEAD.sub("", body, count=1)
+    body = _LEAD.sub("", _strip_brackets(text), count=1)
     if not body.strip():
         return []
-    segments = _MULTI_CITE.split(body)
-    return [parse_one(seg.strip(), raw=text if i == 0 else seg) for i, seg in enumerate(segments) if seg.strip()]
+    return [
+        parse_one(seg.strip(), raw=text if i == 0 else seg)
+        for i, seg in enumerate(_MULTI_CITE.split(body))
+        if seg.strip()
+    ]
 
 
 def parse_one(segment: str, raw: Optional[str] = None) -> CitationHints:
@@ -194,7 +200,6 @@ def parse_one(segment: str, raw: Optional[str] = None) -> CitationHints:
         raw = segment
     seg = _balance_ascii_quotes(segment.translate(_QUOTE_NORMALIZE)).strip()
 
-    notes: list[str] = []
     kind: Optional[CitationKind] = None
     kind_surface: Optional[str] = None
     suffix_kind: Optional[CitationKind] = None
@@ -208,31 +213,26 @@ def parse_one(segment: str, raw: Optional[str] = None) -> CitationHints:
             seg = seg[: -len(suf)].rstrip(" ，、")
             break
 
-    # Leading kind marker.
     for surface, k in _KIND_MARKERS:
         if seg.startswith(surface):
             kind = k
             kind_surface = surface
-            # Trim the marker + a single delimiter following it
-            # (`/`, `·`, ` `, ` - `).
-            seg = seg[len(surface):]
-            seg = re.sub(r"^[/·\s\-]+", "", seg)
+            seg = re.sub(r"^[/·\s\-]+", "", seg[len(surface):])
             break
 
     if kind is None and suffix_kind is not None:
         kind = suffix_kind
 
-    # Name extraction.
-    name, sub, name_parsed, sub_parsed = _extract_name_and_sub(seg, notes)
+    name, sub, notes = _extract_name_and_sub(seg)
 
-    # If the *name* is a known handbook section, the kind is char_section
-    # — overrides any earlier hint.
+    # A bare handbook-section name (`《基础档案》`) implies char_section
+    # regardless of any preceding marker — overrides earlier hints.
     if name and name in _CHAR_SECTION_NAMES:
         kind = "char_section"
 
-    # `kind=event_stage` with no sub but a "章节" annotation in the
-    # original is fine; `kind=unknown` if we still have nothing.
-    if kind is None and (name_parsed or sub_parsed):
+    # `kind="unknown"` is the "we saw a target but couldn't pin the
+    # kind" state; distinct from `kind=None` ("nothing parsable at all").
+    if kind is None and (name is not None or sub is not None):
         kind = "unknown"
 
     return CitationHints(
@@ -241,9 +241,6 @@ def parse_one(segment: str, raw: Optional[str] = None) -> CitationHints:
         kind_surface=kind_surface,
         name=name,
         sub=sub,
-        kind_parsed=kind is not None and kind != "unknown",
-        name_parsed=name_parsed,
-        sub_parsed=sub_parsed,
         notes=tuple(notes),
     )
 
@@ -277,56 +274,50 @@ def _clean_sub(s: str) -> str:
     return s.strip("《》")
 
 
-def _extract_name_and_sub(seg: str, notes: list[str]) -> tuple[Optional[str], Optional[str], bool, bool]:
+def _extract_name_and_sub(seg: str) -> tuple[Optional[str], Optional[str], list[str]]:
     """Pull a name + optional sub-locator out of a (post-marker) segment.
+    Returns `(name, sub, notes)`; either string is `None` when the
+    parser couldn't locate that slot. `notes` captures structural
+    oddities (mid-citation prose tails) that the audit engine may want
+    to surface but the parser couldn't classify.
 
     Two main shapes:
       1. `《X》[…/Y]` — quoted name, optional sub after `/` or `·` or ` - `.
       2. `X/Y` or `X·Y` or bare `X` — plain text, first separator splits.
-
-    A quoted name with a `/Y` *inside* the brackets (`《X/Y》`) is also
-    handled — split on the separator first, then peel the quotes.
 
     The middle dot `·` is ambiguous: `主线·苦难摇篮` (= kind divider) vs
     `0X·乱局` (= sub-locator). The kind marker has already been peeled
     by `parse_one`, so any remaining `·` is treated as sub."""
     seg = seg.strip()
     if not seg:
-        return None, None, False, False
+        return None, None, []
 
-    # Quoted name path — `《X》` is the strongest signal.
+    notes: list[str] = []
+
     m = _QUOTED_NAME.search(seg)
     if m:
         inside = m.group(1)
-        # Is there a separator INSIDE the quotes?
         sep_match = _SEPARATORS.search(inside)
         if sep_match:
             name = inside[: sep_match.start()].strip().strip("《》")
             sub = _clean_sub(inside[sep_match.end():])
-            return (name or None, sub or None, bool(name), bool(sub))
+            return (name or None, sub or None, notes)
         name = inside.strip()
-        # Tail beyond the quoted name (e.g., `《X》/Y`, or `《X》章节《Y》`).
         tail = seg[m.end():].strip()
         if tail:
             tail_sep = _SEPARATORS.match(tail)
             if tail_sep:
-                sub = _clean_sub(tail[tail_sep.end():])
-                return (name or None, sub or None, bool(name), bool(sub))
-            # `章节《Y》` / `章节"Y"` after a quoted name → sub=Y.
+                return (name or None, _clean_sub(tail[tail_sep.end():]) or None, notes)
             chapter_match = re.search(r"章节\s*《([^《》]+)》", tail)
             if chapter_match:
-                sub = chapter_match.group(1).strip()
-                return (name or None, sub or None, bool(name), bool(sub))
-            # tail without a leading separator — preserve as a note,
-            # don't pretend it's a sub.
+                return (name or None, chapter_match.group(1).strip() or None, notes)
             notes.append(f"tail_after_name: {tail!r}")
-        return (name or None, None, bool(name), False)
+        return (name or None, None, notes)
 
-    # Plain text path — split on the first separator.
     sep_match = _SEPARATORS.search(seg)
     if sep_match:
         name = seg[: sep_match.start()].strip().strip("《》")
         sub = _clean_sub(seg[sep_match.end():])
-        return (name or None, sub or None, bool(name), bool(sub))
+        return (name or None, sub or None, notes)
 
-    return (seg.strip("《》") or None, None, True, False)
+    return (seg.strip("《》") or None, None, notes)

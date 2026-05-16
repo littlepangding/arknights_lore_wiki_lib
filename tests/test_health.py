@@ -48,14 +48,11 @@ def _write_char_chunks(kb_root: Path, char_id: str, sections: dict[str, str]) ->
 
 
 def _current_event_hash(kb_root: Path, event_id: str) -> str:
-    ev_dir = paths.event_dir(kb_root, event_id)
-    event_json = json.loads((ev_dir / "event.json").read_text(encoding="utf-8"))
-    pairs = health._read_event_stage_texts(ev_dir, event_json["stages"])
-    return health._hash_pairs(pairs)
+    return health.event_source_hash(kb_root, event_id)
 
 
 def _current_char_hash(kb_root: Path, char_id: str) -> str:
-    return health._hash_pairs(health._read_char_handbook(kb_root, char_id))
+    return health.char_source_hash(kb_root, char_id)
 
 
 # --- empty / nonexistent KB ----------------------------------------------

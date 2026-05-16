@@ -8,13 +8,28 @@ corrupt the cache.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
 from pathlib import Path
-from typing import TypeVar
+from typing import Iterable, TypeVar
 
 _T = TypeVar("_T")
+
+
+def hash_stage_texts(stage_texts: Iterable[tuple[str, str]]) -> str:
+    """Stable SHA-256 over `(filename, text)` pairs sorted by filename.
+    The canonical `source_hash` for any KB bake — summary bake (per
+    event over its stage chunks), relation bake (per char over its
+    handbook sections). Same shape, same function, one definition."""
+    h = hashlib.sha256()
+    for name, text in sorted(stage_texts, key=lambda x: x[0]):
+        h.update(name.encode("utf-8"))
+        h.update(b"\0")
+        h.update(text.encode("utf-8"))
+        h.update(b"\0")
+    return h.hexdigest()
 
 
 def atomic_write_text(path: Path, content: str) -> None:

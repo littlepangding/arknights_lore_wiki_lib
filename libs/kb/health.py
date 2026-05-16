@@ -6,55 +6,42 @@ since the LLM bake recorded its hash). Consumed by `scripts/kb_health`
 and — once Plan B lands — by `source_pack` to short-circuit when the
 artifacts the pack relies on aren't there.
 
-The hash-staleness check mirrors the contract baked into the summary +
-relations runners: `(filename, text)` pairs sorted by filename, SHA-256.
-If the canonical hash changes there, change it here too (the two must
-agree or every event will look stale).
+`event_source_hash` / `char_source_hash` reuse the bake's own definitions
+(`paths.read_char_handbook_texts`, `_io.hash_stage_texts`), so they
+can't drift from the values the bake recorded in its manifests.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Optional
 
 from libs.kb import paths
+from libs.kb._io import hash_stage_texts
 
 
-# Handbook section names used by the relation bake to compute char
-# source_hash. Kept in sync with `libs.kb.relations_bake._HANDBOOK_SECTIONS`.
-_HANDBOOK_SECTIONS: tuple[str, ...] = ("profile", "archive", "voice")
-
-
-def _hash_pairs(items: Iterable[tuple[str, str]]) -> str:
-    """Mirror of `libs.kb.summarize.hash_stage_texts`. Inlined to avoid
-    pulling LLM-client imports into a deterministic module."""
-    h = hashlib.sha256()
-    for name, text in sorted(items, key=lambda x: x[0]):
-        h.update(name.encode("utf-8"))
-        h.update(b"\0")
-        h.update(text.encode("utf-8"))
-        h.update(b"\0")
-    return h.hexdigest()
-
-
-def _read_event_stage_texts(event_dir: Path, stages: list[dict]) -> list[tuple[str, str]]:
-    return [
+def event_source_hash(kb_root: Path, event_id: str) -> str:
+    """Recompute the `source_hash` the summary bake would record for
+    `event_id` from its current raw stage chunks. Reads `event.json`
+    plus every `stage_*.txt` it lists; raises `OSError` / `KeyError` /
+    `JSONDecodeError` on a missing or malformed event chunk."""
+    event_dir = paths.event_dir(kb_root, event_id)
+    event_json = json.loads((event_dir / "event.json").read_text(encoding="utf-8"))
+    pairs = [
         (s["file"], (event_dir / s["file"]).read_text(encoding="utf-8"))
-        for s in stages
+        for s in event_json.get("stages", [])
     ]
+    return hash_stage_texts(pairs)
 
 
-def _read_char_handbook(kb_root: Path, char_id: str) -> list[tuple[str, str]]:
-    cdir = paths.char_dir(kb_root, char_id)
-    out: list[tuple[str, str]] = []
-    for sec in _HANDBOOK_SECTIONS:
-        p = cdir / f"{sec}.txt"
-        if p.is_file():
-            out.append((f"{sec}.txt", p.read_text(encoding="utf-8")))
-    return out
+def char_source_hash(kb_root: Path, char_id: str) -> str:
+    """Recompute the `source_hash` the relation bake would record for
+    `char_id` from its current handbook sections. Raises `OSError` if
+    the char dir is unreadable; an empty handbook hashes to the empty-
+    input digest, which is a valid bake input."""
+    return hash_stage_texts(paths.read_char_handbook_texts(kb_root, char_id))
 
 
 def _count_jsonl_lines(path: Path) -> Optional[int]:
@@ -153,13 +140,7 @@ def collect(
             if entry is None:
                 continue
             try:
-                event_dir = paths.event_dir(kb_root, eid)
-                event_json = json.loads(
-                    (event_dir / "event.json").read_text(encoding="utf-8")
-                )
-                current = _hash_pairs(
-                    _read_event_stage_texts(event_dir, event_json.get("stages", []))
-                )
+                current = event_source_hash(kb_root, eid)
             except (OSError, json.JSONDecodeError, KeyError) as e:
                 staleness_errors.append(f"event {eid}: {type(e).__name__}")
                 continue
@@ -171,7 +152,7 @@ def collect(
             if entry is None:
                 continue
             try:
-                current = _hash_pairs(_read_char_handbook(kb_root, cid))
+                current = char_source_hash(kb_root, cid)
             except OSError as e:
                 staleness_errors.append(f"char {cid}: {type(e).__name__}")
                 continue
