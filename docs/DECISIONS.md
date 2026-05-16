@@ -3,6 +3,39 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-16 — Plan C shipped: consistency probe + audit-wiki-page skill
+
+**User intent:** "Start Plan C, after you finished do /simplify" — close out Phase 6 / P-E per the rev-4 lore-accuracy-plan §7. With Plan B's `source_pack` / `audit_claim` / `audit_wiki` live, Plan C adds (i) the cross-page consistency probe `audit_wiki` can't see, and (ii) the gated skill that wraps both into the production audit workflow.
+
+**Outcome:** Three commits on branch `kb-audit-skill` (off `kb-audit-engine`).
+
+1. **C1 — `kb: C1 consistency` (commit `0b3ebff`).** `libs/kb/consistency.py` + `scripts/kb_consistency.py` + 23 tests. Three deterministic seeds (no LLM):
+    - `shared_named_entity_drift` — names appearing in `<相关角色>` on ≥2 char_v3 pages. Surfaces every bullet verbatim. Default `max_pages_per_name=8` drops universal references (`博士` on 218 pages, `凯尔希` on 107, `阿米娅` on 82 — these would otherwise flood any agent's context). `head_pages` filter scopes the corpus walk to one audit's neighbourhood.
+    - `hinted_relation_over_id` — relation rows whose `tail=null` (curated genuine hints OR bake-ambiguous candidates). For each, the head's char_v3 page's `<相关角色>` bullets are surfaced as candidate over-identifications. The TC-1 黍/弟弟 vector lives here.
+    - `sibling_card_conflict` — `family_of` edges (narrowed to sibling-shape via a `notes` heuristic: `兄/姐/弟/妹/胞/孪生/双胞胎`) whose cards disagree on `nationId` / `种族` / `出身地` / `生日`. Direction-insensitive; pair × field dedupe. Live shu-scoped run finds 6 birthday conflicts across the Sui sisters — the kind of question the agent should ask but rarely thinks to.
+
+   Each seed emits a `ProbeQuestion` carrying structured evidence + a `suggested_source_pack` dict the agent can pipe into `kb_source_pack` for the optional LLM verdict (the second gate in the skill). All three seeds accept `head_char_ids` so the skill scopes to one head — without that, a full-corpus run emits 918 shared-name candidates + 60 card conflicts irrelevant to any single audit.
+
+   CLI: `kb_consistency --head <stem> [--seed …] [--markdown]`. Tests cover parser tolerance (Chinese vs ASCII colon, leading bullets, numbered prefixes), each seed in isolation (positive + skip cases), head filters on all three seeds, and the runner's seed selection.
+
+2. **C2 — `skills: audit-wiki-page` (commit `7c3112d`).** `.claude/skills/audit-wiki-page/SKILL.md` (+ `.agents/` mirror). Six-step gated workflow:
+    1. identify target + sanity check (`kb_health` + `char alters`).
+    2. deterministic audit (`kb_audit_wiki --dry-run`).
+    3. **GATE 1** — confirm LLM spend.
+    4. per-claim grounding (`kb_audit_wiki` w/o `--dry-run`).
+    5. **GATE 2** — review verdicts; flag `无依据 / 不确定 / quote_not_in_pack`. Re-pack with richer scope where the user wants a second look.
+    6. cross-page consistency probe (`kb_consistency --head <stem>`).
+    7. **GATE 3** — review probes; optional `kb_source_pack` + `kb_audit_claim` follow-ups.
+    8. synthesize; hand back the two report paths; ask next.
+
+   Hard rules mirror `update-lore-wiki`: report-only (no writes to `arknights_lore_wiki/`); never call the LLM without a gate; surface malformed output; one report per run (hash-gated manifest in `tmp/audit/`). Explicit non-goals: story-page audits (char_v3 only for v1), POV-flattening detection, auto-rewriting, bulk corpus sweeps.
+
+3. **C3 — Doc updates** (this commit). `docs/AGENTS_GUIDE.md` "Audit recipes" section replaces the legacy `--target story <id>` / `--target char <id>` flag descriptions (rev-2/3 surface that never existed in the live code) with four recipes covering `kb_source_pack` + `kb_audit_claim`, `kb_audit_wiki`, `kb_consistency`, and the end-to-end skill. `docs/README.md` Phase 6 / P-E rows flip from ❌ to ✅; the `libs/kb/` row lists all 16 shipped modules; test count 132 → 465. `docs/DECISIONS.md` records this milestone.
+
+**Live verification.** Full suite 465 passing (442 → 465; +23 from C1). Live `kb_consistency --head char_2025_shu` on the production KB returns 8 findings (2 shared-name drifts: `神农` / `禾生`; 0 hint over-id; 6 sibling-card conflicts — all Sui sisters' birthdays) in <0.5s. Live `kb_consistency` full-corpus run with default cap returns 60 card conflicts + 12 hint over-IDs + 0 shared-name drifts that pass the universal-reference filter — confirming the scoping caps work end-to-end.
+
+**Branch / PR.** `kb-audit-skill` (3 commits ahead of `kb-audit-engine`, 10 ahead of `origin/main`). Closes Phase 6 / P-E. `gh` is auth'd as `dehuacheng` (read-only); user opens the PR via browser.
+
 ### 2026-05-16 — Plan B shipped: source_pack + audit engine
 
 **User intent:** Continue from the Plan A `kb-workbench-foundations`
