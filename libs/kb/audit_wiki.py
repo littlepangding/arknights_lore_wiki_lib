@@ -401,24 +401,36 @@ def pass_xref(wiki: ParsedWiki, kb: KB) -> list[Finding]:
 _CJK_RE = re.compile(r"[一-鿿]")
 
 
-def _name_mentioned(display: str, haystack: str) -> bool:
-    """Does the wiki haystack mention `display` *as a name*?
-    For multi-char names (≥2 CJK chars) a raw substring check is safe —
-    Chinese 2-grams collide too rarely with body prose to matter.
+def _name_mentioned(names: list[str], haystack: str) -> bool:
+    """Does the wiki haystack mention this character *as a name*, under
+    any of its aliases?
 
-    For single-CJK-char names (`年`, `初`) a raw substring would match
-    inside common words like `今年`, `年轻`, `年龄`, suppressing real
-    omissions. Require a non-CJK boundary on at least one side so the
-    char only matches when it stands alone (line start, bullet, comma,
-    space, quote, ASCII punctuation, etc.)."""
-    if not display:
+    The wiki frequently picks an alias over the canonical display name
+    (`陈晖洁` for chen, `Logos` for 逻各斯, `维什戴尔` for W). Checking
+    only the canonical name produced false-positive `page_omits_source_
+    speaker` floods on every operator wiki where the page uses an alias.
+
+    Per-alias rules:
+      * Multi-char alias (≥2 chars): raw substring. 2+ CJK chars rarely
+        collide with body prose.
+      * Single-CJK-char alias (`年`, `初`): require a non-CJK boundary
+        on one side so the char only matches standalone (line start,
+        bullet, comma, ASCII punct). Without this, `年` substring-matches
+        inside `今年` / `年轻` / `年龄` and suppresses real omissions."""
+    if not names:
         return False
-    if len(display) == 1 and _CJK_RE.match(display):
-        pattern = re.compile(
-            rf"(^|[^一-鿿]){re.escape(display)}([^一-鿿]|$)"
-        )
-        return pattern.search(haystack) is not None
-    return display in haystack
+    for alias in names:
+        if not alias:
+            continue
+        if len(alias) == 1 and _CJK_RE.match(alias):
+            pattern = re.compile(
+                rf"(^|[^一-鿿]){re.escape(alias)}([^一-鿿]|$)"
+            )
+            if pattern.search(haystack) is not None:
+                return True
+        elif alias in haystack:
+            return True
+    return False
 
 
 def _bulleted_lines(body: str) -> list[str]:
@@ -561,7 +573,10 @@ def pass_entity_diff(wiki: ParsedWiki, kb: KB) -> list[Finding]:
                 if mf is None:
                     continue
                 display = mf.get("name") or a.char_id
-                if display and _name_mentioned(display, wiki.haystack):
+                aliases = list(mf.get("aliases") or [])
+                if display and display not in aliases:
+                    aliases.append(display)
+                if _name_mentioned(aliases, wiki.haystack):
                     continue
                 key = (a.char_id, eid)
                 lines = a.spoke_lines or 0

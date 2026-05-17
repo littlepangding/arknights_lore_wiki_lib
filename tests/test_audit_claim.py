@@ -320,6 +320,64 @@ def test_grounding_fuzzy_matches_minor_ellipsis_drift() -> None:
     assert "quote_not_in_pack" not in v.parse_warnings
 
 
+def test_grounding_accepts_fragment_when_joined_form_misses() -> None:
+    """The LLM commonly concatenates 2–3 non-contiguous source lines
+    into one `<证据>` block. Pre-fix the joined form failed substring
+    match (the source has other speaker turns between the lines) and
+    the whole verdict was flagged `quote_not_in_pack`. The fix splits
+    on structural delimiters (`\\n`, `；`, `……`) and accepts when any
+    fragment grounds. Real case: char_017_huang's 剧情高光/4 LLM
+    evidence was three separate `煌:` dialogue lines."""
+    pack = _make_pack(stages=[("a", 0, "ch1",
+        "煌:可这是我能在百灶找到的，为数不多的与我爸有关的东西了。\n"
+        "另一个角色：嗯。\n"
+        "煌:但如果说我爸的死另有蹊跷，那就完全不一样了。\n"
+        "另一个角色：那你打算怎么办？\n"
+        "煌:我想知道真相，因为我必须给我爸一个交代，也必须给自己一个交代。")])
+    body = """<判断>
+有依据
+</判断>
+
+<证据>
+煌:可这是我能在百灶找到的，为数不多的与我爸有关的东西了。
+煌:但如果说我爸的死另有蹊跷，那就完全不一样了。
+煌:我想知道真相，因为我必须给我爸一个交代，也必须给自己一个交代。
+</证据>
+
+<说明>
+三段台词均见原文。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.quote_in_pack is True
+    assert v.grounding_cite is not None
+    # The fragment recheck should pick one of the source lines.
+    assert "煌:" in v.grounding_cite.line_text
+
+
+def test_grounding_accepts_fragment_with_chinese_ellipsis() -> None:
+    """LLM joins two passages with `……` for omitted text. Each side of
+    the ellipsis is a real source fragment but the joined string isn't
+    a contiguous substring of any body."""
+    pack = _make_pack(stages=[("a", 0, "ch1",
+        "我决定向你们挑战。我会向你们挑战，以我，魔王之名。\n"
+        "（更多对话省略 ...）\n"
+        "如果一切的结局，早就被你们借预言的口吻编订成册，那我们为何还要存在？")])
+    body = """<判断>
+有依据
+</判断>
+
+<证据>
+我决定向你们挑战。我会向你们挑战，以我，魔王之名……如果一切的结局，早就被你们借预言的口吻编订成册，那我们为何还要存在？
+</证据>
+
+<说明>
+两段台词分别在原文中。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.quote_in_pack is True
+    assert v.grounding_cite is not None
+
+
 def test_grounding_finds_quote_across_line_boundary() -> None:
     """Quote starts on one line and ends on another. Recheck still
     locates it (the fallback whole-body search)."""

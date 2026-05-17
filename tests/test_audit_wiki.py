@@ -49,12 +49,12 @@ def _write_event(
 
 def _write_char(
     kb_root: Path, char_id: str, name: str, sections: dict[str, str],
-    *, card: dict | None = None,
+    *, card: dict | None = None, aliases: list[str] | None = None,
 ) -> None:
     cdir = paths.char_dir(kb_root, char_id)
     cdir.mkdir(parents=True, exist_ok=True)
     (cdir / "manifest.json").write_text(json.dumps({
-        "char_id": char_id, "name": name, "aliases": [],
+        "char_id": char_id, "name": name, "aliases": aliases or [],
         "sections": list(sections),
     }, ensure_ascii=False), encoding="utf-8")
     for sec, body in sections.items():
@@ -507,6 +507,62 @@ def test_pass_entity_diff_flags_omitted_speaker(small_kb: query.KB) -> None:
                if f.code == "page_omits_source_speaker"}
     # 魏彦吾 is a speaker in act31side but never named on the page.
     assert "魏彦吾" in omitted
+
+
+def test_pass_entity_diff_alias_mentioned_suppresses_finding(tmp_path: Path) -> None:
+    """The wiki frequently uses an alias instead of the manifest's
+    canonical `name` field (`陈晖洁` for chen, `Logos` for 逻各斯,
+    `维什戴尔` for W). Before this fix, entity_diff only checked the
+    canonical name — so every page that referenced a co-speaker by an
+    alias produced a false-positive `page_omits_source_speaker`.
+    Amiya's audit alone showed ~100 such findings; this test pins the
+    behaviour with chen on amiya."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "main_8", "怒号光明", [("ch01", "陈：text")])
+    _write_char(kb_root, "char_002_amiya", "阿米娅", {})
+    _write_char(
+        kb_root, "char_010_chen", "陈", {},
+        aliases=["陈", "Ch'en", "陈晖洁", "陈警司"],
+    )
+    _write_indexes(
+        kb_root,
+        deterministic={
+            "char_002_amiya": [{"event_id": "main_8", "stage_idx": 0,
+                                "source": "deterministic", "story_set_name": "怒号光明"}],
+            "char_010_chen": [{"event_id": "main_8", "stage_idx": 0,
+                               "source": "deterministic", "story_set_name": "怒号光明"}],
+        },
+        event_to_chars={
+            "main_8": [
+                {"char_id": "char_002_amiya", "stage_idx": 0,
+                 "source": "deterministic", "story_set_name": "怒号光明"},
+                {"char_id": "char_010_chen", "stage_idx": 0, "source": "participant",
+                 "tier": "speaker", "spoke_lines": 82, "matched_aliases": ["陈"]},
+            ],
+        },
+        alias_to_char_ids={"阿米娅": ["char_002_amiya"], "陈": ["char_010_chen"]},
+    )
+    kb = query.load_kb(kb_root)
+    wiki_text = """<ID>char_002_amiya</ID>
+<名称>阿米娅</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>
+陈晖洁：龙门近卫局高级警司。
+</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>怒号光明：阿米娅与陈并肩作战。</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_002_amiya.txt"), wiki_text)
+    findings = pass_entity_diff(wiki, kb)
+    omitted = {f.detail["missing_display"] for f in findings
+               if f.code == "page_omits_source_speaker"}
+    # The wiki names chen via the alias `陈晖洁` — entity_diff must
+    # honour that even though `mf.get("name")` is the bare `陈`.
+    assert "陈" not in omitted
 
 
 def test_pass_entity_diff_single_char_name_collision(tmp_path: Path) -> None:

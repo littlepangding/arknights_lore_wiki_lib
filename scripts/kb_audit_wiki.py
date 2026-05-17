@@ -36,11 +36,13 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fcntl
 import hashlib
 import json
 import sys
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Optional
+from typing import Iterator, Optional
 
 from libs.bases import set_llm_archive_dir, try_get_value
 from libs.kb import (
@@ -102,6 +104,32 @@ def _load_manifest(root: Path) -> dict:
 def _save_manifest(root: Path, manifest: dict) -> None:
     manifest["generated_at"] = dt.datetime.now().isoformat(timespec="seconds")
     atomic_write_json(root / MANIFEST_NAME, manifest)
+
+
+@contextmanager
+def _manifest_lock(root: Path) -> Iterator[None]:
+    """Serialise the read-modify-write on `manifest.json` across
+    concurrent audit processes. Without this, two parallel runs each
+    load the manifest, add their own page entry, and the later writer
+    drops the earlier writer's row. The lock file is a sibling
+    (`manifest.json.lock`) so it doesn't pollute the manifest itself."""
+    root.mkdir(parents=True, exist_ok=True)
+    lock_path = root / (MANIFEST_NAME + ".lock")
+    with open(lock_path, "w") as f:
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+
+
+def _commit_page_entry(root: Path, page_key: str, entry: dict) -> None:
+    """Insert a single page's entry under the lock. The full audit work
+    runs unlocked; only this final read-modify-write is serialised."""
+    with _manifest_lock(root):
+        manifest = _load_manifest(root)
+        manifest.setdefault("pages", {})[page_key] = entry
+        _save_manifest(root, manifest)
 
 
 def main() -> int:
@@ -296,7 +324,7 @@ def main() -> int:
         verdict_breakdown[v["verdict"]] = verdict_breakdown.get(v["verdict"], 0) + 1
 
     if not args.dry_run:
-        pages[page_key] = {
+        entry = {
             "source_hash": source_hash,
             "signature": current_signature,
             "last_run": timestamp_disp,
@@ -309,7 +337,12 @@ def main() -> int:
             "backend": backend_label,
             "model": model_label,
         }
-        _save_manifest(output_root, manifest)
+        # Re-load + insert under a file lock so parallel audit runs
+        # don't drop each other's entries (the prior in-memory
+        # `pages[page_key] = …; _save_manifest(manifest)` shape was
+        # last-writer-wins across processes).
+        _commit_page_entry(output_root, page_key, entry)
+        pages[page_key] = entry
 
     # Loud summary so the user can tell at a glance whether the LLM
     # pass actually ran — `claims_parsed=0` with `--llm` set used to

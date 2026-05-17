@@ -349,6 +349,32 @@ def _prepare_body(text: str) -> _NormalizedBody:
     return _NormalizedBody(raw_lines=raw_lines, norm_lines=norm_lines, norm_body=norm_body)
 
 
+# Structural delimiters the LLM commonly uses to join multiple
+# non-contiguous source lines into one `<证据>` block. Each substring
+# between delimiters is rechecked independently in fragment mode —
+# without this, evidence like `line1\nline2` fails the recheck even
+# though both lines are in the pack (the source has speaker turns
+# between them so the joined form isn't a contiguous substring).
+_FRAGMENT_SPLIT_RE = re.compile(r"[\n；;]|\.{3,}|……")
+# Minimum fragment length for fragment-mode matching. Short fragments
+# (`好啊`, `是的`) match too readily and would false-positive the
+# grounding cite onto an unrelated line.
+QUOTE_FRAGMENT_MIN_LEN = 6
+
+
+def _split_evidence_fragments(quote: str) -> list[str]:
+    """Break the LLM's `<证据>` block on structural delimiters and keep
+    only fragments long enough to ground meaningfully. The whole quote
+    is tried first by the caller; this fallback is only invoked when
+    the joined form misses."""
+    parts: list[str] = []
+    for raw in _FRAGMENT_SPLIT_RE.split(quote):
+        s = raw.strip().strip('"“”\'‘’《》「」『』')
+        if len(s) >= QUOTE_FRAGMENT_MIN_LEN:
+            parts.append(s)
+    return parts
+
+
 def _find_grounding(pack: SourcePack, quote: str) -> Optional[GroundingCite]:
     """Search every pack body for `quote`. Order per body: (1) normalised
     exact substring on each line, (2) normalised exact substring on the
@@ -356,9 +382,32 @@ def _find_grounding(pack: SourcePack, quote: str) -> Optional[GroundingCite]:
     match (`SequenceMatcher >= QUOTE_FUZZY_RATIO`) when the quote is
     long enough that fuzz won't false-positive. The returned `line_no`
     is the 1-indexed line in the chunk's `text` that actually contains
-    the match."""
+    the match.
+
+    If the whole quote misses on every pack body, re-try with the quote
+    split on structural delimiters (`\\n`, `；`, `……`/`...`). The LLM
+    commonly concatenates 2–3 non-contiguous dialogue lines into one
+    evidence block — each line is in the pack but the joined string
+    isn't a substring of any single body."""
     if not quote:
         return None
+    hit = _ground_one(pack, quote)
+    if hit is not None:
+        return hit
+    fragments = _split_evidence_fragments(quote)
+    if not fragments or (len(fragments) == 1 and fragments[0] == quote.strip()):
+        return None
+    for frag in fragments:
+        hit = _ground_one(pack, frag)
+        if hit is not None:
+            return hit
+    return None
+
+
+def _ground_one(pack: SourcePack, quote: str) -> Optional[GroundingCite]:
+    """Single-pass grounding for one quote string (whole evidence OR
+    one fragment of it). Returns the first hit across stages then
+    handbook bodies, or None."""
     norm_q = _normalize_for_match(quote)
     needle = norm_q.lower() if any(c.isascii() and c.isalpha() for c in norm_q) else norm_q
     needle_is_lower = needle != norm_q

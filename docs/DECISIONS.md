@@ -3,6 +3,35 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-16 — Audit harness fix pass v3 (gemini flash live sweep)
+
+**User intent:** Re-test the v1+v2 fix pass by running the audit harness against a mixed 8-page slate (3 old: chen / amiya / surtr; 5 new: huang / W / cetsyr / ascalon / chongyue) via gemini CLI flash. Confirm the two-round fixes hold in production and surface anything still broken.
+
+**Outcome:** Two new bugs surfaced from the live sweep, fixed inline. Test suite 490 → 493.
+
+- **`_name_mentioned` only checked the canonical display name, not aliases** (`libs/kb/audit_wiki.py`). The amiya page lists chen as `陈晖洁`, Logos as `Logos`, W as `维什戴尔` — none equal to the manifest's `name` field. Result: 100+ false-positive `page_omits_source_speaker` findings on every operator wiki that uses an alias (which is most of them). Fix: build an alias list (`mf.get("aliases")` + display) and pass it into `_name_mentioned`; multi-char aliases use raw substring, single-CJK keeps the boundary rule.
+- **Quote-recheck couldn't ground multi-line evidence** (`libs/kb/audit_claim.py`). The LLM commonly concatenates 2–3 non-contiguous source lines into one `<证据>` block (joined by `\n`, `；`, or `……`/`...`). The joined form isn't a contiguous substring of any pack body, so 42 of 80 verdicts in the first sweep landed as `quote_not_in_pack` even when each fragment was verbatim in the source. Fix: `_split_evidence_fragments` splits on `\n` / `；` / `……` / `...`, keeps fragments ≥ 6 chars; if the whole-quote pass misses, retry each fragment via `_ground_one`. First-match wins. Surtr dropped 7 → 1, huang 4 → 0, cqbw 7 → 1.
+- **Manifest race on parallel runs** (`scripts/kb_audit_wiki.py`). The original load-modify-save shape was last-writer-wins across processes — an 8-page parallel sweep would silently drop ~6 entries from the manifest. Fix: `_commit_page_entry` re-loads the manifest under a `fcntl.flock` on `manifest.json.lock` and inserts only the current page's entry before saving. The audit work itself runs unlocked; only the final commit is serialised (sub-millisecond).
+
+**Verdict normalizer:** zero malformed verdicts across 160 LLM responses (16 page-runs × 10 claims). The v2 negation-aware scanner is holding.
+
+**Sweep deltas (pre-fix → post-fix):**
+
+| page | quote_not_in_pack | entity_diff total | verdicts |
+|---|---|---|---|
+| chen | 5 → 1 | 45 → 41 | mostly 有依据 |
+| amiya | 9 → 3 | 108 → 99 | 6/10 有依据 |
+| surtr | 7 → 1 | 0 → 0 | 10/10 有依据 |
+| huang | 4 → 0 | 31 → 28 | 6/10 有依据 |
+| W (cqbw) | 7 → 1 | 72 → 72 | 5/10 有依据 |
+| cetsyr | 4 → 1 | 0 → 0 | 5/10 有依据 |
+| ascalon | 0 → 0 | 80 → 75 | 5/10 有依据 |
+| chongyue | 6 → 2 | 13 → 13 | 8/10 有依据 |
+
+Total `quote_not_in_pack` dropped 42 → 9 (–79%). The remaining 9 are likely genuine LLM hallucinations (paraphrased rather than verbatim quotes) — the audit harness correctly surfaces these as unverified.
+
+The remaining entity_diff numbers are dominated by legitimate omission candidates (multi-char NPCs like `阿斯卡纶`, `赫德雷`, `临光`, `推进之王` — none mentioned anywhere on the page under any alias). These are real audit signal; the threshold-tier model (warn ≥ 10 lines, info ≥ 3) lets the curator filter by severity.
+
 ### 2026-05-16 — Audit harness fix pass v2 (external review)
 
 **User intent:** External reviewer surfaced nine findings against the prior fix-pass. Most were already addressed by the v1 work; five remained as real correctness bugs in the current code.
