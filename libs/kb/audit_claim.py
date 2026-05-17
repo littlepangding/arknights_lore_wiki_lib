@@ -22,6 +22,7 @@ from typing import Callable, Literal, Optional
 
 from libs.bases import extract_tagged_contents
 from libs.kb.citations import QUOTE_PAIRS as _CITATION_QUOTE_PAIRS
+from libs.kb.citations import SENTENCE_TERMINATOR_RE
 from libs.kb.source_pack import SourcePack
 from libs.llm_clients import LLMClient, query_with_validated_tags
 
@@ -392,15 +393,13 @@ def _prepare_body(text: str) -> _NormalizedBody:
 # between them so the joined form isn't a contiguous substring).
 #
 # `。`/`.` (sentence terminators) also split: the LLM frequently
-# smushes consecutive same-speaker dialogue lines by dropping both
-# the newline AND the repeated `阿米娅:` prefix, leaving `阿米娅:
-# line1。line2。line3` where the source has each line on its own row
-# with the prefix repeated. Splitting on `。` recovers each sentence
-# as its own fragment that substrings cleanly against the source line.
-_FRAGMENT_SPLIT_RE = re.compile(r"[\n；;。]|\.{3,}|……")
 # Minimum fragment length for fragment-mode matching. Short fragments
 # (`好啊`, `是的`) match too readily and would false-positive the
-# grounding cite onto an unrelated line.
+# grounding cite onto an unrelated line. The LLM smushes consecutive
+# same-speaker dialogue lines by dropping both the newline AND the
+# repeated `阿米娅:` prefix into `阿米娅: line1。line2。line3`;
+# splitting at `SENTENCE_TERMINATOR_RE` recovers each sentence as its
+# own fragment that substrings cleanly against the source line.
 QUOTE_FRAGMENT_MIN_LEN = 6
 
 
@@ -410,7 +409,7 @@ def _split_evidence_fragments(quote: str) -> list[str]:
     is tried first by the caller; this fallback is only invoked when
     the joined form misses."""
     parts: list[str] = []
-    for raw in _FRAGMENT_SPLIT_RE.split(quote):
+    for raw in SENTENCE_TERMINATOR_RE.split(quote):
         s = raw.strip().strip('"“”\'‘’《》「」『』')
         if len(s) >= QUOTE_FRAGMENT_MIN_LEN:
             parts.append(s)

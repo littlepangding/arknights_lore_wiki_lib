@@ -113,6 +113,16 @@ _QUOTE_NORMALIZE = str.maketrans({
 })
 
 
+# Hard sentence-terminator regex. Used by both `audit_claim` (to split
+# LLM evidence quotes into fragments for grounding fallback) and
+# `source_pack` (to split multi-fact claims into chunks for chunk-max
+# overlap scoring). Splits on Chinese full-stop / semicolon / newline /
+# ellipsis only — intra-sentence punctuation (`，'、`) stays inside the
+# segment. Shared here so the two modules don't drift on which markers
+# count as terminators.
+SENTENCE_TERMINATOR_RE = re.compile(r"[\n。；;]|\.{3,}|……")
+
+
 def _balance_ascii_quotes(s: str) -> str:
     """Pair-balance ASCII `"`: 1st → `《`, 2nd → `》`, 3rd → `《`, etc.
     Run *after* the CJK normalize so the subsequent quoted-name regex
