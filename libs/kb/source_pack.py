@@ -52,6 +52,7 @@ from libs.kb import paths
 from libs.kb.citations import CitationHints
 from libs.kb.query import (
     KB,
+    WARN_SINGLE_CJK_ALIAS,
     ResolvedEvent,
     char_alters,
     get_card,
@@ -654,6 +655,46 @@ def _resolve_stage_by_name(kb: KB, event_id: str, sub: str) -> Optional[int]:
 _CJK_RE = re.compile(r"[㐀-鿿]+")
 _ASCII_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]{3,}")
 
+# Length for rare-phrase ranking (R5c). 4+ char CJK substrings of the
+# claim that match exactly one stage of a candidate pool carry stronger
+# signal than broad 3-gram overlap; we bubble those stages up. 4 is
+# specific enough to skip common short terms (人物 / 罗德 / 银灰) yet
+# loose enough to catch named phrases like 最关键的 / 风雪过境.
+_LONG_GRAM_LEN = 4
+
+# Sentence-terminator regex for multi-fact claim chunking (R5b). 详细介绍
+# paragraphs in char wikis pack 3–10 facts into one paragraph; whole-
+# paragraph overlap dilutes the strongest single-fact match. Splitting
+# at sentence boundaries lets `_score_pool` reward stages that ground a
+# specific fact strongly even when broader-overlap stages exist. We
+# split on hard terminators only — intra-sentence punctuation (，、'')
+# stays inside the chunk.
+_CHUNK_SPLIT_RE = re.compile(r"[\n。；;]|\.{3,}|……")
+
+
+def _claim_long_grams(claim: str) -> tuple[str, ...]:
+    """Distinct CJK 4-grams in the claim. Order-preserving so the rare-
+    phrase pass is deterministic when two phrases tie on uniqueness."""
+    grams: list[str] = []
+    seen: set[str] = set()
+    for run in _CJK_RE.findall(claim):
+        if len(run) < _LONG_GRAM_LEN:
+            continue
+        for i in range(len(run) - _LONG_GRAM_LEN + 1):
+            g = run[i : i + _LONG_GRAM_LEN]
+            if g not in seen:
+                seen.add(g)
+                grams.append(g)
+    return tuple(grams)
+
+
+def _claim_chunks(claim: str) -> tuple[str, ...]:
+    """Sentence-level chunks for chunk-max overlap ranking. Returns ()
+    for single-sentence claims so short claims fall through to legacy
+    whole-claim-only scoring (no behaviour change)."""
+    parts = [p.strip() for p in _CHUNK_SPLIT_RE.split(claim) if p.strip()]
+    return tuple(parts) if len(parts) >= 2 else ()
+
 
 def _claim_tokens(claim: str) -> frozenset[str]:
     tokens: set[str] = set()
@@ -690,19 +731,37 @@ def _overlap_score(text: str, pattern: Optional[re.Pattern]) -> int:
 
 
 def _safe_appearance_stages(
-    kb: KB, char_id: Optional[str], char_family: tuple[str, ...]
+    kb: KB,
+    char_id: Optional[str],
+    char_family: tuple[str, ...],
+    *,
+    include_narration: bool = False,
 ) -> list[tuple[str, int]]:
     """Stages where the char (or any operator-family alter) appears at
     the safe-appearances default — speaker/storyset/summary; narration
-    only-by-narration is excluded so we don't pull e.g. 年→今年 stages
-    into the pack. Event-scoped summary edges (`stage_idx=None`) are
-    expanded to every stage of the event so the literal-overlap
-    ranker can still pick the right chapter."""
+    is excluded by default so we don't pull e.g. 年→今年 stages into
+    the pack.
+
+    With `include_narration=True`, `participant tier=named/mentioned`
+    rows widen the pool — required when there's no citation guidance
+    and the claim names events the char isn't a recorded speaker in
+    (银灰 详细介绍/3 雪山事变 paragraph: act46side has 银灰 only at
+    `tier=named`; default pool excludes act46side entirely; broadened
+    pool includes act46side stages 20/21/22 where the wiki's plot beats
+    actually live). Rows whose only alias match was single-CJK
+    (`single_cjk_alias` warning) are still dropped — the `年→今年`
+    false-positive class doesn't get re-admitted by this broadening.
+
+    Event-scoped summary edges (`stage_idx=None`) are expanded to every
+    stage of the event so the literal-overlap ranker can still pick the
+    right chapter."""
     out: list[tuple[str, int]] = []
     seen: set[tuple[str, int]] = set()
     ids = list(char_family) or ([char_id] if char_id else [])
     for cid in ids:
-        for a in safe_appearances(kb, cid):
+        for a in safe_appearances(kb, cid, include_narration=include_narration):
+            if include_narration and WARN_SINGLE_CJK_ALIAS in (a.warnings or ()):
+                continue
             if a.stage_idx is None:
                 ev = kb.event_manifests.get(a.event_id)
                 if ev:
@@ -760,11 +819,23 @@ def _select_candidate_stages(
           literal overlap. Skips zero-overlap stages once we already
           have grounding (those are navigation noise).
 
+    Ranking inside the overlap-ranked passes (`_score_pool`) uses four
+    signals in priority order: rare-phrase hits (4-grams unique to one
+    stage of the pool), max single-chunk overlap (sentence-level for
+    multi-fact claims), total whole-claim overlap, deterministic-edge
+    tiebreak. See `_score_pool` for details.
+
     A stage shows up at most once; `selected_via` carries every reason
     it qualified.
     """
     tokens = _claim_tokens(claim)
     pattern = _compile_token_pattern(tokens)
+    long_grams = _claim_long_grams(claim)
+    chunks = _claim_chunks(claim)
+    chunk_patterns = tuple(
+        p for p in (_compile_token_pattern(_claim_tokens(c)) for c in chunks)
+        if p is not None
+    )
 
     selected: dict[tuple[str, int], StageRef] = {}
     deterministic_keys = _deterministic_stage_keys(kb, char_id, char_family)
@@ -790,23 +861,69 @@ def _select_candidate_stages(
     def _tags(root: str, key: tuple[str, int]) -> tuple[str, ...]:
         return (root, "deterministic_edge") if key in deterministic_keys else (root,)
 
-    def _score_pool(keys: list[tuple[str, int]]) -> list[tuple[int, int, str, int]]:
-        out: list[tuple[int, int, str, int]] = []
+    def _score_pool(keys: list[tuple[str, int]]) -> list[tuple[float, int, int, int, str, int]]:
+        """Score each key on four signals, ordered by descending priority
+        in the sort key:
+
+          1. **rarity** — sum of inverse-frequency weights for each
+             claim 4-gram present in the stage. A 4-gram appearing in
+             N pool stages contributes 1/N to each of its containers,
+             so single-stage 4-grams contribute 1.0 (strong signal),
+             two-stage 4-grams contribute 0.5 each (still strong), and
+             broad 4-grams (in many stages) contribute little. Catches
+             specific-phrase evidence that broad-overlap misses (银灰
+             act46side companion pool: `最关键的` appears in 2 stages,
+             stages 16+22 each get +0.5; broad `哥伦比亚` appears in 6
+             stages, contributes only 0.17 to each — so 16/22 outrank
+             the 哥伦比亚-only stages). Pure "unique-to-one" rare-count
+             missed this case because `最关键的` is in 2 stages, not 1.
+          2. **max_chunk** — max overlap against any single sentence-chunk
+             of the claim. Multi-fact 详细介绍 paragraphs (which have no
+             citation and fall through to safe_appearances) get diluted
+             by whole-paragraph overlap; chunk-max rewards stages that
+             strongly ground one fact. Zero for single-sentence claims
+             (chunk_patterns is empty), no regression for short claims.
+          3. **total** — whole-claim 3-gram overlap (legacy signal).
+          4. **det_bonus** — tiebreak prior for deterministic-edge
+             stages (storyset participation), so KB-known appearances
+             rank above incidental literal matches when other signals
+             tie.
+        """
+        rows: list[tuple[str, int, str]] = []
         for eid, sidx in keys:
             text = get_stage_text(kb, eid, sidx)
             if text is None:
                 continue
-            score = _overlap_score(text, pattern)
+            rows.append((eid, sidx, text))
+
+        rarity: dict[tuple[str, int], float] = {}
+        if long_grams and len(rows) > 1:
+            for g in long_grams:
+                hits = [(e, s) for e, s, t in rows if g in t]
+                if hits:
+                    weight = 1.0 / len(hits)
+                    for key in hits:
+                        rarity[key] = rarity.get(key, 0.0) + weight
+
+        out: list[tuple[float, int, int, int, str, int]] = []
+        for eid, sidx, text in rows:
+            total = _overlap_score(text, pattern)
+            max_chunk = max(
+                (_overlap_score(text, cp) for cp in chunk_patterns),
+                default=0,
+            )
+            rare = rarity.get((eid, sidx), 0.0)
             det_bonus = 1 if (eid, sidx) in deterministic_keys else 0
-            out.append((score, det_bonus, eid, sidx))
-        out.sort(key=lambda r: (-r[0], -r[1], r[2], r[3]))
+            out.append((rare, max_chunk, total, det_bonus, eid, sidx))
+        out.sort(key=lambda r: (-r[0], -r[1], -r[2], -r[3], r[4], r[5]))
         return out
 
     def _fill_from_pool(pool_keys: list[tuple[str, int]], tag_root: str) -> None:
-        """Score keys, dedup against `selected`, take top-K by overlap
-        until the budget is full. Zero-overlap is skipped once anything
-        is selected — those are navigation noise. Used by Pass 2
-        (companions) and Pass 4 (safe_appearances)."""
+        """Score keys, dedup against `selected`, take top-K by the
+        composite (rare, max_chunk, total, det) ordering from `_score_pool`
+        until the budget is full. A stage with `total == 0` is skipped
+        once anything is selected — those are navigation noise. Used by
+        Pass 2 (companions) and Pass 4 (safe_appearances)."""
         if not pool_keys or len(selected) >= max_stages:
             return
         unique: list[tuple[str, int]] = []
@@ -816,10 +933,10 @@ def _select_candidate_stages(
                 continue
             seen.add(key)
             unique.append(key)
-        for score, _det, eid, sidx in _score_pool(unique):
+        for _rarity, _chunk, total, _det, eid, sidx in _score_pool(unique):
             if len(selected) >= max_stages:
                 break
-            if score == 0 and len(selected) > 0:
+            if total == 0 and len(selected) > 0:
                 break
             key = (eid, sidx)
             ref = _materialize_stage(
@@ -848,7 +965,7 @@ def _select_candidate_stages(
         # late-chapter evidence isn't lost to event-order truncation.
         if len(coarse_keys) > remaining:
             ranked = _score_pool(coarse_keys)
-            coarse_keys = [(eid, sidx) for _s, _d, eid, sidx in ranked[:remaining]]
+            coarse_keys = [(eid, sidx) for _ra, _c, _t, _d, eid, sidx in ranked[:remaining]]
         for key in coarse_keys:
             ref = _materialize_stage(
                 kb, key[0], key[1], pattern, max_stage_chars, _tags("citation_event", key),
@@ -858,9 +975,20 @@ def _select_candidate_stages(
             if len(selected) >= max_stages:
                 break
 
+    # When no citation guidance resolved (no anchored, companion, or
+    # coarse stages), broaden the safe-appearances pool to include
+    # `participant tier=named/mentioned` rows. The citation-less prose
+    # case (e.g. 银灰 详细介绍/3 雪山事变 paragraph) names events the
+    # char isn't a speaker in; the default narrow pool excludes those
+    # events entirely, leaving the LLM with operator-archive context
+    # instead of the actual story stages. Broadening only when there's
+    # no other signal keeps the citation-anchored happy path narrow.
+    broaden_narration = not citation_stages
     _fill_from_pool(
-        _safe_appearance_stages(kb, char_id, char_family),
-        "safe_appearances",
+        _safe_appearance_stages(
+            kb, char_id, char_family, include_narration=broaden_narration,
+        ),
+        "safe_appearances_narration" if broaden_narration else "safe_appearances",
     )
 
     out = list(selected.values())
@@ -868,6 +996,8 @@ def _select_candidate_stages(
         "citation_anchored" not in s.selected_via,
         "citation_event_companion" not in s.selected_via,
         "citation_event" not in s.selected_via,
+        "safe_appearances" not in s.selected_via
+        and "safe_appearances_narration" not in s.selected_via,
         -s.overlap_score,
         s.event_id,
         s.stage_idx,

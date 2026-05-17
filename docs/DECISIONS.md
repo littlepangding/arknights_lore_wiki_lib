@@ -3,6 +3,20 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-17 — Audit harness round 5b/c (source_pack ranker + pool broadening)
+
+**User intent:** After round 5a fixed the budget regression, two open items from the round-4 verification doc remained: (R5b) pack coverage for citation-less prose paragraphs (银灰 雪山事变 root cause — `claimed_source: (无)` fell back to a narrow safe_appearances pool that excluded the actual story events), and (R5c) rare-phrase bonus in the overlap ranker (银灰 act46side/22 lost to broader-overlap stages 03/12 even though it carried the only matching long phrase). The user asked to do both together.
+
+**Outcome:** Three changes in `libs/kb/source_pack.py`, one verification commit. Net: live sweep shows +26 有依据 / −34 不确定 / +5 new 无依据 catches across 8 chars + 银灰.
+
+1. **R5c — rarity-weighted rare-phrase scoring.** New `_claim_long_grams(claim)` extracts CJK 4-grams. `_score_pool` now computes a `rarity` score per stage: sum of `1/N` for each claim 4-gram that appears in `N` pool stages. Single-stage 4-grams contribute 1.0, two-stage 0.5 each, etc. Primary sort key. Initial implementation used pure "unique-to-one" rare-count and missed the 银灰 case because the canonical 4-gram `最关键的` appears in 2 stages (16, 22), not 1; inverse-frequency weighting captures partial uniqueness.
+
+2. **R5b — chunk-max overlap scoring.** New `_claim_chunks(claim)` splits multi-sentence claims at `。/;/\n` terminators (intra-sentence punctuation `，'` stays inside the chunk). `_score_pool` computes `max_chunk` overlap per stage — a stage that strongly grounds one fact wins over a stage that weakly mentions all facts. Sort key sits between rarity and total overlap. Single-sentence claims produce no chunks (chunk-pattern tuple is empty), so the legacy whole-overlap path runs unchanged — no regression for short claims.
+
+3. **R5b — pool-broadening for citation-less claims.** `_safe_appearance_stages` gains an `include_narration` kwarg; `_select_candidate_stages` sets it `True` exactly when no anchored / companion / coarse citation stage resolved. This widens the pool from `speaker / storyset / summary` to also include `participant tier=named/mentioned` rows — required for 银灰's 详细介绍/3 paragraph (act46side has 银灰 only at `tier=named`; narrow pool excluded the entire event). Single-CJK-alias warning rows (`年→今年` false-positive class) are still dropped at the source_pack boundary. The citation-anchored happy path is unchanged — broaden only fires for citation-less prose.
+
+Verification: 4 new tests in `tests/test_source_pack.py` (rare-phrase lift, chunk-max lift, single-sentence no-op, citation-less pool broadening); 514 tests passing. Live sweep at 2026-05-17 11:31–11:42 (gemini-3-flash-preview) and 银灰 standalone at 11:33. 银灰 详细介绍/3 雪山事变 now grounds against `act14side:stage:12` with verbatim 策划棋局 / 还政提案 / 援引经文 / 行刺投毒 evidence (was: "无相关脚本"). 详细介绍/4 produced a real catch — wiki claims 银灰's force can threaten the Victoria fleet but source says 谢拉格 cannot match. surtr trivia/4 caught a geographic error (wiki says village is in 乌萨斯, source says 卡兹戴尔). cqbw, chen, cetsyr each had 2–3 new 无依据 catches.
+
 ### 2026-05-17 — Audit harness round 5a (P1 budget regression fix)
 
 **User intent:** The round-4 verification (`tmp/audit/_round4_verification.md`) surfaced that round-4's P1 fix (prepending 详细介绍 to `CLAIM_SECTIONS`) introduced a budget-starvation regression: long-prose pages drained the `--max-claims=10` cap before higher-precision sections (剧情高光 / 战斗表现) ran. cqbw 剧情高光/1 (Scout 假死) and ascln 剧情高光/* were silently skipped. The user's direction: "we should use a very lose max claim."

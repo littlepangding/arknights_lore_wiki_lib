@@ -386,6 +386,119 @@ def test_event_companions_capped_at_remaining_budget(tmp_path: Path) -> None:
     assert companion_keys[0][1] in (1, 2, 3)
 
 
+def test_rare_phrase_bonus_lifts_unique_match_stage(tmp_path: Path) -> None:
+    """R5c: a 4+-char CJK substring of the claim that appears in only ONE
+    stage of the candidate pool boosts that stage above a stage with
+    higher broad-token overlap. Real case the test reproduces in
+    miniature: 银灰 act46side companion pool — stage 22 contains the
+    unique line `"最关键的，永远还是'人'"` but stages 03/12 score higher
+    on broad token-overlap; without the rare bonus the specific stage
+    is dropped. With the bonus it lands."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "actZ", "ranker样本", [
+        ("00 anchor", "陈：锚定。"),
+        # ch01: broad overlap via repeated 3-gram 陈强调; no claim 4-gram
+        # match (run "陈强调陈强调陈强调..." 4-grams are 陈强调陈/强调陈强/
+        # 调陈强调 — none present in the claim).
+        ("01 broad",
+         "陈强调陈强调陈强调陈强调陈强调陈强调陈强调陈强调陈强调陈强调"),
+        # ch02: rare-phrase target — the four 4-grams 最关键的/关键的还/
+        # 键的还是/的还是人 are unique to this stage in the pool.
+        ("02 rare", "陈：最关键的还是人"),
+    ])
+    _write_char(kb_root, "char_010_chen", "陈", {"profile": "x"})
+    _write_indexes(kb_root, alias_to_char_ids={"陈": ["char_010_chen"]})
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(
+        kb,
+        claim="陈强调最关键的还是人",
+        char_id="char_010_chen",
+        citation="（出自：ranker样本/00 anchor）",
+        max_stages=2,
+    )
+    keys = [(s.event_id, s.stage_idx) for s in pack.candidate_stages]
+    # anchored ch00 always lands
+    assert ("actZ", 0) in keys
+    # With rare-phrase bonus, ch02 (rare 4-gram match) takes the single
+    # remaining companion slot over ch01 (much higher broad-token
+    # overlap but zero unique-4-gram match).
+    assert ("actZ", 2) in keys
+    assert ("actZ", 1) not in keys
+
+
+def test_chunk_max_lifts_specific_fact_stage(tmp_path: Path) -> None:
+    """R5b: a multi-sentence claim is split into chunks at hard sentence
+    terminators and `_score_pool` ranks by max single-chunk overlap. A
+    stage that strongly grounds ONE fact (high single-chunk overlap)
+    beats a stage that weakly mentions all facts (higher total overlap).
+    Root case: 银灰 详细介绍/3 — paragraph spans 雪山事变 / 1101 / 山雪鬼
+    / 大长老 across two events; whole-paragraph overlap dilutes the
+    relevant act14side stages because act46side stages share more
+    operator vocab overall."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "actC", "chunk样本", [
+        # Anchored short stage so we have 1 companion slot to fight over.
+        ("00 anchor", "陈：锚定。"),
+        # ch01: broad-but-shallow. Hits every claim chunk with one
+        # 3-gram each, twice → total=6, max_chunk=2.
+        # Claim chunks are 3-char runs only so no 4-gram rare bonus
+        # interferes — both companions land at rare=0.
+        ("01 broad",
+         "陈强调，她公式，陈会议，陈强调，她公式，陈会议"),
+        # ch02: focused on one fact. Hits chunk 1 four times →
+        # total=4 (lower than ch01), max_chunk=4 (higher).
+        ("02 focused",
+         "陈强调，陈强调，陈强调，陈强调"),
+    ])
+    _write_char(kb_root, "char_010_chen", "陈", {"profile": "x"})
+    _write_indexes(kb_root, alias_to_char_ids={"陈": ["char_010_chen"]})
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(
+        kb,
+        claim="陈强调。她公式。陈会议。",
+        char_id="char_010_chen",
+        citation="（出自：chunk样本/00 anchor）",
+        max_stages=2,
+    )
+    keys = [(s.event_id, s.stage_idx) for s in pack.candidate_stages]
+    assert ("actC", 0) in keys  # anchored
+    # Before R5b the broad stage would have won on whole-overlap (6 > 4);
+    # with chunk-max ranking the focused stage wins (max_chunk 4 > 2).
+    assert ("actC", 2) in keys
+    assert ("actC", 1) not in keys
+
+
+def test_single_sentence_claim_skips_chunk_ranking(tmp_path: Path) -> None:
+    """R5b safety: a single-sentence claim produces no chunks (chunk-
+    pattern tuple is empty), so the ranker falls back to legacy whole-
+    overlap ordering — no behaviour change for short claims. The broad
+    stage should now win because there's no max-chunk signal to lift
+    the focused stage."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "actS", "single样本", [
+        ("00 anchor", "陈：锚定。"),
+        ("01 broad",
+         "陈强调，她公式，陈会议，陈强调，她公式，陈会议"),
+        ("02 focused",
+         "陈强调，陈强调，陈强调，陈强调"),
+    ])
+    _write_char(kb_root, "char_010_chen", "陈", {"profile": "x"})
+    _write_indexes(kb_root, alias_to_char_ids={"陈": ["char_010_chen"]})
+    kb = query.load_kb(kb_root)
+    # Single-sentence claim — no trailing 。 and no internal split point.
+    pack = build_source_pack(
+        kb,
+        claim="陈强调她公式陈会议",
+        char_id="char_010_chen",
+        citation="（出自：single样本/00 anchor）",
+        max_stages=2,
+    )
+    keys = [(s.event_id, s.stage_idx) for s in pack.candidate_stages]
+    assert ("actS", 0) in keys
+    # Whole-overlap winner (ch01) takes the slot when chunking is off.
+    assert ("actS", 1) in keys
+
+
 def test_max_stages_caps_output(chen_kb: query.KB) -> None:
     pack = build_source_pack(
         chen_kb,
@@ -395,6 +508,58 @@ def test_max_stages_caps_output(chen_kb: query.KB) -> None:
     )
     assert len(pack.candidate_stages) == 1
     assert pack.budget["stages_emitted"] == 1
+
+
+def test_citationless_claim_broadens_pool_to_named_appearances(tmp_path: Path) -> None:
+    """R5b pool-broadening: when no citation guidance resolves, the
+    safe-appearances pool widens to include `participant tier=named`
+    rows so the audit can reach events where the char is mentioned but
+    isn't a recorded speaker. Real case: 银灰 详细介绍/3 雪山事变
+    paragraph names act46side / act14side stages, but 银灰's KB-side
+    speaker rows for those events are at `tier=named` only — narrow
+    safe_appearances excluded the entire event from the pool. With
+    broadening on, the named-tier stage lands and gets ranked by
+    overlap. The cited path is unchanged (the broaden flag only fires
+    when citation_stages is empty)."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "actName", "命名样本", [
+        ("ch00", "陈在场景中只被叙述提到一次。其它内容与claim相关。陈讨论流程。"),
+    ])
+    _write_char(kb_root, "char_010_chen", "陈", {"profile": "x"})
+    _write_indexes(
+        kb_root,
+        participant={
+            "char_010_chen": [
+                # tier=named, no spoken lines, multi-char alias → would be
+                # excluded by narrow safe_appearances but allowed under
+                # include_narration=True (no single_cjk warning since
+                # `陈` here counts as 1-char but the alias matched is
+                # the 2-char display in `_write_char`).
+                {"event_id": "actName", "stage_idx": 0, "source": "participant",
+                 "tier": "named", "spoke_lines": 0, "mention_count": 2,
+                 "matched_aliases": ["陈某"], "story_set_name": None},
+            ],
+        },
+        event_to_chars={
+            "actName": [
+                {"char_id": "char_010_chen", "stage_idx": 0, "source": "participant",
+                 "tier": "named", "spoke_lines": 0, "mention_count": 2,
+                 "matched_aliases": ["陈某"], "story_set_name": None},
+            ],
+        },
+        alias_to_char_ids={"陈": ["char_010_chen"], "陈某": ["char_010_chen"]},
+    )
+    kb = query.load_kb(kb_root)
+    # No citation → broaden fires → ch00 lands via safe_appearances_narration.
+    pack = build_source_pack(
+        kb,
+        claim="陈讨论流程",
+        char_id="char_010_chen",
+    )
+    selected_via = {(s.event_id, s.stage_idx): s.selected_via
+                    for s in pack.candidate_stages}
+    assert ("actName", 0) in selected_via
+    assert "safe_appearances_narration" in selected_via[("actName", 0)]
 
 
 def test_max_stage_chars_truncates(chen_kb: query.KB) -> None:
