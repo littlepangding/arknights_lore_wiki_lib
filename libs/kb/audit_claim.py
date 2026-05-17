@@ -135,6 +135,10 @@ def _format_context_summary(pack: SourcePack) -> str:
         if pack.char_family and len(pack.char_family) > 1:
             family = f"（同操作员组：{','.join(pack.char_family)}）"
         bits.append(f"主体干员：{pack.char_name} [{pack.char_id}]{family}")
+    if pack.event_id and not pack.char_id:
+        # Story-anchored pack: surface the event so the LLM knows which
+        # corpus chunk the claim is supposed to ground against.
+        bits.append(f"主体事件：{pack.event_name or '?'} [{pack.event_id}]")
     if pack.claimed_source:
         bits.append(f"维基声称来源：{pack.claimed_source.raw}")
         for h in pack.claimed_source.hints:

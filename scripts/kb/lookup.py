@@ -39,6 +39,12 @@ def _render_markdown(pack: source_pack.SourcePack) -> str:
     eid = pack.entity_id or pack.char_id or "(no id)"
     etype = pack.entity_type or "?"
     lines.append(f"# {name} (`{eid}`, {etype})")
+    if pack.entity_navigation_only:
+        src = ", ".join(pack.entity_sources) or "?"
+        lines.append(
+            f"> ⚠️ **navigation_only** — entity sourced from {src}; "
+            "use as a lead, not as evidence."
+        )
     if pack.entity_aliases or pack.char_aliases:
         aliases = pack.entity_aliases or pack.char_aliases
         lines.append(f"aliases: {', '.join(aliases)}")

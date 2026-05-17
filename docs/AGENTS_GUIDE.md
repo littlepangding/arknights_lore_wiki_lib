@@ -2,7 +2,48 @@
 
 > Read this when you've been asked to do **lore Q/A**, **audit a wiki update**, or **audit an existing wiki page**. If your task is to *generate* new wiki content (not audit it), use the `update-lore-wiki` skill instead — that's a different flow.
 
-> Status: **draft**. The KB itself isn't built yet (see `DESIGN.md`). This guide describes the intended usage once it is.
+> Status: **shipped, v1**. The KB is built and populated (461 events, 1937 stages, 444 operator records, 461 event summaries, 1937 stage summaries, 3344 entities across four tiers, 1693 LLM-baked typed relations). `scripts/kb/build.py` rebuilds the raw layer in seconds; the summary + relation bakes are resume-safe via hash-gated manifests. Audit harness covers char-wiki pages today; story-wiki page audit is on the roadmap.
+
+## Capabilities at a glance
+
+| Capability | Command | Status |
+|---|---|---|
+| Resolve any name / id (operators + curated NPCs + auto-seeded) | `kb.lookup <name_or_id>` or `kb.query entity resolve <name>` | ✅ |
+| Read a baked event summary | `kb.query summary event <event_id>` | ✅ |
+| Ranked search across baked summaries | `kb.query summary search "<text>" [--limit N]` | ✅ |
+| Bounded substring grep | `kb.query grep "<text>" [--limit N] [--group event] [--count]` | ✅ |
+| Char appearances (audit-safe default) | `kb.query char safe_appearances <name_or_id>` | ✅ |
+| Char appearances (raw / expert) | `kb.query char appearances <name_or_id> [--allow-short]` | ✅, prints stderr warning for 1-CJK names |
+| Operator deterministic fact card | `kb.query char card <char_id>` | ✅ |
+| Operator family (base + alters) | `kb.query char alters <char_id>` | ✅ |
+| Co-occurrence (deterministic) | `kb.query relations cooccur for <char_id>` | ✅ |
+| Typed relations (LLM-baked, **navigation_only**) | `kb.query relations for <entity_id>` | ✅ — rows carry `navigation_only: true` until evidence quotes are baked |
+| Source pack for a claim | `kb.source_pack --name <n> --claim "<c>"` | ✅ |
+| Single-claim grounding verdict (LLM) | `kb.audit_claim --name ... --claim ... --citation ...` | ✅ |
+| Full audit of a char-wiki page (LLM) | `kb.audit_wiki --target arknights_lore_wiki/data/char_v3/<file>.txt` | ✅ |
+| Full audit of a story-wiki page (LLM) | `kb.audit_wiki --target arknights_lore_wiki/data/stories/<event_id>.txt` | ✅ — kind auto-detected from path; story flow uses event-anchored source pack |
+
+## Trust classes (read this before citing anything)
+
+The KB carries data at three distinct trust levels. Mixing them is the most common source of bad audits.
+
+1. **Ground truth.** Cite as evidence.
+   - Raw stage text under `kb/data/events/<event_id>/stage_NN_*.txt`.
+   - Raw char dossier sections under `kb/data/chars/<char_id>/{profile,voice,archive,skins,modules}.txt`.
+   - Deterministic game-data fields (`character_table`, `storysets.json`, `card`).
+   - Curated entities (`entities_curated.jsonl`) — human-vetted.
+2. **Navigation leads.** Use to find evidence, never quote as evidence.
+   - LLM-baked event / stage summaries (`kb/summaries/`).
+   - `<关键人物>` edges in `char_to_events_summary`.
+   - Typed relation rows (`kb/data/relations.jsonl`) — CLI marks each with `navigation_only: true`.
+   - Cooccurrence pairs.
+3. **Audit targets / circular leads.** Never use as evidence.
+   - Published wiki pages under `arknights_lore_wiki/data/{stories,char_v3}/`.
+   - Entities auto-seeded from those wiki pages (tier-C: `sources=["auto_from_wiki"]`).
+   - Entities auto-seeded from summary `<关键人物>` extraction (tier-D: `sources=["kb/summaries:<关键人物>"]`).
+   - The source pack envelope's `entity_navigation_only: true` flags these — heed it.
+
+When `kb.lookup`'s output shows `entity_navigation_only: true`, the *identity* of the entity isn't audited — use it to point at raw chunks, then verify the claim against those chunks.
 
 ## What's in the KB
 
@@ -91,14 +132,16 @@ All commands run from the lib repo root with `.venv/bin/python`:
 .venv/bin/python -m scripts.kb.query char resolve <name_or_alias>     # OPERATOR-ONLY; returns resolved/ambiguous/missing
 .venv/bin/python -m scripts.kb.query char get <char_id> [--section profile|voice|archive|skins|modules|all] [--text]
 .venv/bin/python -m scripts.kb.query char card <char_id_or_name>      # deterministic fact card: 基础档案 fields / 客观履历 verbatim / skin+module names / storysets — each tagged with its source table
-.venv/bin/python -m scripts.kb.query char appearances <char_id_or_name> [--source deterministic|participant|summary|all] [--min-tier speaker|named|mentioned]
+.venv/bin/python -m scripts.kb.query char safe_appearances <char_id_or_name> [--include-narration]   # PREFER for audit/Q&A: storyset + summary + speaker-tier participant; suppresses 1-CJK narration noise.
+.venv/bin/python -m scripts.kb.query char appearances <char_id_or_name> [--source deterministic|participant|summary|all] [--min-tier speaker|named|mentioned] [--limit N] [--all] [--count] [--group event] [--allow-short]   # raw / expert mode; default --limit 50; --allow-short suppresses the 1-CJK warning
 .venv/bin/python -m scripts.kb.query char storysets <char_id>
-.venv/bin/python -m scripts.kb.query grep "<text>" [--regex] [--in events|chars|summaries|all]    # literal substring by default; --regex opts in; `summaries` searches the baked event summaries (high-signal, no raw-script noise)
+.venv/bin/python -m scripts.kb.query grep "<text>" [--regex] [--in events|chars|summaries|all] [--limit N] [--all] [--count] [--group event]   # literal substring by default; default --limit 50; `summaries` scope searches baked summaries
 .venv/bin/python -m scripts.kb.query summary event <event_id>
+.venv/bin/python -m scripts.kb.query summary search "<query>" [--limit N]    # ranked literal search across baked event+stage summaries; default --limit 10
 .venv/bin/python -m scripts.kb.query entity resolve <name>            # BROADER than `char resolve`: covers operators + curated named NPCs + auto-seeded unknowns
 .venv/bin/python -m scripts.kb.query entity list [--type operator|npc|organization|location|group|protagonist|unknown]
 .venv/bin/python -m scripts.kb.query entity get <entity_id> [--section profile|archive|voice_about|all] [--text]    # `--section` reads `kb/curated/chars/<entity_id>/` (non-operator dossier); v1 has 博士 (ent_76be2e) only
-.venv/bin/python -m scripts.kb.query entity appearances <entity_id>   # summary-source appearance rows for a non-operator entity (curated NPC / protagonist / auto-seeded). Operators use `char appearances` instead.
+.venv/bin/python -m scripts.kb.query entity appearances <entity_id> [--limit N] [--all] [--count] [--group event]   # summary-source appearance rows for a non-operator entity (curated NPC / protagonist / auto-seeded). Default --limit 50.
 .venv/bin/python -m scripts.kb.query relations cooccur for <char_id> [--limit N]     # other chars this one most-often co-appears with (deterministic, from WS-0 edges)
 .venv/bin/python -m scripts.kb.query relations cooccur top [--limit N]               # highest-co-occurrence pairs corpus-wide
 .venv/bin/python -m scripts.kb.query relations cooccur between <a> <b>               # one pair's co-occurrence (co_stage_count, co_event_count, sample events) or non-zero exit
@@ -114,24 +157,25 @@ Output is JSON unless `--text` is set. JSON is short — designed to fit in your
 
 ### Example A — operator that resolves cleanly
 
-User asks: *"陈在哪些活动里出现过？"* (`陈` is a real single-character operator name; resolves directly.)
+User asks: *"陈在哪些活动里出现过？"* (`陈` is a real single-character operator name; resolves directly. But narration words like `陈述`/`陈列`/`陈旧` substring-match `陈` — so the raw `appearances` view is full of false positives. Use `safe_appearances` for one-CJK names.)
 
 1. `kb_query char resolve 陈` → returns `Resolved(char_010_chen)`.
 2. `kb_query char storysets char_010_chen` → deterministic operator-record link(s). Read these first; they're guaranteed about this char.
-3. `kb_query char appearances char_010_chen --source deterministic` → same data formatted as `Appearance` rows (one per stage). For text-derived mentions across mainline / activities, drop the filter (the default `--source all --min-tier named` already keeps the trustworthy ones); drop to `--min-tier speaker` for "where did 陈 actually have lines", or `--min-tier mentioned` only as a last-resort recall floor (then sanity-check single-char hits on the stage text).
-4. For each event you care about, `kb_query summary event <event_id>` for a short answer.
-5. If the user wants a specific scene, `kb_query event stage_chars <event_id> <stage_idx>` returns the chars whose edge points at that exact stage (tighter than `event chars`, which spans the whole event). Then `kb_query event stage <event_id> <idx> --text` to read it.
+3. `kb_query char safe_appearances char_010_chen` → storyset edges + summary edges + speaker-tier participant edges. The 1-CJK narration-substring problem is filtered out by construction; rows whose only matched aliases were single-CJK carry `warnings=["single_cjk_alias"]` so you know to read the stage before quoting it.
+4. **Only if `safe_appearances` is too narrow:** widen with `kb_query char appearances char_010_chen --count --group event` first (cheap summary), then drop `--count` to inspect specific events. The CLI warns to stderr when you call raw `appearances` on a single-CJK name; pass `--allow-short` to silence the warning when you actually want the recall floor.
+5. For each event you care about, `kb_query summary event <event_id>` for a short answer.
+6. If the user wants a specific scene, `kb_query event stage_chars <event_id> <stage_idx>` returns the chars whose edge points at that exact stage (tighter than `event chars`, which spans the whole event). Then `kb_query event stage <event_id> <idx> --text` to read it.
 
 ### Example B — name that doesn't resolve (the `Missing → grep` fallback)
 
 User asks: *"特蕾西娅在哪些剧情里出现过？"* (`特蕾西娅` is an NPC, not in `character_table`.)
 
-1. `kb_query char resolve 特蕾西娅` → returns `Missing` (no operator match — expected for NPCs / titles / groups).
-2. `kb_query grep "特蕾西娅"` → literal substring search across stage text + char-section files; returns hits with `(event_id, stage_idx, snippet)` rows. This is the v1 retrieval mechanism for NPCs.
-3. Group hits by `event_id` and read the most-mentioned stages first via `event stage <id> <idx> --text`.
-4. Optionally `kb_query summary event <event_id>` for the surrounding event context.
+1. `kb.lookup 特蕾西娅` → resolves to a tier-C wiki-derived entity (`ent_90a323`). The CLI may also flag ambiguity: aliases like `殿下` and `预言家` are also attached to other entities. If ambiguous, pick the id and rerun. **The wiki-derived `<其他名称>` list isn't audited** — `entity_navigation_only: true`. Don't use the alias list itself as a fact; use it as a name hint.
+2. `kb_query summary search "特蕾西娅" --limit 10` → ranked event hits across baked summaries, with hit counts + snippets. This is the middle rung between resolve and grep — far cheaper than dumping every match.
+3. For deep recall: `kb_query grep "特蕾西娅" --group event --count` first (cheap count), then `--group event --limit 5` to inspect a few groups. The `--count`/`--limit`/`--group` knobs keep the output bounded.
+4. Read the most-mentioned events via `event stage <id> <idx> --text`; pull `summary event <id>` for context.
 
-The same flow handles names with parens / hyphens / smart quotes (`AUS (群体)`, `Ishar-mla`, `"桥夹"克里夫`) — `grep` is literal by default, so no escaping needed.
+The same flow handles names with parens / hyphens / smart quotes (`AUS (群体)`, `Ishar-mla`, `"桥夹"克里夫`) — `grep` is literal by default, so no escaping needed. Default `--limit 50` prevents floods; pass `--all` only if you really need every row.
 
 **Don't dump the raw event into your context unless the question requires it.** Stage-level granularity is usually enough. **Don't pull every char section** — if the question is about voice lines, `--section voice` is enough; archives, `--section archive`; etc.
 
@@ -154,9 +198,14 @@ The cheapest unit. Given a claim string + an optional citation, `kb_source_pack`
 
 The intermediate file is the *gate* between deterministic retrieval and the paid LLM call. Inspect the pack JSON when a verdict surprises you (`unresolved` non-empty? `stages[0].truncated`? `relation_hints` empty?). For a richer pack, tune `--max-stages` / `--max-stage-chars` upstream.
 
-### Recipe 2 — Audit a full char_v3 page (`kb_audit_wiki`)
+### Recipe 2 — Audit a full wiki page (`kb_audit_wiki`)
 
-Wraps five deterministic passes + per-claim grounding into one run. Output: a markdown report at `tmp/audit/<basename>_<ts>.md`.
+Wraps the deterministic passes + per-claim grounding into one run. Dispatches on target kind:
+
+- `data/char_v3/<file>.txt` → **char audit** (six passes; source pack anchored on char_id/entity_id).
+- `data/stories/<event_id>.txt` → **story audit** (four passes; source pack anchored on event_id, ranks the event's own stages by literal overlap).
+
+Output: a markdown report at `tmp/audit/<basename>_<ts>.md`.
 
 ```
 .venv/bin/python -m scripts.kb.audit_wiki \
@@ -164,18 +213,26 @@ Wraps five deterministic passes + per-claim grounding into one run. Output: a ma
     --max-claims 10                              # cap LLM spend
     # --dry-run                                  # skip LLM, see the budget
     # --no-llm                                   # deterministic passes only
+    # --kind story                               # force kind if path is outside the wiki tree
 ```
 
-Six passes:
+**Char audit (six passes):**
 
 1. `tags` — required `<char_wiki_tags>` present + non-empty.
 2. `xref` — `<相关角色>` resolves; `<相关活动>` is a real event.
 3. `entity_diff` — chars at speaker/named tier in this page's `<相关活动>` events but absent from `<相关角色>` + `<详细介绍>`.
 4. `card_check` — surfaces the deterministic card next to `<简要介绍>` (informational; the per-claim grounding catches the actual basics contradictions).
 5. `relation_navigation` — `<相关角色>` ↔ `relations.jsonl` drift, in both directions. **Navigation only** — the current bake has no `quote`/`evidence` field, so it never marks a claim *supported*.
-6. `claim_grounding` (LLM) — one `audit_claim` call per parsed claim from `<剧情高光>` / `<战斗表现>` / `<trivia>`.
+6. `claim_grounding` (LLM) — one `audit_claim` call per parsed claim from `<剧情高光>` / `<战斗表现>` / `<trivia>` / `<详细介绍>`.
 
-Hash-gated: `tmp/audit/manifest.json` records the page's SHA-256; re-running on an unchanged page is a no-op (`--force` to override).
+**Story audit (four passes):**
+
+1. `tags` — required `<story_wiki_tags>` present + non-empty.
+2. `event` — `<ID>` resolves to a real event in the KB.
+3. `story_omission` — chars at speaker tier in the event's stages whose name never appears in `<关键人物>` + `<角色剧情概括>` + the page haystack. Signal 1 from `DESIGN.md:609-611`.
+4. `claim_grounding` (LLM) — one `audit_claim` call per parsed `<剧情高光>` claim. Pack pulls candidate stages from the event itself (ranked by literal overlap against the claim).
+
+Hash-gated: `tmp/audit/manifest.json` records each page's SHA-256 + run signature (including kind); re-running on an unchanged page is a no-op (`--force` to override).
 
 ### Recipe 3 — Cross-page consistency probe (`kb_consistency`)
 

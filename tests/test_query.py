@@ -6,6 +6,9 @@ a hand-built KB via the `make_char` factory."""
 
 from __future__ import annotations
 
+from dataclasses import replace as dc_replace
+from pathlib import Path
+
 import pytest
 
 from libs.kb import indexer, query
@@ -632,3 +635,78 @@ def test_entity_appearances_returns_summary_rows(loaded_kb):
     assert query.entity_appearances(loaded_kb, "ent_does_not_exist") == []
     # And the field exists on the loaded KB.
     assert isinstance(loaded_kb.entity_to_events_summary, dict)
+
+
+# --- search_summaries -------------------------------------------------
+
+
+def _seed_summaries(summaries_root: Path, events: dict[str, str], stages: dict[str, dict[int, str]]) -> None:
+    """Write a minimal `kb/summaries/` tree: one `events/<id>.md` per
+    entry in `events`, plus optional `stages/<id>/<NN>.md` files for
+    entries in `stages[event_id][stage_idx]`."""
+    (summaries_root / "events").mkdir(parents=True, exist_ok=True)
+    for eid, body in events.items():
+        (summaries_root / "events" / f"{eid}.md").write_text(body, encoding="utf-8")
+    for eid, st_bodies in stages.items():
+        sdir = summaries_root / "stages" / eid
+        sdir.mkdir(parents=True, exist_ok=True)
+        for idx, body in st_bodies.items():
+            (sdir / f"{idx:02d}.md").write_text(body, encoding="utf-8")
+
+
+def test_search_summaries_ranks_by_score(loaded_kb, tmp_path):
+    summaries_root = tmp_path / "summaries"
+    _seed_summaries(
+        summaries_root,
+        events={
+            "act_test": "event_name: 测试\n陈在罗德岛与博士讨论了苦难。\n",
+            "main_01": "event_name: 主线\n苦难一词在这里只出现一次。\n",
+        },
+        stages={
+            "act_test": {0: "陈与博士再次谈起苦难，再谈苦难。\n", 1: "无关章节。\n"},
+        },
+    )
+    kb = dc_replace(loaded_kb, summaries_root=summaries_root)
+
+    rows = query.search_summaries(kb, "苦难", limit=10)
+    assert [r["event_id"] for r in rows] == ["act_test", "main_01"]
+    top = rows[0]
+    # act_test: 1 (event) + 2 (stage 0) = 3 hits total.
+    assert top["score"] == 3
+    assert top["event_summary_hits"] == 1
+    assert top["stage_summary_hits"] == 2
+    assert top["matched_tokens"] == ["苦难"]
+    assert top["missing_tokens"] == []
+    # Snippet pulled from the event summary line with the hit.
+    assert "苦难" in top["snippet"]
+
+
+def test_search_summaries_multi_token_tracks_missing(loaded_kb, tmp_path):
+    summaries_root = tmp_path / "summaries"
+    _seed_summaries(
+        summaries_root,
+        events={"act_test": "陈在罗德岛遇到博士。\n"},
+        stages={},
+    )
+    kb = dc_replace(loaded_kb, summaries_root=summaries_root)
+    rows = query.search_summaries(kb, "陈 博士 司辰", limit=5)
+    assert len(rows) == 1
+    row = rows[0]
+    assert "陈" in row["matched_tokens"]
+    assert "博士" in row["matched_tokens"]
+    # 司辰 is absent from the summary, so it surfaces as a missing token —
+    # the agent can tell which part of the query went unfulfilled.
+    assert row["missing_tokens"] == ["司辰"]
+
+
+def test_search_summaries_no_summaries_root_returns_empty(loaded_kb):
+    kb = dc_replace(loaded_kb, summaries_root=None)
+    assert query.search_summaries(kb, "苦难") == []
+
+
+def test_search_summaries_empty_query_returns_empty(loaded_kb, tmp_path):
+    summaries_root = tmp_path / "summaries"
+    _seed_summaries(summaries_root, events={"act_test": "苦难\n"}, stages={})
+    kb = dc_replace(loaded_kb, summaries_root=summaries_root)
+    assert query.search_summaries(kb, "   ") == []
+    assert query.search_summaries(kb, "") == []

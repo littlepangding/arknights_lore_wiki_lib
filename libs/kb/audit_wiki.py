@@ -34,12 +34,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Optional
 
-from libs.core.bases import char_wiki_tags, extract_tagged_contents
+from libs.core.bases import char_wiki_tags, extract_tagged_contents, story_wiki_tags
 from libs.kb.query import (
     KB,
     char_alters,
     event_chars,
     get_card,
+    get_event,
     relations_for_entity,
     resolve_entity,
     resolve_event,
@@ -795,10 +796,324 @@ def run_deterministic_passes(wiki: ParsedWiki, kb: KB) -> list[Finding]:
     return findings
 
 
+# --- story-wiki parsing + passes ----------------------------------
+#
+# Mirror of the char-wiki shape above, but anchored on `<ID>` (event_id)
+# instead of `<ID>` (char_id). The two wikis share the `parse_claims`
+# marker shapes for `<剧情高光>`, so claim extraction is delegated.
+#
+# Story-side passes are intentionally narrow — they catch the two
+# DESIGN.md:609-611 signals without trying to be exhaustive:
+#
+#   - `pass_story_tags`      — required `story_wiki_tags` present + non-empty.
+#   - `pass_story_event`     — `<ID>` resolves to a real event_id.
+#   - `pass_story_omission`  — chars at speaker tier in the event's stages
+#                              but absent from `<关键人物>` + `<角色剧情概括>`
+#                              + the page haystack. Signal 1 for stories.
+
+
+# Tags whose body the omission pass joins into the "page mentions this
+# name" haystack. Same role as `_HAYSTACK_TAGS` on the char-wiki side.
+_STORY_HAYSTACK_TAGS: tuple[str, ...] = (
+    "剧情总结", "剧情高光", "trivia", "关键人物", "角色剧情概括",
+)
+# Per-line-list tags pre-split at parse time.
+_STORY_BULLETED_TAGS: tuple[str, ...] = ("关键人物", "角色剧情概括")
+
+
+@dataclass(frozen=True)
+class ParsedStoryWiki:
+    """Story-wiki page split into its tags. `event_id` is the `<ID>`
+    body (the event the story summary describes); `haystack` is every
+    body tag joined for omission's mention check; `bulleted` is the
+    pre-split lines of `<关键人物>` / `<角色剧情概括>`."""
+
+    path: str
+    text: str
+    tags: dict[str, str]
+    event_id: Optional[str]
+    name: Optional[str]
+    haystack: str = ""
+    bulleted: dict[str, list[str]] = field(default_factory=dict)
+
+
+def parse_story_wiki(path: Path, text: str) -> ParsedStoryWiki:
+    """Pull every story_wiki_tag body via `extract_tagged_contents` and
+    surface `<ID>` / `<活动名称>`. Same shape as `parse_wiki` for char
+    pages — the orchestrator dispatches on kind."""
+    tags: dict[str, str] = {}
+    for t in story_wiki_tags:
+        bodies = extract_tagged_contents(text, t)
+        if bodies:
+            tags[t] = bodies[0].strip()
+    haystack = "\n".join(tags.get(t, "") for t in _STORY_HAYSTACK_TAGS)
+    bulleted = {t: _bulleted_lines(tags.get(t, "")) for t in _STORY_BULLETED_TAGS}
+    return ParsedStoryWiki(
+        path=str(path),
+        text=text,
+        tags=tags,
+        event_id=(tags.get("ID") or "").strip() or None,
+        name=(tags.get("活动名称") or "").strip() or None,
+        haystack=haystack,
+        bulleted=bulleted,
+    )
+
+
+def pass_story_tags(wiki: ParsedStoryWiki) -> list[Finding]:
+    """Each `story_wiki_tags` entry must be present and have a non-empty
+    body. Same shape as `pass_tags` on the char side."""
+    findings: list[Finding] = []
+    for t in story_wiki_tags:
+        if t not in wiki.tags:
+            findings.append(Finding(
+                pass_name="tags", severity="error", code="missing_tag",
+                message=f"required tag <{t}> is missing",
+                detail={"tag": t},
+            ))
+            continue
+        body = wiki.tags[t]
+        if not body or body == "无":
+            findings.append(Finding(
+                pass_name="tags", severity="warn", code="empty_tag",
+                message=f"tag <{t}> has empty body",
+                detail={"tag": t},
+            ))
+    return findings
+
+
+def pass_story_event(wiki: ParsedStoryWiki, kb: KB) -> list[Finding]:
+    """`<ID>` must resolve to a real event in the KB. Without this the
+    rest of the story audit can't anchor anywhere."""
+    findings: list[Finding] = []
+    if not wiki.event_id:
+        findings.append(Finding(
+            pass_name="event", severity="error", code="missing_event_id",
+            message="<ID> tag is missing or empty",
+            detail={},
+        ))
+        return findings
+    if get_event(kb, wiki.event_id) is None:
+        findings.append(Finding(
+            pass_name="event", severity="error", code="unknown_event_id",
+            message=f"<ID> `{wiki.event_id}` does not resolve to a known event",
+            detail={"event_id": wiki.event_id},
+        ))
+    return findings
+
+
+# Speaker-line threshold for the story omission signal — same band as
+# the char-wiki entity_diff so both audits surface "this is a real
+# speaker the page never names" at consistent severity.
+STORY_OMISSION_MIN_LINES_WARN = 10
+STORY_OMISSION_MIN_LINES_INFO = 3
+
+
+def pass_story_omission(wiki: ParsedStoryWiki, kb: KB) -> list[Finding]:
+    """Signal 1 for stories: chars who *speak* in the event's stages
+    but whose name (canonical or any alias) never appears in the
+    page's haystack.
+
+    Differs from the char-wiki `pass_entity_diff` in two ways:
+      - No char_family bookkeeping — the story has no anchor operator.
+      - The "page mentions this name" check looks in the joined
+        `<关键人物>` + `<角色剧情概括>` + prose body, not just `<相关角色>`.
+
+    Storyset / deterministic edges are skipped — those rows are
+    operator-record links, not story speakers. The signal targets
+    `participant` tier (real `spoke_lines`) only.
+    """
+    findings: list[Finding] = []
+    if not wiki.event_id:
+        return findings
+    if get_event(kb, wiki.event_id) is None:
+        return findings
+
+    # One pass over event_chars at speaker tier; bucket by char_id with
+    # max-spoke-lines across stages.
+    seen: dict[str, tuple[int, str, list[str]]] = {}
+    for a in event_chars(kb, wiki.event_id, min_tier="speaker"):
+        if a.source != "participant":
+            continue
+        cid = a.char_id
+        mf = kb.char_manifests.get(cid)
+        if mf is None:
+            continue
+        display = mf.get("name") or cid
+        aliases = list(mf.get("aliases") or [])
+        if display and display not in aliases:
+            aliases.append(display)
+        lines = a.spoke_lines or 0
+        prev = seen.get(cid)
+        if prev is None or lines > prev[0]:
+            seen[cid] = (lines, display, aliases)
+
+    for cid, (lines, display, aliases) in sorted(
+        seen.items(), key=lambda kv: (-kv[1][0], kv[0])
+    ):
+        if _name_mentioned(aliases, wiki.haystack):
+            continue
+        if lines >= STORY_OMISSION_MIN_LINES_WARN:
+            severity: Severity = "warn"
+        elif lines >= STORY_OMISSION_MIN_LINES_INFO:
+            severity = "info"
+        else:
+            continue
+        findings.append(Finding(
+            pass_name="story_omission", severity=severity,
+            code="page_omits_event_speaker",
+            message=(
+                f"`{display}` is a speaker (≥{lines} lines) in {wiki.event_id} "
+                f"but not named anywhere on this page"
+            ),
+            detail={
+                "missing_char": cid,
+                "missing_display": display,
+                "event_id": wiki.event_id,
+                "max_spoke_lines_in_one_stage": lines,
+            },
+        ))
+    return findings
+
+
+# `<剧情高光>` is the only claim-bearing section in the story-wiki
+# schema today (trivia is short and rarely sourceable; 剧情总结 is
+# prose summary, audited as a whole rather than per-claim). The
+# `parse_claims` parser shape is the same as for char pages.
+STORY_CLAIM_SECTIONS: tuple[str, ...] = ("剧情高光",)
+
+
+def all_story_claims(wiki: ParsedStoryWiki) -> list[ParsedClaim]:
+    out: list[ParsedClaim] = []
+    for sec in STORY_CLAIM_SECTIONS:
+        body = wiki.tags.get(sec)
+        if body:
+            out.extend(parse_claims(body, section=sec))
+    return out
+
+
+def run_story_deterministic_passes(
+    wiki: ParsedStoryWiki, kb: KB,
+) -> list[Finding]:
+    """Run all three story-side code passes. The orchestrator calls
+    this once; the LLM claim_grounding pass is separate (and gated)."""
+    findings: list[Finding] = []
+    findings.extend(pass_story_tags(wiki))
+    findings.extend(pass_story_event(wiki, kb))
+    findings.extend(pass_story_omission(wiki, kb))
+    return findings
+
+
 # --- report renderer ----------------------------------------------
 
 
 _SEVERITY_ORDER = {"error": 0, "warn": 1, "info": 2}
+
+
+def _render_findings_section(findings: list[Finding]) -> list[str]:
+    """Build the `## Deterministic findings` section as a list of
+    markdown lines (no terminating join)."""
+    lines: list[str] = ["## Deterministic findings", ""]
+    if not findings:
+        lines += ["_(no deterministic findings)_", ""]
+        return lines
+    sorted_f = sorted(
+        findings, key=lambda f: (_SEVERITY_ORDER.get(f.severity, 99), f.pass_name, f.code)
+    )
+    current_pass: Optional[str] = None
+    for f in sorted_f:
+        if f.pass_name != current_pass:
+            lines += [f"### {f.pass_name}", ""]
+            current_pass = f.pass_name
+        lines.append(f"- **[{f.severity}/{f.code}]** {f.message}")
+        for k, v in f.detail.items():
+            lines.append(f"  - `{k}`: {v}")
+    lines.append("")
+    return lines
+
+
+def _render_claims_section(claim_verdicts: list[dict]) -> list[str]:
+    """Build the `## Per-claim grounding` section as a list of markdown
+    lines. Identical for char and story reports — the claim envelope
+    (`ParsedClaim` + verdict dict) is the same on both paths."""
+    lines: list[str] = ["## Per-claim grounding", ""]
+    if not claim_verdicts:
+        lines += ["_(no claims audited)_", ""]
+        return lines
+    current_section: Optional[str] = None
+    for row in claim_verdicts:
+        claim: ParsedClaim = row["claim"]
+        if claim.section != current_section:
+            lines += [f"### {claim.section}", ""]
+            current_section = claim.section
+        head = f"#### {claim.section}/{claim.idx}"
+        if claim.title:
+            head += f" — {claim.title}"
+        lines += [head, ""]
+        lines.append(f"- claim: {claim.prose}")
+        lines.append(f"- claimed_source: `{claim.citation or '(无)'}`")
+        verdict = row.get("verdict")
+        if verdict is None:
+            reason = row.get("skipped_reason", "skipped")
+            lines.append(f"- **skipped**: {reason}")
+        else:
+            lines.append(f"- verdict: **{verdict['verdict']}**")
+            if verdict.get("evidence_quote"):
+                lines.append(f"- evidence: `{verdict['evidence_quote']}`")
+            gc = verdict.get("grounding_cite")
+            if gc:
+                if gc["kind"] == "event_stage":
+                    cite_str = (
+                        f"event:{gc['event_id']}:stage:{gc['stage_idx']:02d}:line {gc['line_no']}"
+                    )
+                else:
+                    cite_str = (
+                        f"char:{gc['char_id']}:{gc['section']}:line {gc['line_no']}"
+                    )
+                lines.append(f"- grounding_cite: `{cite_str}`")
+            else:
+                lines.append("- grounding_cite: _(no in-pack support found)_")
+            if verdict.get("note"):
+                lines.append(f"- note: {verdict['note']}")
+            if verdict.get("parse_warnings"):
+                lines.append(
+                    f"- warnings: {', '.join(verdict['parse_warnings'])}"
+                )
+            if not verdict.get("quote_in_pack") and verdict.get("evidence_quote"):
+                lines.append(
+                    "- WARN: LLM cited a quote not in the source pack — treat as unverified."
+                )
+        lines.append("")
+    return lines
+
+
+def _render_report(
+    *,
+    path: str,
+    header_rows: list[tuple[str, str]],
+    timestamp: str,
+    backend: Optional[str],
+    model: Optional[str],
+    findings: list[Finding],
+    claim_verdicts: list[dict],
+) -> str:
+    """Shared markdown body for char + story audit reports.
+    `header_rows` is the kind-specific identity block — e.g.
+    `[("char_id", "char_010_chen"), ("名称", "陈")]` for char or
+    `[("event_id", "act12side"), ("活动名称", "多索雷斯假日")]` for story."""
+    lines: list[str] = [f"# Audit report: {path}", ""]
+    for label, val in header_rows:
+        # `char_id` / `event_id` go inside backticks; display names don't.
+        if label.endswith("_id"):
+            lines.append(f"- {label}: `{val or '?'}`")
+        else:
+            lines.append(f"- {label}: {val or '?'}")
+    lines.append(f"- generated: {timestamp}")
+    if backend or model:
+        lines.append(f"- llm: backend=`{backend or '?'}` model=`{model or '?'}`")
+    lines.append("")
+    lines += _render_findings_section(findings)
+    lines += _render_claims_section(claim_verdicts)
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def render_report(
@@ -810,95 +1125,36 @@ def render_report(
     backend: Optional[str] = None,
     model: Optional[str] = None,
 ) -> str:
-    """Build the markdown report. `claim_verdicts` is a list of dicts
-    with `claim` (ParsedClaim), `verdict` (ClaimVerdict|None), and
-    optional `skipped_reason` so the orchestrator can declare why a
-    claim was dropped (budget cap, no pack content, etc.)."""
-    lines: list[str] = []
-    lines.append(f"# Audit report: {wiki.path}")
-    lines.append("")
-    lines.append(f"- char_id: `{wiki.char_id or '?'}`")
-    lines.append(f"- 名称: {wiki.name or '?'}")
-    lines.append(f"- generated: {timestamp}")
-    if backend or model:
-        lines.append(f"- llm: backend=`{backend or '?'}` model=`{model or '?'}`")
-    lines.append("")
+    """Build the char-wiki audit markdown report. `claim_verdicts` is
+    a list of dicts with `claim` (ParsedClaim), `verdict`
+    (ClaimVerdict|None), and optional `skipped_reason` so the
+    orchestrator can declare why a claim was dropped (budget cap, no
+    pack content, etc.)."""
+    return _render_report(
+        path=wiki.path,
+        header_rows=[("char_id", wiki.char_id or ""), ("名称", wiki.name or "")],
+        timestamp=timestamp, backend=backend, model=model,
+        findings=findings, claim_verdicts=claim_verdicts,
+    )
 
-    # deterministic findings
-    lines.append("## Deterministic findings")
-    lines.append("")
-    if not findings:
-        lines.append("_(no deterministic findings)_")
-        lines.append("")
-    else:
-        sorted_f = sorted(
-            findings, key=lambda f: (_SEVERITY_ORDER.get(f.severity, 99), f.pass_name, f.code)
-        )
-        current_pass: Optional[str] = None
-        for f in sorted_f:
-            if f.pass_name != current_pass:
-                lines.append(f"### {f.pass_name}")
-                lines.append("")
-                current_pass = f.pass_name
-            lines.append(f"- **[{f.severity}/{f.code}]** {f.message}")
-            for k, v in f.detail.items():
-                lines.append(f"  - `{k}`: {v}")
-        lines.append("")
 
-    # claim grounding
-    lines.append("## Per-claim grounding")
-    lines.append("")
-    if not claim_verdicts:
-        lines.append("_(no claims audited)_")
-        lines.append("")
-    else:
-        current_section: Optional[str] = None
-        for row in claim_verdicts:
-            claim: ParsedClaim = row["claim"]
-            if claim.section != current_section:
-                lines.append(f"### {claim.section}")
-                lines.append("")
-                current_section = claim.section
-            head = f"#### {claim.section}/{claim.idx}"
-            if claim.title:
-                head += f" — {claim.title}"
-            lines.append(head)
-            lines.append("")
-            lines.append(f"- claim: {claim.prose}")
-            lines.append(f"- claimed_source: `{claim.citation or '(无)'}`")
-            verdict = row.get("verdict")
-            if verdict is None:
-                reason = row.get("skipped_reason", "skipped")
-                lines.append(f"- **skipped**: {reason}")
-            else:
-                lines.append(f"- verdict: **{verdict['verdict']}**")
-                if verdict.get("evidence_quote"):
-                    lines.append(f"- evidence: `{verdict['evidence_quote']}`")
-                gc = verdict.get("grounding_cite")
-                if gc:
-                    if gc["kind"] == "event_stage":
-                        cite_str = (
-                            f"event:{gc['event_id']}:stage:{gc['stage_idx']:02d}:line {gc['line_no']}"
-                        )
-                    else:
-                        cite_str = (
-                            f"char:{gc['char_id']}:{gc['section']}:line {gc['line_no']}"
-                        )
-                    lines.append(f"- grounding_cite: `{cite_str}`")
-                else:
-                    lines.append("- grounding_cite: _(no in-pack support found)_")
-                if verdict.get("note"):
-                    lines.append(f"- note: {verdict['note']}")
-                if verdict.get("parse_warnings"):
-                    lines.append(
-                        f"- warnings: {', '.join(verdict['parse_warnings'])}"
-                    )
-                if not verdict.get("quote_in_pack") and verdict.get("evidence_quote"):
-                    lines.append(
-                        "- WARN: LLM cited a quote not in the source pack — treat as unverified."
-                    )
-            lines.append("")
-    return "\n".join(lines).rstrip() + "\n"
+def render_story_report(
+    wiki: ParsedStoryWiki,
+    findings: list[Finding],
+    claim_verdicts: list[dict],
+    *,
+    timestamp: str,
+    backend: Optional[str] = None,
+    model: Optional[str] = None,
+) -> str:
+    """Build the story-wiki audit markdown report. Header lists
+    event_id + 活动名称; body shape matches `render_report`."""
+    return _render_report(
+        path=wiki.path,
+        header_rows=[("event_id", wiki.event_id or ""), ("活动名称", wiki.name or "")],
+        timestamp=timestamp, backend=backend, model=model,
+        findings=findings, claim_verdicts=claim_verdicts,
+    )
 
 
 def summarize_findings(findings: list[Finding]) -> dict:

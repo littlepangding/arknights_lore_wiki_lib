@@ -1,14 +1,26 @@
-"""End-to-end audit of one char_v3 wiki page.
+"""End-to-end audit of one wiki page — either `char_v3/<file>.txt`
+or `stories/<event_id>.txt`. Target kind is auto-detected from the
+path, or set explicitly with `--kind char|story`.
 
-Six passes:
+Char path (six passes):
   1. tags                     (code)
   2. xref                     (code)
   3. entity_diff              (code)
   4. card_check               (code, informational)
   5. relation_navigation      (code, informational)
-  6. claim_grounding via B2   (LLM — one call per parsed claim)
+  6. claim_grounding via B2   (LLM — one call per parsed `<剧情高光>` /
+                               `<战斗表现>` / `<trivia>` / `<详细介绍>` claim)
 
-The first five are free; the sixth is the recurring spend. Use
+Story path (four passes):
+  1. tags                     (code)
+  2. event                    (code; `<ID>` must resolve)
+  3. story_omission           (code; speakers in event stages absent
+                               from `<关键人物>` + `<角色剧情概括>`
+                               + the page haystack — Signal 1)
+  4. claim_grounding via B2   (LLM — one call per parsed `<剧情高光>`
+                               claim, source-pack anchored on the event)
+
+The code passes are free; the final pass is the recurring spend. Use
 `--max-claims N` (default 50) to cap how many claims go to the LLM
 per run, and `--dry-run` to see what *would* be called without paying.
 
@@ -18,9 +30,16 @@ is a no-op (re-run with `--force` to override).
 
 Examples:
 
-    # full audit (LLM hits)
+    # full audit of a char wiki (LLM hits)
     .venv/bin/python -m scripts.kb.audit_wiki \\
         --target ../arknights_lore_wiki/data/char_v3/char_010_chen.txt
+
+    # audit a story wiki (kind auto-detected from `data/stories/`)
+    .venv/bin/python -m scripts.kb.audit_wiki \\
+        --target ../arknights_lore_wiki/data/stories/act12side.txt
+
+    # explicit kind (useful when target lives outside the wiki tree)
+    .venv/bin/python -m scripts.kb.audit_wiki --target ... --kind story
 
     # what would I pay for?
     .venv/bin/python -m scripts.kb.audit_wiki --target ... --dry-run
@@ -63,18 +82,31 @@ MANIFEST_NAME = "manifest.json"
 # change that should invalidate prior cache entries. The hash is part of
 # the cache key, so re-runs after a code change re-evaluate from scratch
 # without needing `--force`.
-PACK_LAYER_VERSION = 2
+PACK_LAYER_VERSION = 3
+
+
+def _detect_kind(target_path: Path) -> str:
+    """Auto-detect target kind from the wiki path. `data/stories/...`
+    → story; `data/char_v3/...` → char. When neither marker matches,
+    fall back to char (the long-stable default). Caller can override
+    via `--kind`."""
+    parts = target_path.parts
+    if "stories" in parts:
+        return "story"
+    if "char_v3" in parts:
+        return "char"
+    return "char"
 
 
 def _hash_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _run_signature(args) -> str:
+def _run_signature(args, kind: str) -> str:
     """The combined run identity that the cache keys on. Same source +
-    same flags + same code version → cache hit; otherwise invalidate.
-    Order-stable string so a manifest written by the same binary
-    matches a re-run.
+    same flags + same code version + same target kind → cache hit;
+    otherwise invalidate. Order-stable string so a manifest written by
+    the same binary matches a re-run.
 
     The signature deliberately uses the *explicit args* the user passed
     rather than the resolved backend/model defaults — that way the same
@@ -83,6 +115,7 @@ def _run_signature(args) -> str:
     job of `PACK_LAYER_VERSION`."""
     parts = [
         f"pack_layer={PACK_LAYER_VERSION}",
+        f"kind={kind}",
         f"mode={'dry-run' if args.dry_run else ('no-llm' if args.no_llm else 'llm')}",
         f"llm={args.llm or ''}",
         f"model={args.model or ''}",
@@ -135,7 +168,12 @@ def _commit_page_entry(root: Path, page_key: str, entry: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True,
-                        help="Path to a char_v3/<file>.txt wiki page.")
+                        help="Path to a wiki page: char_v3/<file>.txt or stories/<event_id>.txt.")
+    parser.add_argument(
+        "--kind", choices=["char", "story", "auto"], default="auto",
+        help="Wiki kind. Default `auto` detects from path "
+             "(stories/ → story; char_v3/ → char).",
+    )
     parser.add_argument("--kb-root", default="")
     parser.add_argument("--summaries-root", default="")
     parser.add_argument("--output-root", default=str(AUDIT_OUTPUT_ROOT),
@@ -173,12 +211,17 @@ def main() -> int:
     page_key = target_path.name
     cached = pages.get(page_key, {})
 
-    # The signature folds source_hash + mode/backend/model/limits + a
-    # code-layer version into the cache key so a `--dry-run` entry
+    # Kind dispatch is needed before signature computation so a char →
+    # story rerun on a same-name page (rare; defensive) invalidates the
+    # cache. Detection itself doesn't touch the KB, just the path.
+    kind = args.kind if args.kind != "auto" else _detect_kind(target_path)
+
+    # The signature folds source_hash + kind + mode/backend/model/limits
+    # + a code-layer version into the cache key so a `--dry-run` entry
     # doesn't satisfy a follow-up `--llm` invocation (the old shape
     # hashed wiki content only and silently cache-hit, skipping the
     # LLM call).
-    current_signature = _run_signature(args)
+    current_signature = _run_signature(args, kind)
     if (
         not args.force
         and not args.dry_run
@@ -218,14 +261,24 @@ def main() -> int:
         summaries_root = None
     kb = query.load_kb(kb_root, summaries_root)
 
-    wiki = audit_wiki.parse_wiki(target_path, text)
-    findings = audit_wiki.run_deterministic_passes(wiki, kb)
-    summary = audit_wiki.summarize_findings(findings)
+    if kind == "story":
+        story_wiki = audit_wiki.parse_story_wiki(target_path, text)
+        findings = audit_wiki.run_story_deterministic_passes(story_wiki, kb)
+        summary = audit_wiki.summarize_findings(findings)
+        claims = audit_wiki.all_story_claims(story_wiki)
+        wiki = None  # disambiguates downstream conditional branches
+    else:
+        wiki = audit_wiki.parse_wiki(target_path, text)
+        findings = audit_wiki.run_deterministic_passes(wiki, kb)
+        summary = audit_wiki.summarize_findings(findings)
+        claims = audit_wiki.all_claims(wiki)
+        story_wiki = None
 
-    claims = audit_wiki.all_claims(wiki)
-
-    print(f"kb_audit_wiki: {page_key}")
-    print(f"  char_id={wiki.char_id} 名称={wiki.name}")
+    print(f"kb_audit_wiki: {page_key} (kind={kind})")
+    if kind == "story":
+        print(f"  event_id={story_wiki.event_id} 活动名称={story_wiki.name}")
+    else:
+        print(f"  char_id={wiki.char_id} 名称={wiki.name}")
     print(f"  deterministic findings: {summary['total']} "
           f"({summary['by_severity']['error']}e / "
           f"{summary['by_severity']['warn']}w / "
@@ -262,20 +315,26 @@ def main() -> int:
         backend_label = backend
         model_label = args.model or client.default_model
 
-        # NPC pages (`extended_char_*`) carry the wiki stem as `<ID>`.
-        # The stem is registered as a surface alias on the tier-C entity
-        # row, so the resolver lifts it to an `ent_*` id and the source-
-        # pack builder takes the non-operator branch. Operators stay on
-        # the char_id path. Resolved once per page — the value is the
-        # same for every claim on the page.
-        resolved_anchor = query.resolve_name(kb, wiki.char_id)
-        if resolved_anchor.kind == "resolved":
-            anchor_kwargs = {"entity_id": resolved_anchor.entity_id}
+        if kind == "story":
+            # Story pages anchor on the event_id directly; the source pack
+            # ranks the event's own stages by literal overlap against the
+            # claim. No char/entity context to resolve.
+            anchor_kwargs = {"event_id": story_wiki.event_id}
         else:
-            # Deterministic passes already flagged the underlying issue
-            # via tag_check / xref; fall back to the legacy char_id path
-            # so the LLM still gets *some* pack to ground against.
-            anchor_kwargs = {"char_id": wiki.char_id}
+            # NPC pages (`extended_char_*`) carry the wiki stem as `<ID>`.
+            # The stem is registered as a surface alias on the tier-C
+            # entity row, so the resolver lifts it to an `ent_*` id and
+            # the source-pack builder takes the non-operator branch.
+            # Operators stay on the char_id path. Resolved once per page
+            # — the value is the same for every claim on the page.
+            resolved_anchor = query.resolve_name(kb, wiki.char_id)
+            if resolved_anchor.kind == "resolved":
+                anchor_kwargs = {"entity_id": resolved_anchor.entity_id}
+            else:
+                # Deterministic passes already flagged the underlying issue
+                # via tag_check / xref; fall back to the legacy char_id path
+                # so the LLM still gets *some* pack to ground against.
+                anchor_kwargs = {"char_id": wiki.char_id}
 
         audited = 0
         for c in claims:
@@ -315,12 +374,20 @@ def main() -> int:
             )
 
     timestamp_disp = dt.datetime.now().isoformat(timespec="seconds")
-    md = audit_wiki.render_report(
-        wiki, findings, verdict_rows,
-        timestamp=timestamp_disp,
-        backend=backend_label,
-        model=model_label,
-    )
+    if kind == "story":
+        md = audit_wiki.render_story_report(
+            story_wiki, findings, verdict_rows,
+            timestamp=timestamp_disp,
+            backend=backend_label,
+            model=model_label,
+        )
+    else:
+        md = audit_wiki.render_report(
+            wiki, findings, verdict_rows,
+            timestamp=timestamp_disp,
+            backend=backend_label,
+            model=model_label,
+        )
     report_name = f"{target_path.stem}_{_now_stamp()}.md"
     report_path = output_root / report_name
     atomic_write_text(report_path, md)
@@ -340,6 +407,7 @@ def main() -> int:
         entry = {
             "source_hash": source_hash,
             "signature": current_signature,
+            "kind": kind,
             "last_run": timestamp_disp,
             "report_path": str(report_path),
             "deterministic": summary,

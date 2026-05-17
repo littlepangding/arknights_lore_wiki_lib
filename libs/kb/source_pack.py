@@ -65,7 +65,7 @@ from typing import Literal, Optional
 
 from libs.kb import citations as cit
 from libs.kb import paths
-from libs.kb.entities import OPERATOR_TYPE
+from libs.kb.entities import OPERATOR_TYPE, is_ground_truth_source
 from libs.kb.citations import CitationHints, SENTENCE_TERMINATOR_RE
 from libs.kb.query import (
     KB,
@@ -248,6 +248,23 @@ class SourcePack:
     entity_aliases: tuple[str, ...] = ()
     curated_dossier: tuple[DossierSection, ...] = ()
     entity_appearances: tuple[EntityAppearanceRef, ...] = ()
+    # Provenance envelope. `entity_sources` is the verbatim `sources`
+    # list from `entities.jsonl` (e.g. `character_table`,
+    # `entities_curated.jsonl`, `auto_from_wiki`, `kb/summaries:<关键人物>`).
+    # `entity_navigation_only` is the derived "don't treat as evidence"
+    # flag — true for wiki-auto-seeds (tier C) and summary-discovered
+    # unknowns (tier D); false for operators and curated entries. The
+    # audit harness reads the flag to decide whether the entity itself
+    # can ground a claim or only point at where to look.
+    entity_sources: tuple[str, ...] = ()
+    entity_navigation_only: bool = False
+    # Event anchor — populated when the pack is built for a *story-wiki*
+    # claim rather than a per-character claim. `event_id` + `event_name`
+    # describe the event whose stages were ranked into `candidate_stages`;
+    # all char/entity fields stay empty (story audits ground claims
+    # against the event's raw stages, not a character dossier).
+    event_id: Optional[str] = None
+    event_name: Optional[str] = None
 
 
 def to_json_dict(pack: SourcePack) -> dict:
@@ -296,6 +313,10 @@ def from_json_dict(data: dict) -> SourcePack:
         entity_appearances=tuple(
             _entity_appearance_from_dict(a) for a in data.get("entity_appearances") or ()
         ),
+        entity_sources=tuple(data.get("entity_sources") or ()),
+        entity_navigation_only=bool(data.get("entity_navigation_only", False)),
+        event_id=data.get("event_id"),
+        event_name=data.get("event_name"),
     )
 
 
@@ -389,6 +410,7 @@ def build_source_pack(
     *,
     char_id: Optional[str] = None,
     entity_id: Optional[str] = None,
+    event_id: Optional[str] = None,
     citation: Optional[str] = None,
     max_stages: int = DEFAULT_MAX_STAGES,
     max_stage_chars: int = DEFAULT_MAX_STAGE_CHARS,
@@ -409,6 +431,13 @@ def build_source_pack(
     + relations (those stay empty for non-operators by design — there
     is no game-data handbook to read).
 
+    `event_id` (alternative to `char_id` / `entity_id`) anchors the pack
+    on a *story event* rather than a character. Used by the story-wiki
+    audit: candidate stages come from this event's stages only, ranked
+    by literal-overlap against the claim. Handbook / card / relations /
+    dossier all stay empty — story claims ground against the event's
+    raw stage text directly.
+
     `citation` is the wiki's raw `（出自…）` string (optional). Parsed
     best-effort; whatever resolves becomes a Priority-A candidate
     stage / handbook ref. Whatever doesn't is recorded in `unresolved`.
@@ -417,6 +446,16 @@ def build_source_pack(
     each truncated to ≤`max_stage_chars` characters. Handbook /
     dossier sections are not budget-capped — they're small by design.
     """
+    # Event anchor takes priority when explicitly set with no char/entity:
+    # story audits route here directly. Char/entity always dominate so
+    # mixing anchors (rare; defensive) keeps the existing character path.
+    if event_id and not char_id and not entity_id:
+        return _build_event_anchored_pack(
+            kb, claim, event_id,
+            citation=citation,
+            max_stages=max_stages,
+            max_stage_chars=max_stage_chars,
+        )
     # `entity_id` dispatch: route operators to the existing char_id
     # path so callers can pass any entity_id uniformly. Non-operator
     # entities take the dedicated branch below; everything else stays
@@ -474,6 +513,10 @@ def build_source_pack(
     # for every successful pack, regardless of dispatch path).
     op_entity_id = char_id if char_id else None
     op_entity_type = OPERATOR_TYPE if char_id else None
+    op_entity_sources: tuple[str, ...] = ()
+    if char_id:
+        row = kb.entities_by_id.get(char_id) or {}
+        op_entity_sources = tuple(row.get("sources") or ())
 
     return SourcePack(
         claim=claim,
@@ -493,7 +536,25 @@ def build_source_pack(
         entity_type=op_entity_type,
         entity_name=char_name,
         entity_aliases=char_aliases,
+        entity_sources=op_entity_sources,
+        entity_navigation_only=_entity_navigation_only(op_entity_type, op_entity_sources),
     )
+
+
+# --- provenance / trust classification ----------------------------------
+
+
+def _entity_navigation_only(entity_type: Optional[str], sources: tuple[str, ...]) -> bool:
+    """True when an entity should be treated as a navigation lead, not
+    as evidence. Operators (game-data backed) and curated entries
+    (human-vetted) are evidence-quality. Wiki auto-seeds and summary-
+    discovered unknowns are leads only — they may point at the right
+    raw chunk but their existence/identity isn't itself audited."""
+    if entity_type == OPERATOR_TYPE:
+        return False
+    if not sources:
+        return True
+    return not any(is_ground_truth_source(s) for s in sources)
 
 
 # --- non-operator pack (tier B / C / D) ---------------------------------
@@ -638,6 +699,7 @@ def _build_non_operator_pack(
         "dossier_chars_emitted": sum(d.char_count for d in dossier),
     }
 
+    entity_sources = tuple(row.get("sources") or ())
     return SourcePack(
         claim=claim,
         char_id=None,
@@ -658,6 +720,83 @@ def _build_non_operator_pack(
         entity_aliases=entity_aliases,
         curated_dossier=tuple(dossier),
         entity_appearances=tuple(appearances),
+        entity_sources=entity_sources,
+        entity_navigation_only=_entity_navigation_only(entity_type, entity_sources),
+    )
+
+
+# --- event-anchored pack (story audit) ----------------------------------
+
+
+def _build_event_anchored_pack(
+    kb: KB,
+    claim: str,
+    event_id: str,
+    *,
+    citation: Optional[str],
+    max_stages: int,
+    max_stage_chars: int,
+) -> SourcePack:
+    """Pack for a story-wiki claim. The stage pool is the event's own
+    stages (ranked by literal overlap against the claim). All char /
+    entity fields stay empty — story claims ground against the event's
+    raw stage text, not a character dossier.
+
+    `citation` is currently unused on this path. Story-wiki citations
+    are event-internal (`<剧情高光>` cites lines inside the same event),
+    and the overlap ranker surfaces the right stage on its own. A
+    future revision can wire stage-name parsing if the story-wiki
+    cite vocabulary expands.
+    """
+    ev = kb.event_manifests.get(event_id)
+    if ev is None:
+        # Missing event — return a near-empty pack with the unresolved
+        # surface so the orchestrator can flag it instead of crashing.
+        return SourcePack(
+            claim=claim, char_id=None, char_name=None,
+            char_aliases=(), char_family=(),
+            claimed_source=None, candidate_stages=(), handbook=(),
+            card=None, relation_hints=(),
+            unresolved=(UnresolvedRef(
+                surface=event_id, context="event_id", reason="missing_event",
+            ),),
+            warnings=(), budget={
+                "max_stages": max_stages,
+                "max_stage_chars": max_stage_chars,
+                "stages_emitted": 0,
+                "stage_chars_emitted": 0,
+            },
+            event_id=event_id, event_name=None,
+        )
+
+    tokens = _claim_tokens(claim)
+    pattern = _compile_token_pattern(tokens)
+    materialized: list[StageRef] = []
+    for s in ev.get("stages", []):
+        ref = _materialize_stage(
+            kb, event_id, s["idx"], pattern, max_stage_chars, ("event_stage",),
+        )
+        if ref is not None:
+            materialized.append(ref)
+    materialized.sort(key=lambda r: (-r.overlap_score, r.stage_idx))
+    candidate_stages = tuple(materialized[:max_stages])
+
+    budget = {
+        "max_stages": max_stages,
+        "max_stage_chars": max_stage_chars,
+        "stages_emitted": len(candidate_stages),
+        "stage_chars_emitted": sum(s.char_count for s in candidate_stages),
+    }
+    return SourcePack(
+        claim=claim,
+        char_id=None, char_name=None,
+        char_aliases=(), char_family=(),
+        claimed_source=None,
+        candidate_stages=candidate_stages,
+        handbook=(), card=None, relation_hints=(),
+        unresolved=(), warnings=(), budget=budget,
+        event_id=event_id,
+        event_name=ev.get("name"),
     )
 
 

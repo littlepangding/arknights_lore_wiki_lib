@@ -816,6 +816,10 @@ def test_non_operator_pack_basic_appearances(tmp_path: Path) -> None:
     assert pack.entity_type == "npc"
     assert pack.entity_name == "作家"
     assert pack.char_id is None
+    # Tier C is auto_from_wiki — must be flagged navigation_only so the
+    # audit harness doesn't treat the entity itself as evidence.
+    assert pack.entity_sources == ("auto_from_wiki",)
+    assert pack.entity_navigation_only is True
     # Operator-only fields are empty for non-operators by design.
     assert pack.handbook == ()
     assert pack.card is None
@@ -871,6 +875,63 @@ def test_entity_id_for_operator_routes_to_char_path(chen_kb: query.KB) -> None:
     assert via_entity_id.entity_id == "char_010_chen"
     assert via_entity_id.entity_type == "operator"
     assert len(via_entity_id.handbook) == len(via_char_id.handbook)
+    # Operators are evidence-quality — must NOT be flagged navigation_only.
+    assert via_entity_id.entity_navigation_only is False
+    assert via_char_id.entity_navigation_only is False
+    assert "character_table" in via_entity_id.entity_sources
+
+
+def test_tier_d_unknown_entity_is_navigation_only(tmp_path: Path) -> None:
+    """A tier-D auto-seeded unknown (sourced from `<关键人物>` summary
+    extraction) must be flagged as navigation_only — its existence is
+    inferred from an LLM summary, not from raw game data or curation."""
+    entity = {
+        "id": "ent_bbbbbb",
+        "name": "预言家",
+        "entity_type": "unknown",
+        "char_id": None,
+        "appellation": None,
+        "aliases": ["预言家"],
+        "sources": ["kb/summaries:<关键人物>"],
+    }
+    entity_summary = {
+        "ent_bbbbbb": [
+            {"event_id": "act31side", "stage_idx": None, "source": "summary",
+             "tier": "named", "matched_aliases": ["预言家"]},
+        ],
+    }
+    kb = _kb_with_entity(
+        tmp_path,
+        entity=entity,
+        entity_summary=entity_summary,
+        events=[("act31side", "测试事件", [("ch01", "无关。")])],
+    )
+    pack = build_source_pack(kb, claim="X", entity_id="ent_bbbbbb")
+    assert pack.entity_type == "unknown"
+    assert pack.entity_navigation_only is True
+    assert "kb/summaries:<关键人物>" in pack.entity_sources
+
+
+def test_curated_entity_is_evidence_quality(tmp_path: Path) -> None:
+    """A tier-B curated NPC (sourced from `entities_curated.jsonl`) is
+    human-vetted and counts as evidence — navigation_only must be False."""
+    entity = {
+        "id": "ent_cccccc",
+        "name": "测试NPC",
+        "entity_type": "npc",
+        "char_id": None,
+        "appellation": None,
+        "aliases": ["测试NPC"],
+        "sources": ["entities_curated.jsonl"],
+    }
+    kb = _kb_with_entity(
+        tmp_path,
+        entity=entity,
+        entity_summary={"ent_cccccc": []},
+        events=[],
+    )
+    pack = build_source_pack(kb, claim="X", entity_id="ent_cccccc")
+    assert pack.entity_navigation_only is False
 
 
 def test_non_operator_pack_round_trips_to_json(tmp_path: Path) -> None:
@@ -909,3 +970,82 @@ def test_non_operator_pack_round_trips_to_json(tmp_path: Path) -> None:
     assert pack2.entity_id == "ent_aaaaaa"
     assert len(pack2.entity_appearances) == 1
     assert pack2.entity_appearances[0].event_id == "act31side"
+
+
+# --- event-anchored pack (story audit) -------------------------------
+
+
+def test_event_anchored_pack_ranks_stages_by_overlap(tmp_path: Path) -> None:
+    """A story-anchored pack pulls every stage of the event, ranks
+    them against the claim by literal-overlap, and returns the top
+    --max-stages chunks. No char/entity context is set."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act_story", "测试事件", [
+        ("intro", "无关引子。\n"),
+        ("middle", "玉田在酒吧里讨论走私案。玉田与小猫对话。\n"),
+        ("finale", "结尾段落，几乎没有玉田。\n"),
+    ])
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+
+    pack = build_source_pack(
+        kb,
+        claim="玉田在酒吧讨论走私",
+        event_id="act_story",
+        max_stages=2,
+    )
+    # Envelope: event-anchored, char/entity fields empty.
+    assert pack.event_id == "act_story"
+    assert pack.event_name == "测试事件"
+    assert pack.char_id is None
+    assert pack.entity_id is None
+    assert pack.handbook == ()
+    assert pack.card is None
+    # Ranking: middle stage (highest overlap) must be top.
+    assert pack.candidate_stages
+    top = pack.candidate_stages[0]
+    assert top.stage_idx == 1  # the middle stage
+    assert "玉田" in top.text
+    # selected_via marks event-anchored stages so the auditor can tell.
+    assert "event_stage" in top.selected_via
+
+
+def test_event_anchored_pack_missing_event_returns_unresolved(tmp_path: Path) -> None:
+    kb_root = tmp_path / "kb"
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(kb, claim="X", event_id="act_ghost")
+    assert pack.event_id == "act_ghost"
+    assert pack.event_name is None
+    assert pack.candidate_stages == ()
+    assert any(
+        u.surface == "act_ghost" and u.reason == "missing_event"
+        for u in pack.unresolved
+    )
+
+
+def test_event_anchored_pack_round_trips_to_json(tmp_path: Path) -> None:
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act_story", "测试事件",
+                 [("s0", "玉田\n小猫\n")])
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(kb, claim="玉田", event_id="act_story")
+    blob = source_pack.to_json_dict(pack)
+    reloaded = source_pack.from_json_dict(json.loads(json.dumps(blob, ensure_ascii=False)))
+    assert reloaded.event_id == "act_story"
+    assert reloaded.event_name == "测试事件"
+    assert reloaded.char_id is None
+
+
+def test_char_anchor_takes_priority_over_event_anchor(chen_kb: query.KB) -> None:
+    """If both char_id and event_id are passed (rare; defensive), the
+    char path wins so existing flows stay byte-identical."""
+    pack = build_source_pack(
+        chen_kb, claim="陈",
+        char_id="char_010_chen",
+        event_id="act_anything",
+    )
+    assert pack.char_id == "char_010_chen"
+    # No event anchor leaked into the envelope.
+    assert pack.event_id is None

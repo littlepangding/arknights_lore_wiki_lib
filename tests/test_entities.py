@@ -241,6 +241,53 @@ def _write_extended_char(wiki_path, stem, name, others=None):
     (char_v3 / f"{stem}.txt").write_text("\n\n".join(body), encoding="utf-8")
 
 
+def test_split_aliases_handles_mixed_delimiters():
+    # The wiki shape that caused the 殿下 regression: a single line
+    # joined by semicolons inside a <其他名称> block.
+    assert entities.split_aliases("魔王;殿下;预言家") == ["魔王", "殿下", "预言家"]
+    # Mixed: ASCII + fullwidth + 、 + slash + newline.
+    assert entities.split_aliases("A;B；C、D/E\nF") == ["A", "B", "C", "D", "E", "F"]
+    # Middle dot is NOT a delimiter — `卡奇·叙光` is one alias.
+    assert entities.split_aliases("卡奇·叙光") == ["卡奇·叙光"]
+    # Dedups and drops empties.
+    assert entities.split_aliases("A; ;A;;B") == ["A", "B"]
+    assert entities.split_aliases("") == []
+    assert entities.split_aliases("   ") == []
+
+
+def test_extended_char_seed_splits_semicolon_aliases(tmp_path):
+    # Regression for the alias-split bug: when <其他名称> contains a
+    # semicolon-joined line, each token must become its own alias.
+    # Using synthetic surface forms so this test asserts splitter
+    # behavior only, not any real-character alias claim.
+    _write_extended_char(
+        tmp_path, "extended_char_test_npc", "测试角色甲",
+        others=["别名一;别名二;别名三"],
+    )
+    rows, warnings = entities.build_extended_char_entities(
+        tmp_path,
+        alias_to_char_ids={},
+        curated_names=set(),
+        existing_ids=set(),
+    )
+    assert warnings == []
+    assert len(rows) == 1
+    assert set(rows[0]["aliases"]) >= {"测试角色甲", "别名一", "别名二", "别名三"}
+
+
+def test_curated_entity_aliases_split_defensively():
+    # If a curator writes `"aliases": ["A;B"]` instead of `["A", "B"]`,
+    # treat them the same. Synthetic names — no content claim.
+    entries = [{
+        "name": "测试角色乙",
+        "entity_type": "npc",
+        "aliases": ["别名甲;别名乙", "别名丙"],
+    }]
+    rows, warnings = entities.build_curated_entities(entries, alias_to_char_ids={})
+    assert warnings == []
+    assert set(rows[0]["aliases"]) >= {"测试角色乙", "别名甲", "别名乙", "别名丙"}
+
+
 def test_extended_char_seed_basic(tmp_path):
     _write_extended_char(tmp_path, "extended_char_zuo_jia", "作家", others=["歌唱家"])
     rows, warnings = entities.build_extended_char_entities(
