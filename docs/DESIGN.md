@@ -4,7 +4,7 @@
 
 ## TL;DR
 
-Build a `libs/kb/` Python package that parses `ArknightsGameData` into per-stage and per-character-section chunks, organized by **four source families** (`mainline`, `activity`, `mini_activity`, `operator_record`) derived deterministically from `storyTxt` prefix and `entryType`. Raw chunks live under `data/kb/` (gitignored). LLM-derived navigation aids live under `kb_summaries/` (in git). Cross-references between chars and events are split into **deterministic edges** (372 handbook storyset links, exact match) and **inferred edges** (name-grep across mainline/activity scripts) — same map, two confidence layers. Three command-line scripts: `kb_build` (no LLM), `kb_summarize` (LLM, optional), and `kb_query` (no LLM, retrieval API as a CLI). A new `libs/core/llm_clients.py` adds Claude CLI alongside the existing Gemini CLI / Gemini API backends. Everything has unit tests under `tests/`.
+Build a `libs/kb/` Python package that parses `ArknightsGameData` into per-stage and per-character-section chunks, organized by **four source families** (`mainline`, `activity`, `mini_activity`, `operator_record`) derived deterministically from `storyTxt` prefix and `entryType`. Raw chunks live under `data/kb/` (gitignored). LLM-derived navigation aids live under `kb_summaries/` (in git). Cross-references between chars and events are split into **deterministic edges** (372 handbook storyset links, exact match) and **inferred edges** (name-grep across mainline/activity scripts) — same map, two confidence layers. Three command-line modules: `scripts.kb.build` (no LLM), `scripts.kb.summarize` (LLM, optional), and `scripts.kb.query` (no LLM, retrieval API as a CLI). A new `libs/core/llm_clients.py` adds Claude CLI alongside the existing Gemini CLI / Gemini API backends. Everything has unit tests under `tests/`.
 
 ## Entity model and v1 scope
 
@@ -515,16 +515,16 @@ These commands are the source of truth for sizing decisions. Any prompt-size thr
 
 Idempotent: re-running compares hashes; only re-writes changed files. Use `os.replace` for atomicity (existing convention).
 
-**Pruning is part of the build contract** (per Codex review 07-consistency finding 3). When the upstream `ArknightsGameData` removes or renames an event, char, or storyset, the corresponding `data/kb/events/<id>/`, `data/kb/chars/<id>/`, or storyset entry no longer appears in the freshly computed manifest. After writing all current outputs, `kb_build.py` deletes any `events/<id>/` or `chars/<id>/` directory not referenced by the new manifest **unless `--no-prune` is passed**. The same pruning rule applies to `kb_summarize.py` for `kb_summaries/events/<id>.md` files. Removed-path lists are printed in the build report so the user sees what got pruned.
+**Pruning is part of the build contract** (per Codex review 07-consistency finding 3). When the upstream `ArknightsGameData` removes or renames an event, char, or storyset, the corresponding `data/kb/events/<id>/`, `data/kb/chars/<id>/`, or storyset entry no longer appears in the freshly computed manifest. After writing all current outputs, `scripts/kb/build.py` deletes any `events/<id>/` or `chars/<id>/` directory not referenced by the new manifest **unless `--no-prune` is passed**. The same pruning rule applies to `scripts/kb/summarize.py` for `kb_summaries/events/<id>.md` files. Removed-path lists are printed in the build report so the user sees what got pruned.
 
 ## Summary pipeline (LLM)
 
 `scripts/kb/summarize.py` — opt-in, costs tokens:
 
 ```
-kb_summarize.py [--llm cli|gai|claude] [--model ...]
-                [--stages]
-                [--event <event_id> ...] [--force] [--estimate] [--no-prune]
+.venv/bin/python -m scripts.kb.summarize [--llm cli|gai|claude] [--model ...]
+                                         [--stages]
+                                         [--event <event_id> ...] [--force] [--estimate] [--no-prune]
 ```
 
 Two bakes (no char summaries — see `summarize.py` rationale above):
@@ -539,18 +539,18 @@ Both share `summarize._run_batch`: defaults to `--llm cli`; skips units whose so
 `scripts/kb/query.py` — exposes `query.py` as a JSON-printing CLI for the agent:
 
 ```
-kb_query.py event list [--family mainline|activity|mini_activity|operator_record|other]
-kb_query.py event get <event_id>
-kb_query.py event chars <event_id> [--source deterministic|inferred|both]
-kb_query.py event stage_chars <event_id> <stage_idx> [--source deterministic|inferred|both]
-kb_query.py event stage <event_id> <stage_idx> [--text]
-kb_query.py family list                     # families + event counts
-kb_query.py char resolve <name_or_alias>     # operator-only; output: resolved/ambiguous/missing + candidates
-kb_query.py char get <char_id> [--section profile|voice|archive|skins|modules|all] [--text]
-kb_query.py char appearances <char_id> [--source deterministic|inferred|both]
-kb_query.py char storysets <char_id>        # deterministic links only
-kb_query.py grep "<text>" [--regex] [--in events|chars|all]      # literal substring by default; --regex opts in
-kb_query.py summary event <event_id>
+.venv/bin/python -m scripts.kb.query event list [--family mainline|activity|mini_activity|operator_record|other]
+.venv/bin/python -m scripts.kb.query event get <event_id>
+.venv/bin/python -m scripts.kb.query event chars <event_id> [--source deterministic|inferred|both]
+.venv/bin/python -m scripts.kb.query event stage_chars <event_id> <stage_idx> [--source deterministic|inferred|both]
+.venv/bin/python -m scripts.kb.query event stage <event_id> <stage_idx> [--text]
+.venv/bin/python -m scripts.kb.query family list                     # families + event counts
+.venv/bin/python -m scripts.kb.query char resolve <name_or_alias>     # operator-only; output: resolved/ambiguous/missing + candidates
+.venv/bin/python -m scripts.kb.query char get <char_id> [--section profile|voice|archive|skins|modules|all] [--text]
+.venv/bin/python -m scripts.kb.query char appearances <char_id> [--source deterministic|inferred|both]
+.venv/bin/python -m scripts.kb.query char storysets <char_id>        # deterministic links only
+.venv/bin/python -m scripts.kb.query grep "<text>" [--regex] [--in events|chars|all]      # literal substring by default; --regex opts in
+.venv/bin/python -m scripts.kb.query summary event <event_id>
 # NOTE: `summary char <id>` not in v1 — char dossier is read directly via `char get`.
 ```
 
@@ -629,7 +629,7 @@ When an agent lands at `arknights_lore_wiki_lib/`:
 
 - **Top of `CLAUDE.md`** (the existing one) gets a new section **"For knowledge-base / Q/A / audit work"** that points to `docs/AGENTS_GUIDE.md`. Existing pipeline guidance stays intact.
 - **`docs/AGENTS_GUIDE.md`** explains the layers, the CLI surface, and a few worked examples. This is the agent's main entry point for KB work.
-- **`docs/PROMPTS.md`** stores all Chinese system/user prompts used by `summarize.py` and `kb_audit_wiki.py`, so prompts are reviewable in isolation and reusable.
+- **`docs/PROMPTS.md`** stores all Chinese system/user prompts used by `scripts/kb/summarize.py` and `scripts/kb/audit_wiki.py`, so prompts are reviewable in isolation and reusable.
 - **`docs/REQUIREMENTS.md`** + **`docs/DESIGN.md`** + **`docs/DECISIONS.md`** are for posterity / review. Agents read them only when they need to understand *why* something is built the way it is.
 - **`kb_summaries/AGENTS.md`** lives at the root of the summaries folder — a small file telling an agent how to read summaries and what they cover.
 
@@ -673,13 +673,13 @@ Audit prompts follow a similar structure but feed both raw and summary, and ask 
 - `indexer.py`: deterministic edge construction from storysets, inferred edge construction via grep, deterministic-subtraction rule (no duplicate edges), alias resolution when alias file present + degraded path when absent, blocklist behavior, source-family classification (incl. `other` fallback).
 - `query.py`: every public function. Round-trip (`get_event` → `event_chars` → `get_char_section`). Source-tag filtering on appearances. Family filtering on event lists.
 - `paths.py`: path computation, `source_family` classifier (covers all observed prefixes + an unknown that returns `other`), no I/O.
-- `llm_clients.py`: monkeypatch `subprocess.run` and `genai.Client.models.generate_content`. Verify dispatch, retry, error surfacing — no real LLM. Also verify Claude CLI absence raises clearly.
+- `libs/core/llm_clients.py`: monkeypatch `subprocess.run` and `genai.Client.models.generate_content`. Verify dispatch, retry, error surfacing — no real LLM. Also verify Claude CLI absence raises clearly.
 
 Targeting `pytest`. `requirements.txt` gains `pytest` only. Keeps the runtime closure tiny.
 
-For the **build** pipeline, an integration test runs `kb_build.py` against `mini_gamedata/` and asserts the resulting `data/kb/` matches a checked-in expected manifest (excluding timestamps).
+For the **build** pipeline, an integration test runs `scripts/kb/build.py` against `mini_gamedata/` and asserts the resulting `data/kb/` matches a checked-in expected manifest (excluding timestamps).
 
-For `kb_summarize.py`, only a unit-level test of dispatch logic. Real LLM runs are manual.
+For `scripts/kb/summarize.py`, only a unit-level test of dispatch logic. Real LLM runs are manual.
 
 ## Decision log integration
 
@@ -692,7 +692,7 @@ Per project convention (`~/Claude/CLAUDE.md` Decision Log rules), substantive de
 | 0 | This DESIGN.md (review-ready) | done | no |
 | 1 | `libs/kb/paths.py`, `chunker.py` + tests | small | no |
 | 2 | `libs/kb/indexer.py`, `query.py` + tests | medium | no |
-| 3 | `scripts/kb/build.py`, `kb_query.py` end-to-end | small | no |
+| 3 | `scripts/kb/build.py`, `scripts/kb/query.py` end-to-end | small | no |
 | 4 | `libs/core/llm_clients.py` (incl. Claude CLI) + tests | small | no (mock only) |
 | 5 | `libs/kb/summarize.py`, `scripts/kb/summarize.py`, `docs/PROMPTS.md` | medium | yes |
 | 6 | `scripts/kb/audit_wiki.py`, audit prompts | medium | yes |
@@ -706,12 +706,12 @@ Phases 1-3 produce a usable raw KB without a single LLM call; the remainder is l
 |---|---|
 | `clean_script` future changes invalidate cached chunks. | `manifest.json` records source `data_version` and a hash of `clean_script`'s source code; `kb_build` warns when stale. |
 | Grep-based char→event mapping has false positives on common-noun aliases. | Blocklist + class-aware floors (no floor for canonical names; 2-char floor for curated/fuzzy aliases) + per-edge `match_class` so consumers can downweight `canonical_short` hits. **Deterministic edges from handbook storysets remain the high-confidence layer** (372 verified links); inferred edges are a recall floor, never the only signal. LLM-derived 关键人物 list (when baked) further validates. |
-| Audit cost can balloon on long mainline events with many candidates. | Hard caps in `kb_audit_wiki.py`: default `--max-claims 10` (raise via the flag), 3 stages × 8K chars per LLM call. The orchestrator builds packs lazily — only the claims that actually go to the LLM cost source-pack work. |
+| Audit cost can balloon on long mainline events with many candidates. | Hard caps in `scripts/kb/audit_wiki.py`: default `--max-claims 10` (raise via the flag), 3 stages × 8K chars per LLM call. The orchestrator builds packs lazily — only the claims that actually go to the LLM cost source-pack work. |
 | Audit by entity-set diff alone misses wrong attributions and hallucinations between known entities. | Two-signal audit: entity diff for omissions, **claim-level coverage check (LLM verdicts: 有依据 / 无依据 / 不确定)** for attributions and hallucinations. Both signals run by default. |
 | Future game updates may add storysets that don't link cleanly. | `kb_build` re-runs M3-style verification at build time and refuses to write `storysets.json` entries with ambiguous or missing links — surfaces them as warnings the user must resolve. |
-| LLM summarization is expensive across 461 events × multiple backends. | Hash-skip in `kb_summarize.py`; default to single backend (Gemini CLI) and small models. |
+| LLM summarization is expensive across 461 events × multiple backends. | Hash-skip in `scripts/kb/summarize.py`; default to single backend (Gemini CLI) and small models. |
 | `kb_summaries/` content is committed — copyright concern resurfaces. | Cap summaries at ~300 zh chars per event; no full quotations. Document this constraint in `PROMPTS.md`. |
-| Claude CLI availability varies per machine. | `llm_clients.py` checks `claude` is on `$PATH` at backend instantiation; raises a clear error if missing, doesn't silently fall back. |
+| Claude CLI availability varies per machine. | `libs/core/llm_clients.py` checks `claude` is on `$PATH` at backend instantiation; raises a clear error if missing, doesn't silently fall back. |
 | New `kb_summaries/` folder bloats git history over many updates. | Use small files, prefer markdown. Set up `.gitattributes` `merge=ours` only if churn becomes a problem (defer). |
 | Source-family classifier may miss future event types (e.g. a new storyTxt prefix). | `paths.source_family()` returns `other` for unknown prefixes (never crashes); `kb_build` logs the unknowns so they're visible. Adding a new family is a one-line code change with a unit test. |
 | Lore-entity coverage gap: NPCs / titles / groups (e.g. `特蕾西娅`, `整合运动`) are not first-class entities in v1. | Documented as out-of-scope under "Entity model and v1 scope". Agents fall back to `grep_text` for these. v2 may add an `entities/` layer. **The resolver name `resolve_operator_name` makes this contract honest in code.** |
@@ -725,6 +725,6 @@ Phases 1-3 produce a usable raw KB without a single LLM call; the remainder is l
 3. Should the audit script ever modify the published wiki, or only emit a report? Proposal: **report-only**, never auto-edit.
 4. Is `pytest` acceptable as a new dependency, or should we stick to `unittest` to keep `requirements.txt` minimal?
 5. Should `kb_summaries/manifest.json` be the source of truth for staleness, or should we re-derive hashes on each build? Proposal: manifest is the source of truth; rebuild trusts it unless `--verify-hashes` is passed.
-6. ~~The pre-existing `.agents/skills/audit-lore-wiki/SKILL.md` references scripts that don't exist in `scripts/` today.~~ **Resolved 2026-05-08:** verified orphan (zero git history for `scripts/audit_*.py`, untracked skill file). User authorized demotion. Moved to `docs/proposals/audit-lore-wiki-prior-spec.md` with an "archived, not a skill" banner. Phase 6 `kb_audit_wiki.py` will adapt the 5-pass framework from this prior spec.
+6. ~~The pre-existing `.agents/skills/audit-lore-wiki/SKILL.md` references scripts that don't exist in `scripts/` today.~~ **Resolved 2026-05-08:** verified orphan (zero git history for `scripts/audit_*.py`, untracked skill file). User authorized demotion. Moved to `docs/proposals/audit-lore-wiki-prior-spec.md` with an "archived, not a skill" banner. Phase 6 `scripts/kb/audit_wiki.py` will adapt the 5-pass framework from this prior spec.
 
 These are deferred to the user / reviewer rather than guessed.

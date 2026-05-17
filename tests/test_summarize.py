@@ -1,7 +1,7 @@
 """Mock-based unit tests for libs/kb/summarize.py.
 
 No real LLM calls — every test uses FakeClient or wraps subprocess.run
-through libs.llm_clients (which is itself covered by test_llm_clients).
+through libs.core.llm_clients (which is itself covered by test_llm_clients).
 
 Coverage:
 - multi-pass routing thresholds

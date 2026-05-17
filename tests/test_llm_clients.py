@@ -1,4 +1,4 @@
-"""Mock-based tests for libs/llm_clients.py.
+"""Mock-based tests for libs/core/llm_clients.py.
 
 No real LLM calls. subprocess.run and the genai client are monkeypatched.
 time.sleep is patched out so the retry loop doesn't slow tests down.

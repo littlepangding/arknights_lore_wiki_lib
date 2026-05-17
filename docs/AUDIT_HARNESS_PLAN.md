@@ -161,9 +161,9 @@ arknights_lore_wiki_lib/
     citations.py                      # NEW — wiki citation parser + fetcher
     query.py                          # MODIFY — add resolve_event, char_alters, appearance_summary
   scripts/
-    kb_query.py                       # MODIFY — wire new subcommands
-    kb_audit_claim.py                 # NEW — single-claim verifier (interactive)
-    kb_audit_wiki.py                  # NEW — batch driver (DESIGN.md:609-622)
+    kb/query.py                       # MODIFY — wire new subcommands
+    kb/audit_claim.py                 # NEW — single-claim verifier (interactive)
+    kb/audit_wiki.py                  # NEW — batch driver (DESIGN.md:609-622)
   tests/
     test_audit.py                     # NEW — Signal 1+2 unit tests, LLM mocked
     test_citations.py                 # NEW — parser + fetcher

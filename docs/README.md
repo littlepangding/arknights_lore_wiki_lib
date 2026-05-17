@@ -30,7 +30,7 @@ This folder is the agent working area: requirements, design docs, prompts, decis
 | `tests/` | ✅ **467 passing** — full coverage including the workbench primitives (`test_source_pack`, `test_audit_claim`, `test_audit_wiki`, `test_consistency`, `test_health`). |
 | `scripts/kb/build.py`, `scripts/kb/query.py` | ✅ Phase 3 landed. End-to-end build runs in ~8s against the live corpus (461 events / 444 named chars / 372 deterministic links / 9 ambiguous canonicals / 265 curated alias canonicals). |
 | `scripts/kb/summarize.py` | ✅ Phase 5 landed. Event + per-章节 stage bakes; hash-gated, resume-safe. |
-| `scripts/kb/audit_wiki.py`, `kb_source_pack.py`, `kb_audit_claim.py`, `kb_consistency.py`, `kb_health.py` | ✅ Phase 6 / P-E landed. Single-page audit + cross-page consistency probe + gated `audit-wiki-page` skill. |
+| `scripts/kb/audit_wiki.py`, `scripts/kb/source_pack.py`, `scripts/kb/audit_claim.py`, `scripts/kb/consistency.py`, `scripts/kb/health.py` | ✅ Phase 6 / P-E landed. Single-page audit + cross-page consistency probe + gated `audit-wiki-page` skill. |
 | `data/kb/` raw chunks | ✅ built locally; gitignored per design. |
 | `kb_summaries/` (in git) | ✅ baked: 461 event summaries + 1937 stage summaries. |
 | `kb_relations/` (in git) | ✅ baked: 444 per-char files, 1693 typed relation rows. |

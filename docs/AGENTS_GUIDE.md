@@ -213,22 +213,22 @@ When a user asks "audit `<wiki path>`", invoke the skill — it walks the six st
 
 To compare two backends on one task:
 ```
-kb_audit_wiki --target /path/to/char_v3/char_xxx.txt --llm cli    --max-claims 5
-kb_audit_wiki --target /path/to/char_v3/char_xxx.txt --llm claude --max-claims 5 --force
+.venv/bin/python -m scripts.kb.audit_wiki --target /path/to/char_v3/char_xxx.txt --llm cli    --max-claims 5
+.venv/bin/python -m scripts.kb.audit_wiki --target /path/to/char_v3/char_xxx.txt --llm claude --max-claims 5 --force
 diff -u tmp/audit/char_xxx_*.md
 ```
 
 ## What NOT to do
 
 - **Don't** read `arknights_lore_wiki/data/stories/<id>.txt` and treat it as primary source for Q/A. It's an LLM-generated summary that may have hallucinations. Use the raw KB for ground truth.
-- **Don't** build the KB by writing your own parser. Reuse `libs/kb/build.py` (and `libs/core/game_data.py` underneath).
-- **Don't** call an LLM directly from your context for bulk summarization. Use `kb_summarize.py` or `kb_audit_wiki.py` so the call happens out-of-context.
+- **Don't** build the KB by writing your own parser. Reuse `scripts/kb/build.py` (and `libs/core/game_data.py` underneath).
+- **Don't** call an LLM directly from your context for bulk summarization. Use `scripts/kb/summarize.py` or `scripts/kb/audit_wiki.py` so the call happens out-of-context.
 - **Don't** commit `data/kb/`. It's gitignored; verify with `git status` if unsure.
-- **Don't** hand-edit `kb_summaries/`. Re-run `kb_summarize.py` if a summary is wrong.
+- **Don't** hand-edit `kb_summaries/`. Re-run `scripts/kb/summarize.py` if a summary is wrong.
 
 ## When summaries are stale
 
-`kb_summaries/manifest.json` records the source-text hash for each summary. `kb_summarize.py` rebuilds only stale entries. After a `git pull` of `ArknightsGameData`, re-run `kb_build.py` first; then `kb_summarize.py` will detect the deltas.
+`kb_summaries/manifest.json` records the source-text hash for each summary. `scripts/kb/summarize.py` rebuilds only stale entries. After a `git pull` of `ArknightsGameData`, re-run `scripts/kb/build.py` first; then `scripts/kb/summarize.py` will detect the deltas.
 
 ## Where to file bugs
 
