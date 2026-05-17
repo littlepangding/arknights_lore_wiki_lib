@@ -29,7 +29,6 @@ the multi-pass threshold).
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import json
 import re
 from dataclasses import dataclass, field
@@ -116,23 +115,12 @@ type;tail;notes
 
 
 # --- handbook loading ------------------------------------------------
+# Canonical definitions live in `libs.kb.paths`; re-exported with a
+# bake-friendly alias so existing call sites and external imports keep
+# working (`read_char_handbook` is the historical name).
 
-_HANDBOOK_SECTIONS: tuple[str, ...] = ("profile", "archive", "voice")
-
-
-def read_char_handbook(kb_root: Path, char_id: str) -> list[tuple[str, str]]:
-    """Load the bake's input — `profile.txt` + `archive.txt` + `voice.txt`
-    when present. Each tuple is `(filename, text)` so the same hash
-    function the summary bake uses (`hash_stage_texts`) keys this off
-    the same shape. Missing sections are simply omitted (a char with
-    no archive yet still gets baked over whatever it has)."""
-    out: list[tuple[str, str]] = []
-    cdir = paths.char_dir(kb_root, char_id)
-    for sec in _HANDBOOK_SECTIONS:
-        p = cdir / f"{sec}.txt"
-        if p.is_file():
-            out.append((f"{sec}.txt", p.read_text(encoding="utf-8")))
-    return out
+from libs.kb.paths import HANDBOOK_SECTIONS as _HANDBOOK_SECTIONS  # noqa: F401, E402
+from libs.kb.paths import read_char_handbook_texts as read_char_handbook  # noqa: E402
 
 
 def handbook_total_length(handbook: list[tuple[str, str]]) -> int:

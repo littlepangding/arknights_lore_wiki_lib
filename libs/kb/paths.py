@@ -39,6 +39,10 @@ SECTIONS: tuple[Section, ...] = (
     "skins",
     "modules",
 )
+# Handbook sections the relation bake (and the audit's char source-hash
+# recompute) reads. `skins` / `modules` are excluded — those are display
+# layers, not handbook text the LLM grounds on.
+HANDBOOK_SECTIONS: tuple[Section, ...] = ("profile", "archive", "voice")
 
 MatchClass = Literal["canonical", "canonical_short", "curated", "fuzzy"]
 
@@ -162,6 +166,21 @@ def char_storysets_path(kb_root: Path, char_id: str) -> Path:
 
 def char_card_path(kb_root: Path, char_id: str) -> Path:
     return char_dir(kb_root, char_id) / "card.json"
+
+
+def read_char_handbook_texts(kb_root: Path, char_id: str) -> list[tuple[str, str]]:
+    """Load the handbook input the relation bake (and audit hash check)
+    keys on: `profile.txt` + `archive.txt` + `voice.txt` when present.
+    Returns `[(filename, text), …]` in canonical (`HANDBOOK_SECTIONS`)
+    order. Missing files are omitted — a char with no archive yet still
+    yields whatever it has."""
+    out: list[tuple[str, str]] = []
+    cdir = char_dir(kb_root, char_id)
+    for sec in HANDBOOK_SECTIONS:
+        p = cdir / f"{sec}.txt"
+        if p.is_file():
+            out.append((f"{sec}.txt", p.read_text(encoding="utf-8")))
+    return out
 
 
 def indexes_root(kb_root: Path) -> Path:

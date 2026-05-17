@@ -8,13 +8,41 @@ corrupt the cache.
 
 from __future__ import annotations
 
+import dataclasses
+import hashlib
 import json
 import os
 import tempfile
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, Iterable, TypeVar
 
 _T = TypeVar("_T")
+
+
+def serialize_for_json(obj: Any) -> Any:
+    """Recursively convert dataclasses + tuples to plain JSON-serializable
+    values for `json.dumps(..., ensure_ascii=False, indent=2)`."""
+    if dataclasses.is_dataclass(obj):
+        return {k: serialize_for_json(v) for k, v in dataclasses.asdict(obj).items()}
+    if isinstance(obj, (list, tuple)):
+        return [serialize_for_json(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: serialize_for_json(v) for k, v in obj.items()}
+    return obj
+
+
+def hash_stage_texts(stage_texts: Iterable[tuple[str, str]]) -> str:
+    """Stable SHA-256 over `(filename, text)` pairs sorted by filename.
+    The canonical `source_hash` for any KB bake — summary bake (per
+    event over its stage chunks), relation bake (per char over its
+    handbook sections). Same shape, same function, one definition."""
+    h = hashlib.sha256()
+    for name, text in sorted(stage_texts, key=lambda x: x[0]):
+        h.update(name.encode("utf-8"))
+        h.update(b"\0")
+        h.update(text.encode("utf-8"))
+        h.update(b"\0")
+    return h.hexdigest()
 
 
 def atomic_write_text(path: Path, content: str) -> None:

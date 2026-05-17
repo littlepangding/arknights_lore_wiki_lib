@@ -13,9 +13,9 @@ display names plus curated aliases that point at duplicate canonicals
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace as dc_replace
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Iterable, Literal, Optional
 
 from libs.kb import cooccurrence as cooccurrence_mod
 from libs.kb import entities as entities_mod
@@ -23,7 +23,7 @@ from libs.kb import indexer, paths
 from libs.kb import relations as relations_mod
 from libs.kb._io import read_json, read_json_or
 from libs.kb.entities import ENTITY_TYPES, EntityType
-from libs.kb.participants import Tier, TIERS, tier_at_least
+from libs.kb.participants import AliasMode, Tier, TIERS, alias_mode, tier_at_least
 from libs.kb.paths import Family, FAMILIES, Section, SECTIONS
 
 
@@ -99,6 +99,12 @@ class Appearance:
     mention_count: int | None = None
     matched_aliases: tuple[str, ...] | None = None
     story_set_name: str | None = None
+    # Workbench-rev-4 risk flags attached by `safe_appearances` (and only
+    # by safe_appearances — `char_appearances` leaves this empty). One
+    # known code today: `"single_cjk_alias"` (every matched alias was a
+    # 1-char CJK surface, so the underlying narration count is
+    # substring-prone — `年`/`今年`/`年幼`).
+    warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -170,6 +176,30 @@ class MissingEntity:
 EntityResolution = ResolvedEntity | AmbiguousEntity | MissingEntity
 
 
+# Event resolver — same pattern, ranges over events.
+
+
+@dataclass(frozen=True)
+class ResolvedEvent:
+    event_id: str
+    kind: Literal["resolved"] = "resolved"
+
+
+@dataclass(frozen=True)
+class AmbiguousEvent:
+    candidates: tuple[str, ...]
+    kind: Literal["ambiguous"] = "ambiguous"
+
+
+@dataclass(frozen=True)
+class MissingEvent:
+    name: str
+    kind: Literal["missing"] = "missing"
+
+
+EventResolution = ResolvedEvent | AmbiguousEvent | MissingEvent
+
+
 # --- the loaded KB -----------------------------------------------------
 
 
@@ -191,6 +221,17 @@ class KB:
     # rather than O(chars). Built from name + appellation; the curated
     # alias index is layered on top in `resolve_operator_name`.
     direct_name_to_char_ids: dict[str, list[str]] = field(default_factory=dict)
+    # Event name → event_ids (mostly 1:1; `起点` and `小队长` are the two
+    # known multi-target collisions). Drives `resolve_event` so the
+    # per-call cost stays O(1) when the audit engine calls it per claim.
+    event_name_to_ids: dict[str, list[str]] = field(default_factory=dict)
+    # Operator-family indexes for `char_alters`: `char_id_to_family` maps
+    # each char's id to its slug root (`chen`); `char_family_members`
+    # maps each root to its sorted member list (base + every alter).
+    # Built once at load — Plan B's source_pack calls `char_alters` per
+    # named entity per claim, so the lookup must be O(1).
+    char_id_to_family: dict[str, str] = field(default_factory=dict)
+    char_family_members: dict[str, list[str]] = field(default_factory=dict)
     # `entities` is the JSONL load; `entities_by_id` is a dict view
     # for O(1) `get`; `entity_alias_to_ids` is the resolver lookup for
     # `resolve_entity`. A build without an `entities.jsonl` on disk
@@ -209,6 +250,15 @@ class KB:
     # loads cleanly.
     cooccurrence: list[dict] = field(default_factory=list)
     relations: list[dict] = field(default_factory=list)
+    # Read-through caches for the hot disk-read paths the source_pack
+    # builder hits per-claim. The audit orchestrator runs `build_source_pack`
+    # ~N claims × ~M stages × ~handbook_files times against the same KB;
+    # without caching that's thousands of cold reads per page audit.
+    # Sentinel for "we tried and the file isn't there" is the empty tuple
+    # below; missing key means "we haven't tried yet."
+    _stage_text_cache: dict[tuple[str, int], Optional[str]] = field(default_factory=dict)
+    _char_section_cache: dict[tuple[str, str], Optional[str]] = field(default_factory=dict)
+    _card_cache: dict[str, Optional[dict]] = field(default_factory=dict)
 
 
 def load_kb(
@@ -248,6 +298,23 @@ def load_kb(
         if ap and cid not in direct.setdefault(ap, []):
             direct[ap].append(cid)
 
+    event_name_to_ids: dict[str, list[str]] = {}
+    for eid, ev in event_manifests.items():
+        nm = ev.get("name")
+        if nm:
+            event_name_to_ids.setdefault(nm, []).append(eid)
+
+    char_id_to_family: dict[str, str] = {}
+    char_family_members: dict[str, list[str]] = {}
+    for cid in char_manifests:
+        family = _operator_slug_root(cid)
+        if family is None:
+            continue
+        char_id_to_family[cid] = family
+        char_family_members.setdefault(family, []).append(cid)
+    for members in char_family_members.values():
+        members.sort()
+
     ent_list = entities_mod.load_entities(paths.entities_jsonl_path(root))
     entities_by_id = {e["id"]: e for e in ent_list}
     entity_alias_index = entities_mod.build_entity_alias_index(ent_list)
@@ -274,6 +341,9 @@ def load_kb(
         char_table=char_table,
         alias_to_char_ids=alias_index.get("alias_to_char_ids", {}),
         direct_name_to_char_ids=direct,
+        event_name_to_ids=event_name_to_ids,
+        char_id_to_family=char_id_to_family,
+        char_family_members=char_family_members,
         entities=ent_list,
         entities_by_id=entities_by_id,
         entity_alias_to_ids=entity_alias_index,
@@ -333,11 +403,33 @@ def get_stage_meta(kb: KB, event_id: str, stage_idx: int) -> dict | None:
 
 
 def get_stage_text(kb: KB, event_id: str, stage_idx: int) -> str | None:
+    """Cached read of the stage chunk's text. `None` for "no such stage"
+    or "stage file missing"; the cache records the negative so the audit
+    orchestrator doesn't re-stat the path per claim."""
+    key = (event_id, stage_idx)
+    if key in kb._stage_text_cache:
+        return kb._stage_text_cache[key]
     s = get_stage_meta(kb, event_id, stage_idx)
     if not s:
+        kb._stage_text_cache[key] = None
         return None
     p = paths.event_dir(kb.root, event_id) / s["file"]
-    return p.read_text(encoding="utf-8") if p.is_file() else None
+    text = p.read_text(encoding="utf-8") if p.is_file() else None
+    kb._stage_text_cache[key] = text
+    return text
+
+
+def read_char_section_cached(kb: KB, char_id: str, section: str) -> str | None:
+    """Cached read of `chars/<id>/<section>.txt`. Same motivation as
+    `get_stage_text` — `_collect_handbook` is called per-claim and reads
+    the same files repeatedly. `None` for missing files."""
+    key = (char_id, section)
+    if key in kb._char_section_cache:
+        return kb._char_section_cache[key]
+    p = paths.char_section_path(kb.root, char_id, section)  # type: ignore[arg-type]
+    text = p.read_text(encoding="utf-8") if p.is_file() else None
+    kb._char_section_cache[key] = text
+    return text
 
 
 # --- character data ----------------------------------------------------
@@ -360,6 +452,61 @@ def list_chars(kb: KB, nation: str | None = None) -> list[CharMeta]:
     if nation is not None:
         items = [c for c in items if c.get("nationId") == nation]
     return [_char_meta(c) for c in items]
+
+
+_CHAR_ID_ALTER_SUFFIX = re.compile(r"(\d+)$")
+
+
+def _operator_slug_root(char_id: str) -> str | None:
+    """Strip the alter-digit suffix off the slug part of a char_id.
+
+    `char_010_chen` / `char_1013_chen2` / `char_1050_chen3` all reduce
+    to `chen`. Returns None for any id that does not follow the
+    `char_<digits>_<slug>` shape (curated NPCs and `extended_char_<sha>`
+    placeholders don't have an operator family)."""
+    parts = char_id.split("_", 2)
+    if len(parts) < 3 or parts[0] != "char" or not parts[1].isdigit():
+        return None
+    return _CHAR_ID_ALTER_SUFFIX.sub("", parts[2])
+
+
+def char_alters(kb: KB, char_id: str) -> list[CharMeta]:
+    """Return the operator family — every char whose id shares the
+    given char's slug root (i.e. base + every alter), including the
+    input itself. Sorted by char_id. Empty list if the input is unknown
+    or has no recognisable slug.
+
+    Audit fix-up: the freestyle audit of `char_010_chen` discovered that
+    `char_1050_chen3` (赤刃明霄陈) had its own archive paragraph quoted
+    in the wiki, but the agent had no deterministic way to enumerate
+    the family — this primitive makes the lookup explicit, so the
+    citation parser can hand "the operator named 陈" to the audit
+    engine and get all three id's back."""
+    root = kb.char_id_to_family.get(char_id)
+    if root is None:
+        return []
+    return [_char_meta(kb.char_manifests[cid]) for cid in kb.char_family_members[root]]
+
+
+def resolve_event(kb: KB, name_or_id: str) -> EventResolution:
+    """Resolve an event display name (`苦难摇篮`) or event_id (`main_7`)
+    to an event_id. Direct event_id match wins; otherwise an exact match
+    against `event.name` is tried via the precomputed `event_name_to_ids`
+    index. Multiple-name hits produce Ambiguous (459/461 event names are
+    unique today; the two known collisions are `起点` and `小队长`). No
+    fuzzy / substring matching — the citation parser upstream is
+    expected to strip wiki prefixes like `活动剧情/` before calling.
+
+    Mirrors `resolve_operator_name`'s tagged-union contract so the agent
+    can branch on `.kind` uniformly across resolvers."""
+    if name_or_id in kb.event_manifests:
+        return ResolvedEvent(event_id=name_or_id)
+    candidates = kb.event_name_to_ids.get(name_or_id, [])
+    if not candidates:
+        return MissingEvent(name=name_or_id)
+    if len(candidates) == 1:
+        return ResolvedEvent(event_id=candidates[0])
+    return AmbiguousEvent(candidates=tuple(sorted(candidates)))
 
 
 def resolve_operator_name(kb: KB, name_or_alias: str) -> Resolution:
@@ -466,6 +613,63 @@ def char_appearances(
             if _passes(a, source, min_tier):
                 out.append(a)
     out.sort(key=_sort_key)
+    return out
+
+
+# Warning code emitted by `safe_appearances` when a row's only matched
+# aliases are single-CJK surfaces. The narration mention_count is then
+# substring-prone (`年`/`今年`/`年幼`), so the audit engine should treat
+# the row as low-evidence even when its tier looks high.
+WARN_SINGLE_CJK_ALIAS = "single_cjk_alias"
+
+
+def _all_single_cjk(matched_aliases: tuple[str, ...] | None) -> bool:
+    """True iff `matched_aliases` exists and every surface is `cjk_single`
+    (1 non-ASCII char). An empty / missing tuple is False — there is no
+    single-CJK risk to flag if there was no narration match."""
+    if not matched_aliases:
+        return False
+    return all(alias_mode(a) == "cjk_single" for a in matched_aliases)
+
+
+def safe_appearances(
+    kb: KB,
+    char_id: str,
+    *,
+    include_narration: bool = False,
+) -> list[Appearance]:
+    """Curated cross-reference for the audit / source-pack flow.
+
+    Defaults (the "safe" set, per the freestyle audit findings):
+      - `source ∈ {deterministic, summary}` always pass (storyset edges
+        are ground truth; summary edges are LLM-vetted at bake time).
+      - `source = participant`: only `tier=speaker` rows pass.
+
+    With `include_narration=True`, `participant` rows at `named` and
+    `mentioned` tiers join — *except* when the row's matched aliases are
+    all 1-char CJK surfaces (`年`, `黍`, `颉`). Those need `tier=speaker`
+    to clear, full stop: `count ≥ 2` is defeated by Chinese substrings
+    (`今年` / `年幼` / `年龄` each push `年`'s `mention_count` up by 1).
+
+    Every surviving row whose only matched aliases were single-CJK gets
+    a `warnings=("single_cjk_alias",)` overlay so downstream consumers
+    can deprioritise the cite during grounding even when the row passed
+    the tier check.
+
+    The output preserves `char_appearances`'s sort order
+    (`(event_id, stage_first, source)`)."""
+    out: list[Appearance] = []
+    for a in char_appearances(kb, char_id, source="all", min_tier="mentioned"):
+        if a.source != "participant":
+            out.append(a)  # storyset / summary edges are LLM- or storyset-vetted
+            continue
+
+        is_single_cjk = _all_single_cjk(a.matched_aliases)
+        if a.tier != "speaker" and not (include_narration and not is_single_cjk):
+            continue
+        if is_single_cjk:
+            a = dc_replace(a, warnings=(a.warnings or ()) + (WARN_SINGLE_CJK_ALIAS,))
+        out.append(a)
     return out
 
 
@@ -621,8 +825,15 @@ def grep_text(
 
 def get_card(kb: KB, char_id: str) -> dict | None:
     """Read the deterministic fact card for a char, or `None` if absent
-    (e.g. an old build, or a char with no handbook entry)."""
-    return read_json_or(paths.char_card_path(kb.root, char_id), None)
+    (e.g. an old build, or a char with no handbook entry). Read-through
+    cached on the KB so callers that diff cards across many edges (e.g.
+    `consistency.find_sibling_card_conflicts`) don't re-read the same
+    file per edge."""
+    if char_id in kb._card_cache:
+        return kb._card_cache[char_id]
+    card = read_json_or(paths.char_card_path(kb.root, char_id), None)
+    kb._card_cache[char_id] = card
+    return card
 
 
 def event_stages(kb: KB, event_id: str) -> list[dict] | None:

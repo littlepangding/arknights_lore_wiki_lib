@@ -2,6 +2,8 @@
 
 > Status: proposal, rev. 3 (2026-05-12). P-A shipped (`kb-fact-cards`); P-B / WS-0 shipped (`kb-participants`) — char↔stage edges are now three layers (deterministic / participant-with-`tier` / event-scoped summary) with `--min-tier`. P-C in flight (`kb-stage-summaries`) — `kb_summarize --stages` bakes one summary per `<章节>` to `kb_summaries/stages/<event_id>/<NN>.md` (code + tests shipped, sharing a hash-gated/resume-safe `_run_batch` with the event bake; `kb_build` already reads `kb_summaries/stages/` and turns each `<关键人物>` into a *stage-granular* `summary`-source edge — replacing the event-scoped one for that `(char, event)` — so the only thing left is the ~1937-stage LLM run, which is the user's to do). Rev. 2 added **WS-0 — tiered participant extraction** after a review pass found the char↔stage mapping too coarse to trust (substring-grep `count`, no speaker awareness, flat output). Rev. 3 closes contract gaps a second review found: (a) **named non-operator entities** are first-class — a relation object / citation target is `{name, entity_type, char_id|null}`; `object:null` is reserved for the genuinely *unnamed*; (b) a fixed **citation-source taxonomy** spanning event chapters *and* a char's own handbook/voice/card; (c) `source` and `tier` are separate fields on participant edges (`source ∈ {storyset, participant, summary}` always passes any `--min-tier`); (d) `<关键人物>` summary edges are event-scoped until per-stage summaries land; (e) corrected stage count (1937, not ~3500) and a swapped phase reference; (f) real per-script word-boundary logic for short names (Python `\b` is wrong here). Driven originally by a concrete failure (assistant stitched "黍 is the cook 弟弟 年 mentioned" from two unrelated facts, contradicting 黍's own 性别/排行) plus a manual audit of `arknights_lore_wiki/data/char_v3/char_2025_shu.txt`. Token cost is acknowledged but secondary to correctness: retrieval should reach raw chapter text, guided per-`<章节>`, not per-event-summary.
 
+> Rev. 4 (2026-05-16) reframes Phase 6 as an **agent workbench**, not a batch verifier, after a second-pass review against `char_2014_nian` / `char_2025_shu` / `char_010_chen` pages. Concrete changes: (a) wiki citation grammar is irregular — `（出自活动《怀黍离》）`, `（出自模组"钦天司时"）`, `（出自：活动剧情·画中人/夕）`, bare-event forms — the parser stays best-effort and the original string is preserved as `claimed_source` metadata, never as resolved evidence. (b) the live `data/kb/relations.jsonl` bake (1693 edges) carries no `quote`/`evidence` field, so the rev-3 `relation_check` is renamed `relation_navigation` — flags page-vs-graph mismatches, never marks a claim *supported* from relations alone (re-bake with quotes deferred). (c) single-CJK operator names (`年`, `黍`) defeat WS-0's `count ≥ 2` narration rule because of substrings like `今年` / `年幼` / `年龄` — `safe_appearances` (rev-4 default) requires speaker tier for single-CJK and surfaces a `warnings` field. (d) `claim_grounding` is split into a deterministic, reviewable **`source_pack`** primitive (per-claim evidence bundle: raw stages + handbook + voice + card + relation_hints + unresolved) followed by a gated LLM verdict, mirroring the gate-heavy style of `update-lore-wiki`; the LLM cite must verbatim-match a line in the pack, code-rechecked. (e) per-page audit misses cross-page contradictions (shu's named 排行 vs nian's `name:null` cook 弟弟 — the original TC-1 vector) — add **`consistency_probe`** as a separate pass that generates adversarial cross-page questions from shared named entities + `name:null` hint slots. Net effect: the harness helps an agent *ask better questions*, not just batch-verify already-extracted claims.
+
 ## 1. Test cases (these define "correct")
 
 **TC-1 — Hallucinated relation (黍 / 弟弟).** "黍 是年口中那个会做饭的弟弟" is false: 年's voice line names an *unnamed* 弟弟 (male); 黍 is 女 and is a *姐姐* to 年. Acceptance:
@@ -88,20 +90,66 @@ So "did `char resolve` return missing?" is **not** the gate — "is there a name
 | `xref` | code | `<相关角色>` not `char resolve`d; `<相关活动>` not real event IDs | shu: 绩/颉/神农/禾生 |
 | `entity_diff` | code | page-mentioned entity absent from this page's source `<章节>` chunks; **prominent source entity (`speaker`/`named` tier per WS-0) missing from the page** | TC-1, TC-4 |
 | `card_check` | code | basic-info fields contradicting the deterministic card | TC-1 |
-| `relation_check` | code | `<相关角色>`/`<详细介绍>` relationship assertions with no backing edge | TC-1 |
-| `claim_grounding` | LLM, offloaded | per-claim `有依据/无依据/不确定` + **mandatory verbatim cite from a supplied source chunk**, code-rechecked; retrieval per claim = entity index → the relevant chunks (WS-0 tiers pick which event chapters), *plus the char's own handbook/voice sections and fact card*, *never* event/stage summaries | TC-3, shu: birth-order |
+| `relation_navigation` | code | (rev 4) navigation only — flags `<相关角色>`/`<详细介绍>` assertions with no backing edge in `data/kb/relations.jsonl`; never marks a claim *supported* from a relation edge alone (current bake has no quote field — re-bake deferred); seeds `source_pack` with relevant chars | TC-1 |
+| `claim_grounding` | LLM, offloaded | per-claim `有依据/无依据/不确定` + **mandatory verbatim cite from the frozen `source_pack` lines**, code-rechecked; the pack is the entire context — the LLM is not allowed to "go look elsewhere" (rev 4); retrieval per claim is precomputed by `source_pack`, *never* event/stage summaries | TC-3, shu: birth-order |
+| `consistency_probe` | code + LLM | (rev 4) cross-page contradictions: shared named entities with disagreeing claims (shu vs nian on Sui rank/family); `name:null` hint slots in the relation graph being over-identified by another page (TC-1 黍/弟弟 vector) | TC-1, TC-2 |
 
-**Citation-source taxonomy** (rev. 3 — `claim_grounding` and WS-4 rule 1 both use this; a cite is one of these forms, never a story/stage *summary*):
+**Citation taxonomy** — input (the wiki's `claimed_source` string) is irregular; output (the audit's `grounding_cite`) is canonical.
+
+**Input — `claimed_source` strings** (rev 4). Wiki pages cite sources in many overlapping forms; examples observed in `char_010_chen.txt`, `char_2014_nian.txt`, `char_2025_shu.txt`:
+- `（出自：活动剧情/苦难摇篮）` — half-width colon, slash separator
+- `（出自活动《怀黍离》）` — no colon, no slash, 《》-wrapped name
+- `（出自：活动剧情·画中人/夕）` — middle-dot subdivider + sub-chapter
+- `（出自：将进酒/07下·乱局）` — multi-level: event/stage_num·stage_name
+- `（出自模组"钦天司时"）` — module kind
+- `（出自：干员档案）` / `（出自：干员语音）` — kind only, no name
+- `（出自：怀黍离）` — bare event name, no kind prefix
+- mix of half-width and full-width parens / colons / occasional no-paren forms
+
+`libs/kb/citations.py` parses these **best-effort** into `CitationHints` with per-slot parse confidence (`kind | event_name | sub_chapter`, each `parsed | unparsed`). The resolver maps hints to candidate sources, never single-trusted resolution. The audit preserves the original string as `claimed_source` metadata; verdicts carry a separate `grounding_cite` in the output taxonomy below.
+
+**Output — `grounding_cite` taxonomy** (rev. 3, extended in rev 4 — `claim_grounding` and WS-4 rule 1 both use this; a cite is one of these forms, never a story/stage *summary*):
 - `event:<event_id>:stage:<NN>:line <n>` — a raw `<章节>` line.
 - `char:<char_id>:archive:<section_name>` — a handbook archive section (`基础档案` / `客观履历` / `档案资料一` / …). 黍's 排行第六 lives here, not in any event chapter.
 - `char:<char_id>:voice:<charword_key>` — a voice line.
 - `card:<char_id>:<field>` — a deterministic fact-card field (`性别`, `nationId`, …) — the cheapest, already code-checked by `card_check`.
+- `module:<char_id>:<module_name>` — (rev 4) a module description block (`钦天司时`, `往昔时光`, …). Some lore is module-resident only.
 
 `claim_grounding`'s context bundle for a char page = the char's card + handbook sections + the event-chapter chunks where WS-0 puts the char at `speaker`/`named` tier; for a story page = that story's `<章节>` chunks + the cards of its named participants. A claim grounded only in handbook/card text is *supported* — don't mark dossier-derived claims unsupported just because they aren't in an event chapter.
 
 Output: ranked punch list (card contradiction > unresolved-or-misresolved xref > page-only entity > unsupported claim > coverage gap > stale), each line with its cite (in the taxonomy above) or its conspicuous lack of one. Fixes = alias add / entity-curated add / targeted `get_char_wiki_v3 --char <id> --force` / manual edit, all user-approved. Budget knobs on `claim_grounding`: `--char`, `--max-claims`, `--claims-only`, `--audit-all` (off-budget). Per `docs/REQUIREMENTS.md` the hard caps already specified (30 claims/event, 15 omission candidates, 3 stages × 8K chars/call, ~150K-token soft budget) apply — but the user has authorized spending past them when needed.
 
 **Also `kb_audit_summaries`** — same engine, source = the `<章节>` chunks a summary covers — over the 461 event summaries (+ new stage summaries). An unaudited summary is not a trustworthy retrieval target.
+
+### Workbench primitives (rev 4)
+
+The rev-3 passes above are what `kb_audit_wiki` *runs*. Rev 4 names the **building blocks** the agent uses directly — and that `kb_audit_wiki` composes — as a separate, free-standing surface. The harness becomes an **agent workbench** rather than a batch verifier.
+
+1. **`kb_health`** — `scripts/kb_health.py`. Counts (summaries, stage summaries, relations, entities, cards), manifest staleness, hash mismatches. ~1 second. The first thing any audit / Q&A session runs to know what corpus state it's working against.
+
+2. **`safe_appearances <char_id>`** — extends today's `char appearances`. Default sources = `{storyset, speaker, summary}` (the high-confidence subset of WS-0); narration tiers (`named` from count, `mentioned`) require explicit `--include-narration`. **For single-CJK aliases** (`年`, `黍`, `颉`, `W`, …) narration tier *requires speaker even with `--include-narration`* — the `count ≥ 2` rule alone is defeated by substrings (`今年`, `年幼`, `年龄`). Each row gains a `warnings` field (e.g. `["single_cjk_alias", "matched_through_substring"]`) so the consumer sees why a row is suspicious. Closes the 年→今年 false-positive class.
+
+3. **`source_pack <claim>` `[--char <id>]` `[--citation <str>]`** — `libs/kb/source_pack.py` + `scripts/kb_source_pack.py`. The central new primitive. Given a claim (and optional context), returns a structured JSON bundle:
+   - `claimed_source` — the raw wiki cite string + parsed hints + what resolved
+   - `candidate_stages` — ranked raw `<章节>` chunks (using `safe_appearances` defaults for named chars in the claim)
+   - `handbook` — relevant archive sections from the char's own pages (named-entity match)
+   - `voice` — relevant voice-line lines
+   - `card` — fact-card fields if the claim asserts basics (性别, 出身, …)
+   - `relation_hints` — graph edges touching the named entities, marked `navigation_only` (no evidence pointers in the current bake)
+   - `unresolved` — names/refs in the claim the harness couldn't resolve
+
+   Output is one JSON document with explicit line refs throughout. The agent (or user) reviews this bundle as a *gate*; only then does `claim_grounding` run. Same primitive serves free-form Q&A — `source_pack "did 年 fight in 怀黍离?"` gives the agent enough evidence to answer without an LLM call.
+
+4. **`claim_grounding`** (LLM) — `scripts/kb_audit_claim.py`. Consumes a frozen `source_pack` JSON. The LLM emits `有依据 / 无依据 / 不确定` + a verbatim quote that **must appear in the pack's lines** — code-rechecked before the verdict is accepted. The pack is the entire context; the LLM is not allowed to "go look elsewhere."
+
+5. **`consistency_probe`** — `libs/kb/consistency.py` + `scripts/kb_consistency.py`. Generates adversarial cross-page questions seeded by:
+   - Shared named entities across char pages (do their claims agree? — shu vs nian vs chen on Sui rank/family)
+   - `name:null` hint slots in the relation graph (does any other page over-identify them? — TC-1 黍/弟弟)
+   - Cards with conflicting `nationId` / `种族` / `生日` for entities that should be siblings
+
+   For each, returns the candidate pages + the deterministic evidence + a suggested `claim_grounding` query (optional LLM follow-up).
+
+These primitives + the rev-3 passes compose `kb_audit_wiki` (`scripts/kb_audit_wiki.py`). They're also independently invocable — an agent doing free-form Q&A uses `source_pack` directly without ever calling the auditor.
 
 ### WS-4 — Behavioural guardrails (`docs/AGENTS_GUIDE.md`, enforced in answers)
 
@@ -128,7 +176,7 @@ Output: ranked punch list (card contradiction > unresolved-or-misresolved xref >
 | P-B | **WS-0** — tiered participant extractor (`build_stage_participants`, `source`+`tier` on `event_chars`/`stage_chars`/`char_appearances`, `--min-tier`, event-scoped `summary`-source edges from `<关键人物>`) | ~free (deterministic) | TC-4; unblocks P-E `entity_diff` + P-D co-occurrence | **shipped** (`kb-participants`) |
 | P-C | Per-stage summaries (`kb_summarize --stages`, `kb_summaries/stages/<event_id>/<NN>.md`) + the `<关键人物>`→stage-granular `summary`-edge upgrade in `indexer`/`kb_build` | ≈ one bake (a touch less — per-chapter, no multipass; ~1937 calls, ~13M tok by `--stages --estimate`) | chapter-level retrieval (the explicit ask); also makes `summary`-source char↔stage edges stage-scoped (no behaviour change until the bake produces those files) | **code shipped** (`kb-stage-summaries`); the LLM bake is the user's to run |
 | P-D | Entity layer (`entities.jsonl`, `{name, entity_type, char_id\|null}` refs, curated override) **then** relation network (`cooccurrence.jsonl` from WS-0 edges, `kb_relations.py`, `kb_relations/`, curated override, `kb_query relations …`) — settle the entity contract first | entity layer ~free (deterministic); relations ≈ one handbook+appeared-chapters pass per char | TC-1 (`name:null` hint, never a guessed id), TC-2 (named-non-operator nodes) | |
-| P-E | `kb_audit_wiki` (Phase 6): all passes, chapter-grounded `claim_grounding` | code free; LLM per-page deliberate | TC-3 | |
+| P-E | `kb_audit_wiki` (Phase 6) + **workbench primitives** (rev 4): `kb_health`, `safe_appearances`, `source_pack`, gated `claim_grounding`, `consistency_probe`; all rev-3 passes (tags / xref / entity_diff / card_check / relation_navigation / claim_grounding / consistency_probe) compose into `kb_audit_wiki` | deterministic primitives free; LLM per-claim deliberate (gated on source_pack review) | TC-1, TC-2, TC-3, TC-4 | |
 | P-F | Audit existing artifacts: `kb_audit_summaries` over 461 summaries; `kb_audit_wiki` over char_v3 pages → punch list | the big recurring spend; page/batch at a time, user-gated | — | |
 | P-G | Guardrails doc + skills (`AGENTS_GUIDE.md` rules incl. tier semantics, `refresh-kb` update, `audit-wiki-page` skill) | ~free | — | |
 
@@ -139,3 +187,74 @@ Output: ranked punch list (card contradiction > unresolved-or-misresolved xref >
 - Deterministic layers (cards, `entities.jsonl`, WS-0 participant edges, co-occurrence, `tags`/`xref`/`entity_diff`/`card_check`/`relation_check`): ~free, run always.
 - LLM bakes (stage summaries, relation extraction): each ≈ one `kb_summarize`-scale spend; one-time + hash-gated thereafter. Do them.
 - `claim_grounding`: the recurring cost. Scoped per page/summary, `--max-claims`, retrieval kept tight (the *specific* stage chunks per claim — WS-0 tiers pick which). Run it on anything before trusting it — that's the point; spend is authorized.
+
+## 7. Implementation plan (rev 4)
+
+Four plans, each independently shippable. Plans A–C are code; Plan D is the recurring operational spend.
+
+### Plan A — Workbench foundations (deterministic, no LLM)
+
+Free, fast primitives the agent can use the day this ships. Closes WS-0 sharp edges; lets the agent stop hand-rolling JSON in `python -c`.
+
+| Stage | Output | Cost | Notes |
+|---|---|---|---|
+| A1 | `scripts/kb_health.py` + test | tiny | Counts summaries / stage summaries / relations / entities / cards; flags manifest staleness; first thing any audit / Q&A session runs. |
+| A2 | `kb_query event resolve <name>` + test | tiny | Fuzzy display-name → event_id; `Resolved \| Ambiguous \| Missing` tagged-union, mirrors `resolve_operator_name`. |
+| A3 | `kb_query char alters <char_id>` + test | tiny | Operator-family siblings via shared lazy_pinyin / canonical-name root. Surfaces chen ↔ chen2 ↔ chen3 deterministically. |
+| A4 | `kb_query char safe_appearances <char_id>` + test (incl. 年/今年 regression) | small | Default sources `{storyset, speaker, summary}`; single-CJK names require speaker even with `--include-narration`; rows get `warnings` field. |
+| A5 | `libs/kb/citations.py` (parser + resolver) + fixture-driven tests | small | Best-effort, returns `CitationHints` with per-slot `parsed \| unparsed`. Coverage: full-width parens / 《》 / middle-dot / no-colon / bare-event / `干员档案` / `模组` / no-paren forms. |
+
+**Single PR: `kb-workbench-foundations`.** Immediately useful for ad-hoc audits.
+
+### Plan B — Source pack + audit engine (the heart)
+
+`source_pack` is the central new primitive — every downstream audit reads the same evidence bundle, reviewable *before* any LLM call.
+
+| Stage | Output | Cost | Notes |
+|---|---|---|---|
+| B1 | `libs/kb/source_pack.py` + `scripts/kb_source_pack.py` + tests | medium | Consumes A1–A5; emits the structured JSON bundle per §WS-3. Also serves free-form Q&A. |
+| B2 | `scripts/kb_audit_claim.py` (LLM, mocked in tests) | small | Verdict on a frozen pack; mandatory verbatim quote code-rechecked against pack lines. Uses `query_llm_validated`. |
+| B3 | `scripts/kb_audit_wiki.py` — six passes + dual-cite report + hash-gated manifest | medium | Runs `tags`, `xref`, `entity_diff`, `card_check`, `relation_navigation` (code, free) → `source_pack` per claim → `claim_grounding` (LLM, B2). Report has `claimed_source` + `grounding_cite` or "no grounding". |
+
+**Single PR: `kb-audit-engine`.** Acceptance: re-runs the freestyle `char_010_chen` audit, auto-recovers the same findings (`main_6` 黑蓑 omission via `entity_diff`; chen3 archive quote magnification via `claim_grounding`; 水上跳板 paraphrasing flagged).
+
+### Plan C — Consistency probe + skill
+
+Cross-page audit + the agent-facing skill that orchestrates everything with gates.
+
+| Stage | Output | Cost | Notes |
+|---|---|---|---|
+| C1 | `libs/kb/consistency.py` + `scripts/kb_consistency.py` + tests | small | Adversarial cross-page question generator. Test cases: shu vs nian Sui rank; TC-1 黍/弟弟 vector. |
+| C2 | `.claude/skills/audit-wiki-page/SKILL.md` (+ `.agents/` mirror) | small | Gate-heavy workflow wrapping B3 + C1. 6 steps, 3 gates (after deterministic passes; after `source_pack` review; after `consistency_probe`). |
+| C3 | Doc updates: `AGENTS_GUIDE.md` "Audit recipes" section, `DECISIONS.md` rationale entry, `README.md` Phase 6 / P-E status flip | tiny | Closes the doc loop. |
+
+**Single PR: `kb-audit-skill`.** Closes Phase 6 / P-E.
+
+### Plan D — Production audit runs (P-F)
+
+The recurring operational spend. Not a PR — produces a punch list per batch.
+
+| Stage | Target | Notes |
+|---|---|---|
+| D1 | `char_010_chen`, `char_2025_shu`, `char_2014_nian` (3 TC anchors) | Hand-review every finding to validate the harness end-to-end. |
+| D2 | 461 event summaries via `kb_audit_summaries` | Source = the `<章节>` chunks a summary covers. Batched, user-gated. |
+| D3 | 444 `char_v3/*.txt` pages | Batched by family (Sui → Lungmen → Victoria → …). The big spend. Findings feed back into `update-lore-wiki` regeneration. |
+
+### Sequencing
+
+```
+A1 A2 A3 A4 A5 ──→ Plan A ships ──┐
+                                   ├──→ B1 ──→ B2 ──→ B3 ──→ Plan B ships ──┐
+P-D entity layer (already ~shipped)│                                          ├──→ C1 → C2 → C3 → Plan C ships → Plan D runs
+                                   │                                          │
+relations bake (navigation-only ───┘                                          │
+  this round; re-bake deferred) ───┘                                          │
+```
+
+Critical path: A → B → C. Rough effort: Plan A ~2 days, Plan B ~4 days, Plan C ~2 days, Plan D recurring (~1 day per audit batch).
+
+### What's not in this plan
+
+- **Re-bake of `data/kb/relations.jsonl` with quote/evidence fields.** Deferred — `relation_navigation` works without it; the cost of re-baking 444 chars is not justified before Plan D shows how often grounded `relation_check` would actually move the needle. Reconsider after Plan D's first batch.
+- **Embedding-based stage ranking.** WS-0 tiers + literal-overlap top-K is sufficient.
+- **Auto-rewriting wiki pages from audit findings.** Handoff to `update-lore-wiki` is manual; audit is always report-only.

@@ -135,33 +135,75 @@ The same flow handles names with parens / hyphens / smart quotes (`AUS (群体)`
 
 **Don't dump the raw event into your context unless the question requires it.** Stage-level granularity is usually enough. **Don't pull every char section** — if the question is about voice lines, `--section voice` is enough; archives, `--section archive`; etc.
 
-## Workflow: audit a freshly generated story summary
+## Audit recipes
 
-Use `scripts/kb_audit_wiki.py`. It's the orchestrator — you don't write the audit prompts yourself.
+Three building blocks compose the audit layer. Each runs independently from the CLI; the `audit-wiki-page` skill chains them with three user gates. See `.claude/skills/audit-wiki-page/SKILL.md` for the gated workflow.
 
-```
-.venv/bin/python -m scripts.kb_audit_wiki --target story <event_id>
-```
+### Recipe 1 — Ground one wiki claim (`kb_source_pack` + `kb_audit_claim`)
 
-What happens under the hood — **two signals run together** (per `DESIGN.md` audit section):
-
-1. **Entity-coverage diff** (cheap, no LLM): grep entities from raw vs. summary, surface omission candidates. Catches missing scenes / characters.
-2. **Claim-level coverage** (LLM, gated by budget): parse claims out of the summary's tagged sections, gather 1-3 relevant raw stages per claim, ask the LLM (`docs/PROMPTS.md#P3`) for a `有依据 / 无依据 / 不确定` verdict per claim with required citation. Catches wrong attributions and hallucinations between already-mentioned entities.
-3. Both signals merge into one markdown report (sections "Possible omissions" + "Per-claim verdicts").
-
-**Budget caps are baked in.** Default: ≤30 claims, ≤15 omission candidates, 3 stages × 8K chars per LLM call, ~150K input-token soft budget per event. Same-stage candidates collapse into one prompt. Pass `--audit-all` if you need to bypass caps for a long mainline event; otherwise the script stops + reports when the budget would be exceeded.
-
-**The LLM call is offloaded.** The agent (you) doesn't process the raw text in-context — the audit script's CLI subprocess does. You read the report.
-
-To override the backend: `--llm cli|gai|claude`.
-
-## Workflow: audit an existing character wiki page
+The cheapest unit. Given a claim string + an optional citation, `kb_source_pack` (no LLM) returns a JSON evidence bundle: raw stage chunks, handbook sections, voice lines, the deterministic card, relation hints, and the `unresolved` list of citation slots that didn't bind. `kb_audit_claim` then runs one LLM call against the frozen pack and emits `有依据 / 无依据 / 不确定` + a verbatim quote — code-rechecked against the pack so the LLM can't drift to "facts" outside the bundle.
 
 ```
-.venv/bin/python -m scripts.kb_audit_wiki --target char <char_id>
+.venv/bin/python -m scripts.kb_source_pack \
+    --claim "她仅凭书刀便令整座玉门瞬间断电" \
+    --char-id char_010_chen \
+    --citation "（出自：干员档案/赤刃明霄陈）" \
+    > /tmp/pack.json
+.venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
 ```
 
-Same two-signal pattern, but the **claim-level signal is primary** for char wikis (their structured tag set parses cleanly into per-claim assertions). For each `<剧情高光>` bullet, the script pulls relevant raw stages — deterministic edges from `storysets.json` first, then `participant` edges at `speaker`/`named` tier — and asks the LLM to verify with `docs/PROMPTS.md#P4`. Same budget caps as `--target story`.
+The intermediate file is the *gate* between deterministic retrieval and the paid LLM call. Inspect the pack JSON when a verdict surprises you (`unresolved` non-empty? `stages[0].truncated`? `relation_hints` empty?). For a richer pack, tune `--max-stages` / `--max-stage-chars` upstream.
+
+### Recipe 2 — Audit a full char_v3 page (`kb_audit_wiki`)
+
+Wraps five deterministic passes + per-claim grounding into one run. Output: a markdown report at `tmp/audit/<basename>_<ts>.md`.
+
+```
+.venv/bin/python -m scripts.kb_audit_wiki \
+    --target /path/to/char_v3/char_010_chen.txt \
+    --max-claims 10                              # cap LLM spend
+    # --dry-run                                  # skip LLM, see the budget
+    # --no-llm                                   # deterministic passes only
+```
+
+Six passes:
+
+1. `tags` — required `<char_wiki_tags>` present + non-empty.
+2. `xref` — `<相关角色>` resolves; `<相关活动>` is a real event.
+3. `entity_diff` — chars at speaker/named tier in this page's `<相关活动>` events but absent from `<相关角色>` + `<详细介绍>`.
+4. `card_check` — surfaces the deterministic card next to `<简要介绍>` (informational; the per-claim grounding catches the actual basics contradictions).
+5. `relation_navigation` — `<相关角色>` ↔ `relations.jsonl` drift, in both directions. **Navigation only** — the current bake has no `quote`/`evidence` field, so it never marks a claim *supported*.
+6. `claim_grounding` (LLM) — one `audit_claim` call per parsed claim from `<剧情高光>` / `<战斗表现>` / `<trivia>`.
+
+Hash-gated: `tmp/audit/manifest.json` records the page's SHA-256; re-running on an unchanged page is a no-op (`--force` to override).
+
+### Recipe 3 — Cross-page consistency probe (`kb_consistency`)
+
+`kb_audit_wiki` is single-page. The cross-page failure mode (shu vs nian on Sui rank; TC-1 黍/弟弟 over-identification) needs a separate seed:
+
+```
+.venv/bin/python -m scripts.kb_consistency --head char_2025_shu --markdown
+```
+
+Three deterministic seeds, all scoped to the `--head` (without scoping, a full-corpus walk emits 900+ findings):
+
+- `shared_named_entity_drift` — names mentioned in `<相关角色>` on ≥2 pages; surfaces every bullet verbatim so an LLM follow-up can spot description drift. The `max_pages_per_name` cap (default 8) drops universal references (`博士` on 218 pages).
+- `hinted_relation_over_id` — relation rows whose `tail` is null (curated hint OR bake-ambiguous candidates) — the head's char_v3 page that commits to a single name for that role is a candidate over-identification.
+- `sibling_card_conflict` — `family_of` edges (sibling-shape via notes heuristic) whose cards disagree on `nationId` / `种族` / `出身地` / `生日`.
+
+Each finding includes a `suggested_source_pack` query — feed it into Recipe 1 for an LLM verdict on the question. The cleanest pattern is two shell steps with intermediate files (`kb_audit_claim` expects `--pack-file`, not stdin):
+
+```
+.venv/bin/python -m scripts.kb_consistency --head char_2025_shu > /tmp/probe.json
+CLAIM=$(jq -r '.shared_named_entity_drift[0].suggested_source_pack.claim' /tmp/probe.json)
+.venv/bin/python -m scripts.kb_source_pack \
+    --claim "$CLAIM" --char-id char_2025_shu > /tmp/pack.json
+.venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
+```
+
+### Recipe 4 — End-to-end: the `audit-wiki-page` skill
+
+When a user asks "audit `<wiki path>`", invoke the skill — it walks the six steps with three gates so no LLM call slips through without confirmation. See `.claude/skills/audit-wiki-page/SKILL.md`. The skill is the production path; running the recipes by hand is for spot-checks or building intuition about a specific failure mode.
 
 ## When to use which LLM backend
 
@@ -171,9 +213,9 @@ Same two-signal pattern, but the **claim-level signal is primary** for char wiki
 
 To compare two backends on one task:
 ```
-kb_audit_wiki --target story <id> --llm cli   > tmp/audit_gemini.md
-kb_audit_wiki --target story <id> --llm claude > tmp/audit_claude.md
-diff -u tmp/audit_gemini.md tmp/audit_claude.md
+kb_audit_wiki --target /path/to/char_v3/char_xxx.txt --llm cli    --max-claims 5
+kb_audit_wiki --target /path/to/char_v3/char_xxx.txt --llm claude --max-claims 5 --force
+diff -u tmp/audit/char_xxx_*.md
 ```
 
 ## What NOT to do

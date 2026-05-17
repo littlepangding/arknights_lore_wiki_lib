@@ -3,6 +3,173 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-17 — Audit harness round 5b/c (source_pack ranker + pool broadening)
+
+**User intent:** After round 5a fixed the budget regression, two open items from the round-4 verification doc remained: (R5b) pack coverage for citation-less prose paragraphs (银灰 雪山事变 root cause — `claimed_source: (无)` fell back to a narrow safe_appearances pool that excluded the actual story events), and (R5c) rare-phrase bonus in the overlap ranker (银灰 act46side/22 lost to broader-overlap stages 03/12 even though it carried the only matching long phrase). The user asked to do both together.
+
+**Outcome:** Three changes in `libs/kb/source_pack.py`, one verification commit. Net: live sweep shows +26 有依据 / −34 不确定 / +5 new 无依据 catches across 8 chars + 银灰.
+
+1. **R5c — rarity-weighted rare-phrase scoring.** New `_claim_long_grams(claim)` extracts CJK 4-grams. `_score_pool` now computes a `rarity` score per stage: sum of `1/N` for each claim 4-gram that appears in `N` pool stages. Single-stage 4-grams contribute 1.0, two-stage 0.5 each, etc. Primary sort key. Initial implementation used pure "unique-to-one" rare-count and missed the 银灰 case because the canonical 4-gram `最关键的` appears in 2 stages (16, 22), not 1; inverse-frequency weighting captures partial uniqueness.
+
+2. **R5b — chunk-max overlap scoring.** New `_claim_chunks(claim)` splits multi-sentence claims at `。/;/\n` terminators (intra-sentence punctuation `，'` stays inside the chunk). `_score_pool` computes `max_chunk` overlap per stage — a stage that strongly grounds one fact wins over a stage that weakly mentions all facts. Sort key sits between rarity and total overlap. Single-sentence claims produce no chunks (chunk-pattern tuple is empty), so the legacy whole-overlap path runs unchanged — no regression for short claims.
+
+3. **R5b — pool-broadening for citation-less claims.** `_safe_appearance_stages` gains an `include_narration` kwarg; `_select_candidate_stages` sets it `True` exactly when no anchored / companion / coarse citation stage resolved. This widens the pool from `speaker / storyset / summary` to also include `participant tier=named/mentioned` rows — required for 银灰's 详细介绍/3 paragraph (act46side has 银灰 only at `tier=named`; narrow pool excluded the entire event). Single-CJK-alias warning rows (`年→今年` false-positive class) are still dropped at the source_pack boundary. The citation-anchored happy path is unchanged — broaden only fires for citation-less prose.
+
+Verification: 4 new tests in `tests/test_source_pack.py` (rare-phrase lift, chunk-max lift, single-sentence no-op, citation-less pool broadening); 514 tests passing. Live sweep at 2026-05-17 11:31–11:42 (gemini-3-flash-preview) and 银灰 standalone at 11:33. 银灰 详细介绍/3 雪山事变 now grounds against `act14side:stage:12` with verbatim 策划棋局 / 还政提案 / 援引经文 / 行刺投毒 evidence (was: "无相关脚本"). 详细介绍/4 produced a real catch — wiki claims 银灰's force can threaten the Victoria fleet but source says 谢拉格 cannot match. surtr trivia/4 caught a geographic error (wiki says village is in 乌萨斯, source says 卡兹戴尔). cqbw, chen, cetsyr each had 2–3 new 无依据 catches.
+
+### 2026-05-17 — Audit harness round 5a (P1 budget regression fix)
+
+**User intent:** The round-4 verification (`tmp/audit/_round4_verification.md`) surfaced that round-4's P1 fix (prepending 详细介绍 to `CLAIM_SECTIONS`) introduced a budget-starvation regression: long-prose pages drained the `--max-claims=10` cap before higher-precision sections (剧情高光 / 战斗表现) ran. cqbw 剧情高光/1 (Scout 假死) and ascln 剧情高光/* were silently skipped. The user's direction: "we should use a very lose max claim."
+
+**Outcome:** Two-line change. (i) `CLAIM_SECTIONS` reordered — 详细介绍 moved from first to last so 剧情高光 / 战斗表现 / trivia get audit slots first when clipping happens; the round-4 docstring rationale rewritten to match. (ii) `--max-claims` default raised 10 → 50 in `scripts/kb_audit_wiki.py`. Verification sweep (8 chars parallel + 银灰) at 2026-05-17 10:01–10:20 audited all claims on 7/9 pages; ascln (60 claims) clipped 10 — but all clipped claims fell inside 详细介绍, exactly as the reorder intended. cqbw 剧情高光/1 verdict preserved as `无依据` (P0b contradiction-marker bypass held). 510 tests still passing. Cost trade: ~3× LLM calls per typical page (chen 10 → 20, cqbw 10 → 41) — acceptable given audit is manual-trigger only, no CI cadence.
+
+### 2026-05-16 — Audit harness fix pass v3 (gemini flash live sweep)
+
+**User intent:** Re-test the v1+v2 fix pass by running the audit harness against a mixed 8-page slate (3 old: chen / amiya / surtr; 5 new: huang / W / cetsyr / ascalon / chongyue) via gemini CLI flash. Confirm the two-round fixes hold in production and surface anything still broken.
+
+**Outcome:** Two new bugs surfaced from the live sweep, fixed inline. Test suite 490 → 493.
+
+- **`_name_mentioned` only checked the canonical display name, not aliases** (`libs/kb/audit_wiki.py`). The amiya page lists chen as `陈晖洁`, Logos as `Logos`, W as `维什戴尔` — none equal to the manifest's `name` field. Result: 100+ false-positive `page_omits_source_speaker` findings on every operator wiki that uses an alias (which is most of them). Fix: build an alias list (`mf.get("aliases")` + display) and pass it into `_name_mentioned`; multi-char aliases use raw substring, single-CJK keeps the boundary rule.
+- **Quote-recheck couldn't ground multi-line evidence** (`libs/kb/audit_claim.py`). The LLM commonly concatenates 2–3 non-contiguous source lines into one `<证据>` block (joined by `\n`, `；`, or `……`/`...`). The joined form isn't a contiguous substring of any pack body, so 42 of 80 verdicts in the first sweep landed as `quote_not_in_pack` even when each fragment was verbatim in the source. Fix: `_split_evidence_fragments` splits on `\n` / `；` / `……` / `...`, keeps fragments ≥ 6 chars; if the whole-quote pass misses, retry each fragment via `_ground_one`. First-match wins. Surtr dropped 7 → 1, huang 4 → 0, cqbw 7 → 1.
+- **Manifest race on parallel runs** (`scripts/kb_audit_wiki.py`). The original load-modify-save shape was last-writer-wins across processes — an 8-page parallel sweep would silently drop ~6 entries from the manifest. Fix: `_commit_page_entry` re-loads the manifest under a `fcntl.flock` on `manifest.json.lock` and inserts only the current page's entry before saving. The audit work itself runs unlocked; only the final commit is serialised (sub-millisecond).
+
+**Verdict normalizer:** zero malformed verdicts across 160 LLM responses (16 page-runs × 10 claims). The v2 negation-aware scanner is holding.
+
+**Sweep deltas (pre-fix → post-fix):**
+
+| page | quote_not_in_pack | entity_diff total | verdicts |
+|---|---|---|---|
+| chen | 5 → 1 | 45 → 41 | mostly 有依据 |
+| amiya | 9 → 3 | 108 → 99 | 6/10 有依据 |
+| surtr | 7 → 1 | 0 → 0 | 10/10 有依据 |
+| huang | 4 → 0 | 31 → 28 | 6/10 有依据 |
+| W (cqbw) | 7 → 1 | 72 → 72 | 5/10 有依据 |
+| cetsyr | 4 → 1 | 0 → 0 | 5/10 有依据 |
+| ascalon | 0 → 0 | 80 → 75 | 5/10 有依据 |
+| chongyue | 6 → 2 | 13 → 13 | 8/10 有依据 |
+
+Total `quote_not_in_pack` dropped 42 → 9 (–79%). The remaining 9 are likely genuine LLM hallucinations (paraphrased rather than verbatim quotes) — the audit harness correctly surfaces these as unverified.
+
+The remaining entity_diff numbers are dominated by legitimate omission candidates (multi-char NPCs like `阿斯卡纶`, `赫德雷`, `临光`, `推进之王` — none mentioned anywhere on the page under any alias). These are real audit signal; the threshold-tier model (warn ≥ 10 lines, info ≥ 3) lets the curator filter by severity.
+
+### 2026-05-16 — Audit harness fix pass v2 (external review)
+
+**User intent:** External reviewer surfaced nine findings against the prior fix-pass. Most were already addressed by the v1 work; five remained as real correctness bugs in the current code.
+
+**Outcome:** Five targeted fixes + tests. Test suite: 485 → 490 passing.
+
+- **Verdict normalizer inverted negative LLM answers** (`libs/kb/audit_claim.py`). `_normalize_verdict("没有依据")` was returning `有依据` because the substring scan hit `有依据` before any negation token. Rewrote the scanner: uncertain → negative → positive token tables, scanned in priority order; a leading negation char (`没`/`不`/`未`/`非`/`绝`) before `有依据`/`支持` re-routes to `无依据`. Covers `没有依据`, `不是有依据`, `不具有依据`, `没有任何依据`, `不支持`, `未支持`, `这条描述并不是有依据的`.
+- **Citation parser ate colon after kind marker** (`libs/kb/citations.py`). `（出自活动：十字路口/生意经）` parsed as `name=':十字路口'` (the colon survived as a literal) → resolver missed the event. Separator class after the kind marker now includes `:` / `：` alongside `/`, `·`, ` - `. Quoted-name colons (`《墟：遗祸》`) unaffected.
+- **Composite `<相关活动>` / `<相关角色>` slash-bundles** (`libs/kb/audit_wiki.py`). New `_split_related_names` splits `A/B/C/D：description` into separate names (bracket-aware so `《墟：遗祸》` keeps its inner colon). Used in `pass_xref` and `pass_entity_diff` for events and in `pass_xref` / `pass_relation_navigation` for chars.
+- **entity_diff single-char name collisions** (`libs/kb/audit_wiki.py`). `display in wiki.haystack` was substring-matching single-CJK-char names against common words (`年` → `今年`, `年轻`, `年龄`), suppressing real omissions. New `_name_mentioned` requires non-CJK boundary for single-CJK-char names; multi-char names keep raw substring (collisions vanishingly rare for 2+ chars).
+- **relation_navigation tail-type filter** (`libs/kb/audit_wiki.py`). `page_missing` was emitting findings for entity-layer tails like `整合运动` (faction), `魔王` (title), `雪怪小队` (group). `<相关角色>` is for *characters*; restricted `page_missing` to `char_*` tails (playable operators). Real NPC speakers still surface via `entity_diff`'s line-count gate.
+
+**Confirmed-not-bugs / deferred:**
+- NPC `(何须剑/何须剑)` bare-citation extraction + `extended_char_*` source_pack expansion (#2): real, but the v2 entity layer is the prerequisite — deferred.
+- `<详细介绍>` not in `CLAIM_SECTIONS` (#6): prose-section audit needs a separate parse strategy (no inline citations); design change rather than spot fix.
+- Skin sources (#4): fewer than ten live pages cite skin material today; not load-bearing for the current sweep.
+- Shu false-positive source conclusion (#5): content-specific, requires running the auditor with the v1 stage-selection fixes to verify.
+
+### 2026-05-16 — Audit harness fix pass (Plan D follow-up)
+
+**User intent:** "Go and improve the current implementation" against `tmp/audit/_fix_plan.md` — the unified P0/P1/P2 list compiled from the Plan D production 10-page sweep + an external code review. Every P0 entry was a correctness blocker (the LLM grounding pass had effectively never produced useful verdicts in production), and the P1 entries were the dominant signal-to-noise sources (`entity_diff` flooding, NPC `bake_missing` flood, false `unresolved_char` on `博士`, reverse-direction self-edges).
+
+**Outcome:** All 14 targeted items implemented on branch `kb-audit-skill`. Test suite: 467 → 485 passing (+18 fixture tests covering each fix).
+
+**P0 — blockers (LLM pass was a silent no-op):**
+- **P0-1 `parse_claims` regex generalization** (`libs/kb/audit_wiki.py`). Recognises numbered, bullet (any section, padded), and `**bold-heading**` block markers; falls back to blank-line / per-line split when no markers fire (ifrit / NPC formats). Spot-check on the Plan D slate: all 10 pages now parse 13-34 claims (was 0-on-8/10 before).
+- **P0-2 cache key includes LLM flags** (`scripts/kb_audit_wiki.py`). Manifest entry carries a `signature` keyed on `pack_layer + mode + llm + model + max_*`; a follow-up `--llm claude` run after a prior `--dry-run` no longer cache-hits silently. A bumpable `PACK_LAYER_VERSION` constant invalidates the entry on behavioural changes to source_pack / audit_wiki.
+- **P0-3 loud warning on 0-claim LLM no-op** (`scripts/kb_audit_wiki.py`). Stderr warning when `--llm` was set but `claims_parsed == 0`; stdout summary line now carries `claims_parsed / claims_audited / verdicts={…} / llm_errors`.
+
+**P1 — signal-to-noise + grounding-pack correctness:**
+- **P1-1 source_pack coarse-citation overlap ranking** (`libs/kb/source_pack.py`). Coarse `（出自：活动剧情/X）` cites previously expanded to every stage and took the first `max_stages` in event order — chen's `阿发/main_5 ch 05` + 水上跳板 verdicts came back `不确定` because the stage that actually grounded the claim was past stage index 3. The selector now overlap-ranks within the cited event when there are more stages than budget; new `CitationStageRef` discriminates anchored vs coarse.
+- **P1-2 modules.txt joins the handbook** (`libs/kb/source_pack.py`). `PACK_HANDBOOK_SECTIONS = HANDBOOK_SECTIONS + ("modules",)` (kept separate from `paths.HANDBOOK_SECTIONS` so the relation-bake source-hash isn't invalidated). `_KIND_SURFACE_TO_SECTION` also maps `干员模组` → `modules`. Closes the false `无依据` class on module-only claims (chen3 `意志之剑`, surtr 钦天司时).
+- **P1-3 `entity_diff` thresholds + scoping + alter dedup + role gating** (`libs/kb/audit_wiki.py`). Three thresholds: `MIN_LINES_WARN=10`, `MIN_LINES_INFO=3` (below → suppressed), `CAMEO_TARGET_LINES=5` (target speaks <5 lines in *every* stage of the event → entire event suppressed). Speaker pool restricted to stages where the target (or any alter) actually speaks (`stage_chars`), so anthology events stop flooding. Operator-family alters dedup'd via `char_alters`. Surtr: 21 findings → 3.
+- **P1-4 `relation_navigation` self-edge / reverse-direction fix** (`libs/kb/audit_wiki.py`). On reverse-direction rows the "other" endpoint is the *head*'s display name, not `tail_name`; known aliases also filtered. amiya / AMa-10 / shu's own name no longer self-flag.
+- **P1-5 `pass_xref` resolver chain** (`libs/kb/audit_wiki.py`). New `_xref_resolve_char`: operator → entity → allowlist (`博士`/`Doctor`). The entity layer catches curated NPCs (`特蕾西娅`, `塔露拉`, `霜星`) that aren't in `character_table`; the allowlist catches the PC.
+- **P1-6 NPC `bake_missing` suppression** (`libs/kb/audit_wiki.py`). `extended_char_*` page → single synthetic `no_relation_bake_for_npc` info instead of 14-16 spurious `bake_missing` rows per page. Theresa: 16 → 1.
+
+**P2 — polish:**
+- **P2-1** kind-only citation resolves against in-context char_id (chen + `（出自：干员档案）` now lands `archive` cleanly).
+- **P2-2** `kb_consistency --head` emits explicit per-seed `skipped (requires char_id-shape stem)` lines + `degraded_seeds` field in JSON.
+- **P2-3** CLI `kb_query char alters X` excludes X from the output (internal `char_alters` keeps family-inclusive semantics for source_pack).
+- **P2-5** post-LLM quote recheck normalises full-width punctuation, drops whitespace, collapses ellipsis runs; fuzzy fallback (`SequenceMatcher >= 0.85`, min 8-char needle) catches LLM re-quote drift. shu 9/10 misfires expected to drop to ≤1.
+- **P2-7** `SIBLING_DIFF_FIELDS` drops `生日` — themed-family birthdays (Sui family 1/1, 2/2, 3/3, …) are intentional, not drift.
+
+**Skipped:** P1-7 `--pack-only` mode (workflow ergonomics; the new cache-key fix already restores the GATE 2 promise — `--no-llm` then `--llm` no longer cache-hits). P2-4 doc drift (only one real reference; fixed). P2-6 relations re-bake for kalts/chen (data work, not harness).
+
+**Live verification.** Smoke-tested deterministic passes on amiya, surtr, theresa (NPC). amiya 87 findings → 95 (warn went 69 → 27 with 18 → 68 info — same magnitude but tiered so the warn band is meaningful). Surtr 21 → 3. Theresa NPC 182 → 5. All 485 tests pass. Source: `tmp/audit/_fix_plan.md` + `tmp/audit/_meta_report.md` (the Plan D production sweep findings).
+
+### 2026-05-16 — Plan C shipped: consistency probe + audit-wiki-page skill
+
+**User intent:** "Start Plan C, after you finished do /simplify" — close out Phase 6 / P-E per the rev-4 lore-accuracy-plan §7. With Plan B's `source_pack` / `audit_claim` / `audit_wiki` live, Plan C adds (i) the cross-page consistency probe `audit_wiki` can't see, and (ii) the gated skill that wraps both into the production audit workflow.
+
+**Outcome:** Three commits on branch `kb-audit-skill` (off `kb-audit-engine`).
+
+1. **C1 — `kb: C1 consistency` (commit `0b3ebff`).** `libs/kb/consistency.py` + `scripts/kb_consistency.py` + 23 tests. Three deterministic seeds (no LLM):
+    - `shared_named_entity_drift` — names appearing in `<相关角色>` on ≥2 char_v3 pages. Surfaces every bullet verbatim. Default `max_pages_per_name=8` drops universal references (`博士` on 218 pages, `凯尔希` on 107, `阿米娅` on 82 — these would otherwise flood any agent's context). `head_pages` filter scopes the corpus walk to one audit's neighbourhood.
+    - `hinted_relation_over_id` — relation rows whose `tail=null` (curated genuine hints OR bake-ambiguous candidates). For each, the head's char_v3 page's `<相关角色>` bullets are surfaced as candidate over-identifications. The TC-1 黍/弟弟 vector lives here.
+    - `sibling_card_conflict` — `family_of` edges (narrowed to sibling-shape via a `notes` heuristic: `兄/姐/弟/妹/胞/孪生/双胞胎`) whose cards disagree on `nationId` / `种族` / `出身地` / `生日`. Direction-insensitive; pair × field dedupe. Live shu-scoped run finds 6 birthday conflicts across the Sui sisters — the kind of question the agent should ask but rarely thinks to.
+
+   Each seed emits a `ProbeQuestion` carrying structured evidence + a `suggested_source_pack` dict the agent can pipe into `kb_source_pack` for the optional LLM verdict (the second gate in the skill). All three seeds accept `head_char_ids` so the skill scopes to one head — without that, a full-corpus run emits 918 shared-name candidates + 60 card conflicts irrelevant to any single audit.
+
+   CLI: `kb_consistency --head <stem> [--seed …] [--markdown]`. Tests cover parser tolerance (Chinese vs ASCII colon, leading bullets, numbered prefixes), each seed in isolation (positive + skip cases), head filters on all three seeds, and the runner's seed selection.
+
+2. **C2 — `skills: audit-wiki-page` (commit `7c3112d`).** `.claude/skills/audit-wiki-page/SKILL.md` (+ `.agents/` mirror). Five-step / three-gate workflow:
+    1. identify target + sanity check (`kb_health` + `char alters`).
+    2. deterministic audit (`kb_audit_wiki --dry-run`). **GATE 1** — confirm LLM spend.
+    3. per-claim grounding (`kb_audit_wiki` w/o `--dry-run`). **GATE 2** — review verdicts; flag `无依据 / 不确定 / quote_not_in_pack`. Re-pack with richer scope where the user wants a second look.
+    4. cross-page consistency probe (`kb_consistency --head <stem>`). **GATE 3** — review probes; optional `kb_source_pack` + `kb_audit_claim` follow-ups.
+    5. synthesize; hand back the two report paths; ask next.
+
+   Hard rules mirror `update-lore-wiki`: report-only (no writes to `arknights_lore_wiki/`); never call the LLM without a gate; surface malformed output; one report per run (hash-gated manifest in `tmp/audit/`). Explicit non-goals: story-page audits (char_v3 only for v1), POV-flattening detection, auto-rewriting, bulk corpus sweeps.
+
+3. **C3 — Doc updates** (this commit). `docs/AGENTS_GUIDE.md` "Audit recipes" section replaces the legacy `--target story <id>` / `--target char <id>` flag descriptions (rev-2/3 surface that never existed in the live code) with four recipes covering `kb_source_pack` + `kb_audit_claim`, `kb_audit_wiki`, `kb_consistency`, and the end-to-end skill. `docs/README.md` Phase 6 / P-E rows flip from ❌ to ✅; the `libs/kb/` row lists all 17 shipped modules; test count 132 → 467. `docs/DECISIONS.md` records this milestone.
+
+**Live verification.** Full suite 467 passing (442 → 467; +25 from C1 + the joint simplify pass). Live `kb_consistency --head char_2025_shu` on the production KB returns 8 findings (2 shared-name drifts: `神农` / `禾生`; 0 hint over-id; 6 sibling-card conflicts — all Sui sisters' birthdays) in <0.5s. Live `kb_consistency` full-corpus run with default cap returns 60 card conflicts + 12 hint over-IDs + 0 shared-name drifts that pass the universal-reference filter — confirming the scoping caps work end-to-end.
+
+**Branch / PR.** `kb-audit-skill` (3 commits ahead of `kb-audit-engine`, 10 ahead of `origin/main`). Closes Phase 6 / P-E. `gh` is auth'd as `dehuacheng` (read-only); user opens the PR via browser.
+
+### 2026-05-16 — Plan B shipped: source_pack + audit engine
+
+**User intent:** Continue from the Plan A `kb-workbench-foundations`
+branch and land Plan B (source pack + LLM claim verdict + six-pass
+orchestrator) per the rev-4 lore-accuracy-plan §7. Plan A's primitives
+(`kb_health`, `resolve_event`, `char_alters`, `safe_appearances`,
+`citations`) were the foundation Plan B composes against. The chen3
+freestyle-audit findings were the acceptance target — chen3 archive
+quote-magnification, `main_6` 黑蓑 omission class, 水上跳板
+paraphrasing.
+
+**Outcome:** Three commits on branch `kb-audit-engine` off
+`kb-workbench-foundations`:
+
+- **B1** `libs/kb/source_pack.py` + `scripts/kb_source_pack.py` — the
+  central evidence bundle. Citation hints → resolved event/stage/char
+  via `_NAME_TO_SECTION` + `_KIND_SURFACE_TO_SECTION`; candidate
+  stages selected Priority A (citation) then Priority B (safe
+  appearances ranked by literal n-gram overlap), capped at 3 stages
+  × 8K chars; handbook collects for the operator family;
+  card + relation hints attached; unresolved refs surfaced with
+  reason. 15 tests.
+- **B2** `libs/kb/audit_claim.py` + `scripts/kb_audit_claim.py` — one
+  LLM call against a frozen pack. `<判断>`/`<证据>`/`<说明>` parsed
+  per P3b/P4. Evidence quote code-rechecked against pack lines
+  (`quote_in_pack` + `grounding_cite` taxonomy `event_stage` /
+  `char_section`). 12 tests via injected `query_fn`.
+- **B3** `libs/kb/audit_wiki.py` + `scripts/kb_audit_wiki.py` —
+  six-pass orchestrator: tags, xref, entity_diff (deduped by
+  (char,event), prominence sort), card_check, relation_navigation,
+  claim_grounding (LLM via B2, capped by `--max-claims`).
+  Hash-gated manifest at `tmp/audit/manifest.json`; report at
+  `tmp/audit/<basename>_<ts>.md`. 14 tests.
+
+Live-KB smoke on `char_010_chen` deterministic-only produced 63
+findings (52 page_omits_source_speaker, 7 bake_missing, 3
+unresolved NPCs = same class as freestyle 绩/颉/神农 hits, 8
+infos). 442 tests pass. Plan C (consistency_probe + skill) blocked
+on this merging.
+
 ### 2026-05-14 — kb_relations bake with flash (not pro)
 
 **User intent:** With `kb_summaries` confirmed complete (461 events / 1937 stages) and `ArknightsGameData` pulled (CI-only delta, no new content), kick off the next remaining headline work — the kb_relations bake — and use `gemini-3-flash-preview` instead of the CLAUDE.md-default `gemini-3.1-pro-preview` to keep cost down.
@@ -297,6 +464,25 @@ The KB is now retrieval-ready end-to-end *modulo* a `kb_build.py` script (Phase 
 **User intent:** Visualize the KB's concept-level shape (character / NPC / story / event / edge layers / queries) — not the actual data graph — as an interactive HTML page committable to GitHub and viewable on the web, so weaknesses in the agent's lookup/exploration paths surface visually rather than only as buried text in DESIGN.md. Should be maintainable as the KB evolves.
 
 **Outcome:** New `docs/schema/` folder: `index.html` (Cytoscape.js + fcose + dagre loaded from jsDelivr, CDN-pinned versions), `schema.json` (53 nodes, 80 edges, 9 layers — the single source of truth), `README.md` (Pages setup + maintenance rule). Layers cover gamedata · curation · raw KB · derived indexes · LLM-baked summaries · logical concepts · query/audit surface · published wiki · agent. Each node carries `summary` / `details` / `path` / `module`; nodes with a `weakness` field surface a warning callout in the side panel and can be highlighted via a top-bar toggle. `built: false` / `"wip"` flags work-in-progress nodes (`der-relations`, `der-cooccur`) so the picture reflects the current branch state, not just the design. Wired from `docs/README.md` (Files table) and root `CLAUDE.md` (KB section). Pages serves from `/docs` on `main` once enabled in repo settings → live at `https://<owner>.github.io/<repo>/schema/`; htmlpreview.github.io works as a no-setup fallback. Direct view on github.com does not work (GitHub's file viewer doesn't execute JS). The schema is hand-curated, not code-generated — maintenance rule documented in `docs/schema/README.md` lists when to edit `schema.json` (new module / new index / new query subcommand / changed edge derivation rule / promoting WIP→merged). Authored in worktree `worktree-kb-schema-viz` off main; current `kb-relations` branch's WIP modules (`cooccurrence.py`, `relations.py`) are represented as `built: "wip"` so the picture stays accurate until those land.
+
+### 2026-05-16 — rev-4 design + Plan A foundations (P-E start)
+
+**User intent:** After the relations bake merged, audited `char_010_chen` against the live KB and freestyle-verified five wiki claims. The session produced two artifacts that the user later flagged for code review: (a) a worktree plan `~/.claude/plans/linear-gathering-quasar.md` that designed a two-signal audit harness; (b) an `AUDIT_HARNESS_PLAN.md` mirror in the lib repo. Review #1 (six findings, three P1) showed that the rev-3 design in `docs/proposals/lore-accuracy-plan.md` was the canonical source and that the harness plan was off-direction; review #2 (five findings) reframed the audit as an **agent workbench**, not a one-shot batch verifier. The user asked: "update the design to address these issues; give me a staged implementation plan." Then "yes, start Plan A."
+
+**Outcome:** Two commits on a new branch `kb-workbench-foundations` off origin/main.
+
+1. `docs: lore-accuracy-plan rev 4` (commit `789efff`): the design doc grows from rev 3 (two-signal pipeline) to rev 4 (workbench framing). Five primitives — `kb_health`, `safe_appearances`, `source_pack`, `claim_grounding`, `consistency_probe` — replace the implicit "single audit run" model, splitting deterministic retrieval from the gated LLM verdict. WS-3 table renames `relation_check` → `relation_navigation` (the live relation bake carries no quote/evidence fields, so it can only flag mismatches, never *support* a claim — re-bake with quotes deferred). Citation taxonomy splits Input (irregular `claimed_source` strings) from Output (canonical `grounding_cite`); a new `module:<char_id>:<module_name>` kind covers module-resident lore. §7 adds a staged implementation plan: Plan A (foundations, no LLM), Plan B (`source_pack` + audit engine), Plan C (`consistency_probe` + skill), Plan D (production runs). `AUDIT_HARNESS_PLAN.md` is parked with a SUPERSEDED banner + a "what survives, where" table mapping each idea forward.
+
+2. `kb: workbench foundations — Plan A` (commit `c84459c`): all five deterministic primitives.
+    - **A1 `kb_health`** — `libs/kb/health.py` + `scripts/kb_health.py`. Counts events/chars/event-summaries/stage-summaries/entities/cooccurrence/relations/char-relation-files; per-family event distribution from the build manifest; per-event/char hash-staleness against the summary + relations bake manifests. `--no-staleness` skips the hash recompute. Real KB: 461 events, 1937 stage summaries, 444 char-relation files, 1693 relation rows, all clean. Full-staleness run ~0.6s on the live corpus.
+    - **A2 `query.resolve_event`** — `libs/kb/query.py`. Mirrors `resolve_operator_name`'s tagged-union contract (`ResolvedEvent | AmbiguousEvent | MissingEvent`). Direct event_id match short-circuits; otherwise exact name. 459/461 event names are unique; the two known collisions (`起点` for gnosis/nearl2, `小队长` for ifrit/melan) correctly surface as Ambiguous. CLI: `kb_query event resolve <name-or-id>`.
+    - **A3 `query.char_alters`** — `libs/kb/query.py`. Operator-family lookup via `char_<id>_<slug>` → strip trailing digits. Real-KB validation found 18 alter clusters with zero false positives (chen / amiya / skadi / texas / siege / nearl / ghost / lava / kroos / aprot / angel / excu / fang / greyy / halo / kalts / leizi / noirc / swire). Bidirectional — querying from any sibling returns the whole family. CLI: `kb_query char alters`.
+    - **A4 `query.safe_appearances`** — `libs/kb/query.py`. The freestyle-audit answer to the `年`/`今年` false-positive class. Defaults to `{deterministic, summary}` + `participant@speaker`; `--include-narration` widens to named/mentioned **except** for single-CJK aliases (`年`, `黍`, `颉`, `W`), which still require speaker because `count ≥ 2` is defeated by Chinese substrings (`今年`/`年幼`/`年龄` each contribute a hit). The `Appearance` schema gains `warnings: tuple[str, ...]` — `single_cjk_alias` is attached when every matched surface is 1-char CJK, so downstream consumers can deprioritise the row during grounding. CLI: `kb_query char safe_appearances`.
+    - **A5 `libs/kb/citations.py`** — best-effort parser for the wiki's `（出自…）` citation strings. Survey of `arknights_lore_wiki/data/char_v3/` found ~1500 unique surface forms; the parser handles full-width / half-width parens, `《》` / pair-balanced ASCII `"` / CJK curly quotes, `/` / `·` / ` - ` separators, `章节《X》` chapter wraps, `；`/`、` multi-target splits, suffix annotations (`剧情`, `档案总结`, `相关trivia`, `章节`, `正文`). Distinguishes `event_stage` / `event_summary` / `char_section` / `module` / `unknown`. Corpus check: 97.6% recover at least the name slot; 44.3% recover both kind + name. Per-slot `kind_parsed` / `name_parsed` / `sub_parsed` booleans let the downstream resolver pick a fallback strategy.
+
+- **Tests:** +35 across `tests/test_health.py` (6), `tests/test_query.py` (15 — event resolver, char_alters, safe_appearances), `tests/test_citations.py` (19). Total suite 401 passing (up from 366), zero regressions.
+- **No LLM** anywhere in Plan A. Plan B's `source_pack` consumes these primitives; `claim_grounding` is the only LLM call in the audit engine and it freezes the pack as its entire context, verbatim-cite code-rechecked.
+- **Branch / PR:** `kb-workbench-foundations` (2 commits ahead of `origin/main`). `gh` is auth'd as `dehuacheng` (read-only on `littlepangding/arknights_lore_wiki_lib`); the user opens the PR via browser.
 
 ### 2026-05-17 — 博士 as first-class KB entity (scope expansion)
 

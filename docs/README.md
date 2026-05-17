@@ -26,12 +26,14 @@ This folder is the agent working area: requirements, design docs, prompts, decis
 | Requirements + design docs | ✅ written + revised across Codex reviews 01-07. |
 | Codex reviews | ✅ in `reviews/` (8 files: 01, 02, 03, 04, 05, 06, 07-consistency, 07-independent). All findings folded into DESIGN.md / AGENTS_GUIDE.md / PROMPTS.md. |
 | Prompt drafts | ✅ written, **not yet run against any model**. |
-| `libs/kb/` package | 🟡 partial — Phases 1-2 landed: `paths.py`, `chunker.py`, `indexer.py`, `query.py`. Pending: `summarize.py`, `llm_clients.py`. |
-| `tests/` | 🟡 partial — `tests/conftest.py`, `test_paths.py`, `test_chunker.py`, `test_indexer.py`, `test_query.py`, `tests/fixtures/mini_gamedata/`. **132 passing.** Pending: `test_llm_clients.py`. |
+| `libs/kb/` package | ✅ Phases 1-6 landed. Foundations + workbench primitives: `paths`, `chunker`, `indexer`, `query`, `summarize`, `relations`, `relations_bake`, `cards`, `entities`, `cooccurrence`, `participants`, `citations`, `health`, `source_pack`, `audit_claim`, `audit_wiki`, `consistency`. |
+| `tests/` | ✅ **467 passing** — full coverage including the workbench primitives (`test_source_pack`, `test_audit_claim`, `test_audit_wiki`, `test_consistency`, `test_health`). |
 | `scripts/kb_build.py`, `scripts/kb_query.py` | ✅ Phase 3 landed. End-to-end build runs in ~8s against the live corpus (461 events / 444 named chars / 372 deterministic links / 9 ambiguous canonicals / 265 curated alias canonicals). |
-| `scripts/kb_summarize.py`, `scripts/kb_audit_wiki.py` | ❌ Phase 5 / 6. |
+| `scripts/kb_summarize.py` | ✅ Phase 5 landed. Event + per-章节 stage bakes; hash-gated, resume-safe. |
+| `scripts/kb_audit_wiki.py`, `kb_source_pack.py`, `kb_audit_claim.py`, `kb_consistency.py`, `kb_health.py` | ✅ Phase 6 / P-E landed. Single-page audit + cross-page consistency probe + gated `audit-wiki-page` skill. |
 | `data/kb/` raw chunks | ✅ built locally; gitignored per design. |
-| `kb_summaries/` (in git) | ❌ folder doesn't exist yet (Phase 5). |
+| `kb_summaries/` (in git) | ✅ baked: 461 event summaries + 1937 stage summaries. |
+| `kb_relations/` (in git) | ✅ baked: 444 per-char files, 1693 typed relation rows. |
 
 Implementation phases are listed in `DESIGN.md#implementation-phases-proposed`.
 
