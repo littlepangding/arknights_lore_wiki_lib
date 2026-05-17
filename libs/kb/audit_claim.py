@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Callable, Literal, Optional
 
 from libs.bases import extract_tagged_contents
+from libs.kb.citations import QUOTE_PAIRS as _CITATION_QUOTE_PAIRS
 from libs.kb.source_pack import SourcePack
 from libs.llm_clients import LLMClient, query_with_validated_tags
 
@@ -196,8 +197,6 @@ def _normalize_verdict(raw: str) -> Verdict:
 # `citations.QUOTE_PAIRS` so the audit and the citation parser can't
 # drift. Same-char ASCII pairs are appended locally — citations handles
 # those via `_balance_ascii_quotes` instead.
-from libs.kb.citations import QUOTE_PAIRS as _CITATION_QUOTE_PAIRS
-
 _QUOTE_PAIRS: tuple[tuple[str, str], ...] = _CITATION_QUOTE_PAIRS + (
     ('"', '"'),
     ("'", "'"),

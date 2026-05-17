@@ -452,12 +452,10 @@ def test_run_consistency_probe_aggregates_all_seeds(
         "/x/char_b.txt": _wiki_page("char_b", [("shared_name", "desc-b")]),
     }
     report = consistency.run_consistency_probe(pages, kb_with_family)
-    assert len(report.shared_named_entity_drift) == 1
-    assert len(report.sibling_card_conflict) == 1
-    assert len(report.all) == (
-        len(report.shared_named_entity_drift)
-        + len(report.hinted_relation_over_id)
-        + len(report.sibling_card_conflict)
+    assert len(report.by_seed["shared_named_entity_drift"]) == 1
+    assert len(report.by_seed["sibling_card_conflict"]) == 1
+    assert len(report.all) == sum(
+        len(report.by_seed.get(s, [])) for s in consistency.SEEDS
     )
     summary = consistency.summarize_report(report)
     assert summary["total"] == len(report.all)
@@ -471,8 +469,8 @@ def test_run_consistency_probe_seed_filter(kb_with_family: query.KB) -> None:
     only_card = consistency.run_consistency_probe(
         pages, kb_with_family, seeds=["sibling_card_conflict"],
     )
-    assert only_card.shared_named_entity_drift == []
-    assert only_card.sibling_card_conflict
+    assert only_card.by_seed.get("shared_named_entity_drift", []) == []
+    assert only_card.by_seed["sibling_card_conflict"]
 
 
 def test_load_char_v3_pages_filters_by_stem(tmp_path: Path) -> None:

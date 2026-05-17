@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Iterable, Literal, Optional
 
 from libs.bases import extract_tagged_contents
-from libs.kb.audit_wiki import _BULLET_ITEM_RE, _NUMBERED_ITEM_RE
+from libs.kb.audit_wiki import Severity, _BULLET_ITEM_RE, _NUMBERED_ITEM_RE
 from libs.kb.query import KB, get_card
 
 
@@ -55,9 +55,6 @@ SEEDS: tuple[Seed, ...] = (
     "hinted_relation_over_id",
     "sibling_card_conflict",
 )
-Severity = Literal["error", "warn", "info"]
-
-
 @dataclass(frozen=True)
 class ProbeQuestion:
     """One adversarial question. ``evidence`` is the structured payload
@@ -155,6 +152,7 @@ def find_shared_named_entities(
     min_pages: int = 2,
     max_pages_per_name: Optional[int] = DEFAULT_MAX_PAGES_PER_NAME,
     head_pages: Optional[Iterable[str]] = None,
+    by_name: Optional[dict[str, list[dict]]] = None,
 ) -> list[ProbeQuestion]:
     """A name appearing in ``<相关角色>`` on ≥``min_pages`` distinct
     char_v3 pages is a cross-page consistency candidate. The probe
@@ -172,8 +170,13 @@ def find_shared_named_entities(
       one of those pages. The audit-wiki-page skill passes the page
       under audit so the probe surfaces only that head's neighbourhood
       — without it, a full-corpus run emits 900+ findings.
+
+    Pass a precomputed ``by_name`` (from :func:`collect_related_chars`)
+    when running multiple seeds against the same pages — saves a full
+    corpus walk per seed; see :func:`run_consistency_probe`.
     """
-    by_name = collect_related_chars(pages)
+    if by_name is None:
+        by_name = collect_related_chars(pages)
     head_set = set(head_pages) if head_pages is not None else None
     findings: list[ProbeQuestion] = []
     for name in sorted(by_name):
@@ -252,6 +255,7 @@ def find_hinted_relation_over_id(
     kb: KB,
     *,
     head_char_ids: Optional[Iterable[str]] = None,
+    by_name: Optional[dict[str, list[dict]]] = None,
 ) -> list[ProbeQuestion]:
     """For every relation row whose ``tail`` is null (curated hint or
     bake-ambiguous), check whether some char_v3 page's ``<相关角色>``
@@ -273,7 +277,8 @@ def find_hinted_relation_over_id(
     hint slots (without it, the full corpus emits every ambiguous-tail
     bake row)."""
     head_filter = set(head_char_ids) if head_char_ids is not None else None
-    by_name = collect_related_chars(pages)
+    if by_name is None:
+        by_name = collect_related_chars(pages)
     # Build a head→bullets index so we don't re-walk pages per row.
     head_to_bullets: dict[str, list[dict]] = defaultdict(list)
     for name, rows in by_name.items():
@@ -426,14 +431,10 @@ def find_sibling_card_conflicts(
         tail_card = get_card(kb, tail)
         if head_card is None or tail_card is None:
             continue
-        # Pre-bind the sorted-side cards so the evidence dict doesn't
-        # re-fetch via `get_card`. `get_card` reads from disk every
-        # call; with up to ~340 conflicts on the live corpus this
-        # saved ~340 redundant JSON reads per probe run.
         a_card, b_card = (head_card, tail_card) if a == head else (tail_card, head_card)
         for field_name in SIBLING_DIFF_FIELDS:
-            va = _card_value(head_card, field_name)
-            vb = _card_value(tail_card, field_name)
+            va = _card_value(a_card, field_name)
+            vb = _card_value(b_card, field_name)
             if va is None or vb is None:
                 continue
             if va == vb:
@@ -493,13 +494,11 @@ def load_char_v3_pages(
 
 @dataclass(frozen=True)
 class ProbeReport:
-    """Aggregated probe output — one entry per seed plus a flat ``all``
-    convenience view. The CLI prints seeds in ``SEEDS`` order.
+    """Aggregated probe output — one bucket per seed plus a flat ``.all``
+    view for summarize_report. The CLI prints seeds in ``SEEDS`` order.
 
-    ``by_seed`` is the canonical storage; the per-seed attribute
-    properties exist for backwards compatibility with callers that
-    indexed individual fields. Adding a seed: extend ``SEEDS`` + add
-    the bucket to ``by_seed`` at construction — nothing else changes."""
+    Adding a seed: extend ``SEEDS`` + populate the matching ``by_seed``
+    bucket at construction — nothing else changes."""
 
     by_seed: dict[Seed, list[ProbeQuestion]] = field(default_factory=dict)
 
@@ -509,18 +508,6 @@ class ProbeReport:
         for s in SEEDS:
             out.extend(self.by_seed.get(s, []))
         return out
-
-    @property
-    def shared_named_entity_drift(self) -> list[ProbeQuestion]:
-        return list(self.by_seed.get("shared_named_entity_drift", []))
-
-    @property
-    def hinted_relation_over_id(self) -> list[ProbeQuestion]:
-        return list(self.by_seed.get("hinted_relation_over_id", []))
-
-    @property
-    def sibling_card_conflict(self) -> list[ProbeQuestion]:
-        return list(self.by_seed.get("sibling_card_conflict", []))
 
 
 def run_consistency_probe(
@@ -541,15 +528,21 @@ def run_consistency_probe(
     ``max_pages_per_name`` is forwarded to seed 1."""
     seeds_set = set(seeds) if seeds is not None else set(SEEDS)
     by_seed: dict[Seed, list[ProbeQuestion]] = {s: [] for s in SEEDS}
+    # Seeds 1 and 2 both consume the page-name index; build it once and
+    # share it. Skip when neither seed is requested.
+    by_name: Optional[dict[str, list[dict]]] = None
+    if seeds_set & {"shared_named_entity_drift", "hinted_relation_over_id"}:
+        by_name = collect_related_chars(pages)
     if "shared_named_entity_drift" in seeds_set:
         by_seed["shared_named_entity_drift"] = find_shared_named_entities(
             pages,
             head_pages=head_pages,
             max_pages_per_name=max_pages_per_name,
+            by_name=by_name,
         )
     if "hinted_relation_over_id" in seeds_set:
         by_seed["hinted_relation_over_id"] = find_hinted_relation_over_id(
-            pages, kb, head_char_ids=head_char_ids,
+            pages, kb, head_char_ids=head_char_ids, by_name=by_name,
         )
     if "sibling_card_conflict" in seeds_set:
         by_seed["sibling_card_conflict"] = find_sibling_card_conflicts(

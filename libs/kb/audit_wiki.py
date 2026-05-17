@@ -37,7 +37,6 @@ from typing import Literal, Optional
 from libs.bases import char_wiki_tags, extract_tagged_contents
 from libs.kb.query import (
     KB,
-    Ambiguous,
     event_chars,
     get_card,
     relations_for_entity,
@@ -69,9 +68,10 @@ class Finding:
 # --- wiki parsing ---------------------------------------------------
 
 
-# Tag bodies the audit greps across as one "page text" haystack — used
-# by entity_diff and relation_navigation. Built once at parse time so
-# every pass shares the same string.
+# Tag bodies the audit greps across as one "page text" haystack —
+# used by entity_diff's "is this speaker actually mentioned anywhere
+# on the page?" check. Built once at parse time so passes don't
+# re-join.
 _HAYSTACK_TAGS: tuple[str, ...] = (
     "相关角色", "详细介绍", "剧情高光", "战斗表现",
     "trivia", "简要介绍", "角色点评", "相关活动",
@@ -279,7 +279,7 @@ def pass_xref(wiki: ParsedWiki, kb: KB) -> list[Finding]:
         if not name:
             continue
         res = resolve_operator_name(kb, name)
-        if isinstance(res, Ambiguous):
+        if res.kind == "ambiguous":
             findings.append(Finding(
                 pass_name="xref", severity="warn", code="ambiguous_char",
                 message=f"`{name}` resolves to multiple operators",
@@ -617,7 +617,7 @@ def render_report(
                     )
                 if not verdict.get("quote_in_pack") and verdict.get("evidence_quote"):
                     lines.append(
-                        "- ⚠️ LLM cited a quote not in the source pack — treat as unverified."
+                        "- WARN: LLM cited a quote not in the source pack — treat as unverified."
                     )
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"

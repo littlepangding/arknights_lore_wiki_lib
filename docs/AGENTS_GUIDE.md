@@ -148,10 +148,11 @@ The cheapest unit. Given a claim string + an optional citation, `kb_source_pack`
     --claim "她仅凭书刀便令整座玉门瞬间断电" \
     --char-id char_010_chen \
     --citation "（出自：干员档案/赤刃明霄陈）" \
-  | .venv/bin/python -m scripts.kb_audit_claim
+    > /tmp/pack.json
+.venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
 ```
 
-Pipe pattern is intentional — the pack is the *gate* between deterministic retrieval and the paid LLM call. Inspect the pack JSON when a verdict surprises you (`unresolved` non-empty? `stages[0].truncated`? `relation_hints` empty?). For a richer pack, tune `--max-stages` / `--max-stage-chars` upstream.
+The intermediate file is the *gate* between deterministic retrieval and the paid LLM call. Inspect the pack JSON when a verdict surprises you (`unresolved` non-empty? `stages[0].truncated`? `relation_hints` empty?). For a richer pack, tune `--max-stages` / `--max-stage-chars` upstream.
 
 ### Recipe 2 — Audit a full char_v3 page (`kb_audit_wiki`)
 
@@ -190,14 +191,14 @@ Three deterministic seeds, all scoped to the `--head` (without scoping, a full-c
 - `hinted_relation_over_id` — relation rows whose `tail` is null (curated hint OR bake-ambiguous candidates) — the head's char_v3 page that commits to a single name for that role is a candidate over-identification.
 - `sibling_card_conflict` — `family_of` edges (sibling-shape via notes heuristic) whose cards disagree on `nationId` / `种族` / `出身地` / `生日`.
 
-Each finding includes a `suggested_source_pack` query — pipe through Recipe 1 for an LLM verdict on the question:
+Each finding includes a `suggested_source_pack` query — feed it into Recipe 1 for an LLM verdict on the question. The cleanest pattern is two shell steps with intermediate files (`kb_audit_claim` expects `--pack-file`, not stdin):
 
 ```
-.venv/bin/python -m scripts.kb_consistency --head char_2025_shu \
-  | python3 -c "import json, sys; d=json.load(sys.stdin); print(json.dumps(d['shared_named_entity_drift'][0]['suggested_source_pack'], ensure_ascii=False))" \
-  | jq -r '.claim' \
-  | xargs -I{} .venv/bin/python -m scripts.kb_source_pack --claim {} --char-id char_2025_shu \
-  | .venv/bin/python -m scripts.kb_audit_claim
+.venv/bin/python -m scripts.kb_consistency --head char_2025_shu > /tmp/probe.json
+CLAIM=$(jq -r '.shared_named_entity_drift[0].suggested_source_pack.claim' /tmp/probe.json)
+.venv/bin/python -m scripts.kb_source_pack \
+    --claim "$CLAIM" --char-id char_2025_shu > /tmp/pack.json
+.venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
 ```
 
 ### Recipe 4 — End-to-end: the `audit-wiki-page` skill

@@ -18,21 +18,18 @@
 
    CLI: `kb_consistency --head <stem> [--seed …] [--markdown]`. Tests cover parser tolerance (Chinese vs ASCII colon, leading bullets, numbered prefixes), each seed in isolation (positive + skip cases), head filters on all three seeds, and the runner's seed selection.
 
-2. **C2 — `skills: audit-wiki-page` (commit `7c3112d`).** `.claude/skills/audit-wiki-page/SKILL.md` (+ `.agents/` mirror). Six-step gated workflow:
+2. **C2 — `skills: audit-wiki-page` (commit `7c3112d`).** `.claude/skills/audit-wiki-page/SKILL.md` (+ `.agents/` mirror). Five-step / three-gate workflow:
     1. identify target + sanity check (`kb_health` + `char alters`).
-    2. deterministic audit (`kb_audit_wiki --dry-run`).
-    3. **GATE 1** — confirm LLM spend.
-    4. per-claim grounding (`kb_audit_wiki` w/o `--dry-run`).
-    5. **GATE 2** — review verdicts; flag `无依据 / 不确定 / quote_not_in_pack`. Re-pack with richer scope where the user wants a second look.
-    6. cross-page consistency probe (`kb_consistency --head <stem>`).
-    7. **GATE 3** — review probes; optional `kb_source_pack` + `kb_audit_claim` follow-ups.
-    8. synthesize; hand back the two report paths; ask next.
+    2. deterministic audit (`kb_audit_wiki --dry-run`). **GATE 1** — confirm LLM spend.
+    3. per-claim grounding (`kb_audit_wiki` w/o `--dry-run`). **GATE 2** — review verdicts; flag `无依据 / 不确定 / quote_not_in_pack`. Re-pack with richer scope where the user wants a second look.
+    4. cross-page consistency probe (`kb_consistency --head <stem>`). **GATE 3** — review probes; optional `kb_source_pack` + `kb_audit_claim` follow-ups.
+    5. synthesize; hand back the two report paths; ask next.
 
    Hard rules mirror `update-lore-wiki`: report-only (no writes to `arknights_lore_wiki/`); never call the LLM without a gate; surface malformed output; one report per run (hash-gated manifest in `tmp/audit/`). Explicit non-goals: story-page audits (char_v3 only for v1), POV-flattening detection, auto-rewriting, bulk corpus sweeps.
 
-3. **C3 — Doc updates** (this commit). `docs/AGENTS_GUIDE.md` "Audit recipes" section replaces the legacy `--target story <id>` / `--target char <id>` flag descriptions (rev-2/3 surface that never existed in the live code) with four recipes covering `kb_source_pack` + `kb_audit_claim`, `kb_audit_wiki`, `kb_consistency`, and the end-to-end skill. `docs/README.md` Phase 6 / P-E rows flip from ❌ to ✅; the `libs/kb/` row lists all 16 shipped modules; test count 132 → 465. `docs/DECISIONS.md` records this milestone.
+3. **C3 — Doc updates** (this commit). `docs/AGENTS_GUIDE.md` "Audit recipes" section replaces the legacy `--target story <id>` / `--target char <id>` flag descriptions (rev-2/3 surface that never existed in the live code) with four recipes covering `kb_source_pack` + `kb_audit_claim`, `kb_audit_wiki`, `kb_consistency`, and the end-to-end skill. `docs/README.md` Phase 6 / P-E rows flip from ❌ to ✅; the `libs/kb/` row lists all 17 shipped modules; test count 132 → 467. `docs/DECISIONS.md` records this milestone.
 
-**Live verification.** Full suite 465 passing (442 → 465; +23 from C1). Live `kb_consistency --head char_2025_shu` on the production KB returns 8 findings (2 shared-name drifts: `神农` / `禾生`; 0 hint over-id; 6 sibling-card conflicts — all Sui sisters' birthdays) in <0.5s. Live `kb_consistency` full-corpus run with default cap returns 60 card conflicts + 12 hint over-IDs + 0 shared-name drifts that pass the universal-reference filter — confirming the scoping caps work end-to-end.
+**Live verification.** Full suite 467 passing (442 → 467; +25 from C1 + the joint simplify pass). Live `kb_consistency --head char_2025_shu` on the production KB returns 8 findings (2 shared-name drifts: `神农` / `禾生`; 0 hint over-id; 6 sibling-card conflicts — all Sui sisters' birthdays) in <0.5s. Live `kb_consistency` full-corpus run with default cap returns 60 card conflicts + 12 hint over-IDs + 0 shared-name drifts that pass the universal-reference filter — confirming the scoping caps work end-to-end.
 
 **Branch / PR.** `kb-audit-skill` (3 commits ahead of `kb-audit-engine`, 10 ahead of `origin/main`). Closes Phase 6 / P-E. `gh` is auth'd as `dehuacheng` (read-only); user opens the PR via browser.
 

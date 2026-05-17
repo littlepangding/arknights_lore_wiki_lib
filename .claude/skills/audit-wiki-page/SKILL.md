@@ -24,7 +24,7 @@ All paths/commands assume cwd is `arknights_lore_wiki_lib/`.
 3. **Target page exists.** `arknights_lore_wiki/data/char_v3/<file>.txt`. If missing, the user is probably asking about an event/story page instead — `kb_audit_wiki` only handles char_v3 today (story audits are a future scope).
 4. **KB is built.** `data/kb/` (raw) + `kb_summaries/` (event summaries) + `kb_relations/chars/` (typed bake) exist. If any is empty, route the user to `refresh-kb` first.
 
-## Workflow (6 steps, 3 gates)
+## Workflow (5 steps, 3 gates)
 
 ### Step 1 — Identify target + sanity check
 
@@ -43,13 +43,15 @@ Quick health check before paying for any LLM call:
 .venv/bin/python -m scripts.kb_health --no-staleness | python3 -c "
 import json, sys
 h = json.load(sys.stdin)
-print(f'kb events={h[\"kb\"][\"events\"]} chars={h[\"kb\"][\"chars\"]}')
-print(f'summaries events={h[\"summaries\"][\"events_done\"]}/{h[\"summaries\"][\"events_total\"]}')
-print(f'relations rows={h[\"relations\"][\"rows\"]}')
+c = h['counts']
+miss = len(h['staleness']['events_missing_summary'])
+print(f'kb events={c[\"events\"]} chars={c[\"chars\"]}')
+print(f'summaries events={c[\"event_summaries\"]}/{c[\"events\"]} (missing {miss})')
+print(f'relations rows={c[\"relations\"]}')
 "
 ```
 
-If `summaries events_done < events_total` or `relations rows == 0`, the audit will run but with degraded signal. Ask the user whether to run `refresh-kb` first.
+If `event_summaries < events` or `relations == 0`, the audit will run but with degraded signal. Ask the user whether to run `refresh-kb` first.
 
 If the target char has alters (`char_010_chen` ↔ `char_1013_chen2` ↔ `char_1050_chen3`), surface them — claims often cite alter archives:
 
@@ -126,7 +128,7 @@ For any flagged claim where you want a second look, the agent can re-run with a 
     --citation "<raw 出自 string>" \
     --max-stages 5 --max-stage-chars 12000 \
     > tmp/audit/pack.json
-.venv/bin/python -m scripts.kb_audit_claim < tmp/audit/pack.json
+.venv/bin/python -m scripts.kb_audit_claim --pack-file tmp/audit/pack.json
 ```
 
 ### Step 4 — Cross-page consistency probe
@@ -159,7 +161,7 @@ For each approved question, run:
     --claim "<from suggested_source_pack.claim>" \
     --char-id "<from suggested_source_pack.char_id, if set>" \
     > tmp/audit/probe_pack_${N}.json
-.venv/bin/python -m scripts.kb_audit_claim < tmp/audit/probe_pack_${N}.json
+.venv/bin/python -m scripts.kb_audit_claim --pack-file tmp/audit/probe_pack_${N}.json
 ```
 
 The verdict goes into the consolidated report (Step 5). Probes the user dismisses are dropped — record the dismissal reason in the report so a future audit doesn't re-ask the same question.

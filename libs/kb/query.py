@@ -258,6 +258,7 @@ class KB:
     # below; missing key means "we haven't tried yet."
     _stage_text_cache: dict[tuple[str, int], Optional[str]] = field(default_factory=dict)
     _char_section_cache: dict[tuple[str, str], Optional[str]] = field(default_factory=dict)
+    _card_cache: dict[str, Optional[dict]] = field(default_factory=dict)
 
 
 def load_kb(
@@ -824,8 +825,15 @@ def grep_text(
 
 def get_card(kb: KB, char_id: str) -> dict | None:
     """Read the deterministic fact card for a char, or `None` if absent
-    (e.g. an old build, or a char with no handbook entry)."""
-    return read_json_or(paths.char_card_path(kb.root, char_id), None)
+    (e.g. an old build, or a char with no handbook entry). Read-through
+    cached on the KB so callers that diff cards across many edges (e.g.
+    `consistency.find_sibling_card_conflicts`) don't re-read the same
+    file per edge."""
+    if char_id in kb._card_cache:
+        return kb._card_cache[char_id]
+    card = read_json_or(paths.char_card_path(kb.root, char_id), None)
+    kb._card_cache[char_id] = card
+    return card
 
 
 def event_stages(kb: KB, event_id: str) -> list[dict] | None:

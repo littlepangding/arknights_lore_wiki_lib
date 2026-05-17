@@ -13,12 +13,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import sys
 from pathlib import Path
 
 from libs.kb import health, paths
+from libs.kb._io import serialize_for_json
 
 
 def main() -> int:
@@ -56,10 +56,10 @@ def main() -> int:
         relations_root if relations_root.is_dir() else None,
         check_staleness=not args.no_staleness,
     )
-    json.dump(dataclasses.asdict(report), sys.stdout, ensure_ascii=False, indent=2)
+    json.dump(serialize_for_json(report), sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

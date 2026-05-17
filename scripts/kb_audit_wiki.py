@@ -39,7 +39,6 @@ import datetime as dt
 import hashlib
 import json
 import sys
-from dataclasses import asdict
 from pathlib import Path
 from typing import Optional
 
@@ -51,7 +50,7 @@ from libs.kb import (
     query,
     source_pack as source_pack_lib,
 )
-from libs.kb._io import atomic_write_json, atomic_write_text, read_json_or
+from libs.kb._io import atomic_write_json, atomic_write_text, read_json_or, serialize_for_json
 from libs.llm_clients import add_llm_args, build_client_from_args
 
 
@@ -74,13 +73,6 @@ def _load_manifest(root: Path) -> dict:
 def _save_manifest(root: Path, manifest: dict) -> None:
     manifest["generated_at"] = dt.datetime.now().isoformat(timespec="seconds")
     atomic_write_json(root / MANIFEST_NAME, manifest)
-
-
-def _verdict_dict(v) -> dict:
-    """Plain-dict view of a ClaimVerdict — `asdict` recurses through
-    the GroundingCite dataclass. Used both for the JSON dump and for
-    the markdown renderer (it takes dicts)."""
-    return asdict(v)
 
 
 def main() -> int:
@@ -149,19 +141,6 @@ def main() -> int:
 
     claims = audit_wiki.all_claims(wiki)
 
-    # Build packs for every claim (no LLM cost).
-    packs: list[tuple[audit_wiki.ParsedClaim, source_pack_lib.SourcePack]] = []
-    for c in claims:
-        pack = source_pack_lib.build_source_pack(
-            kb,
-            claim=c.prose,
-            char_id=wiki.char_id,
-            citation=c.citation,
-            max_stages=args.max_stages,
-            max_stage_chars=args.max_stage_chars,
-        )
-        packs.append((c, pack))
-
     print(f"kb_audit_wiki: {page_key}")
     print(f"  char_id={wiki.char_id} 名称={wiki.name}")
     print(f"  deterministic findings: {summary['total']} "
@@ -176,11 +155,16 @@ def main() -> int:
     verdict_rows: list[dict] = []
 
     if args.no_llm or args.dry_run:
-        for c, _p in packs:
+        # Skip source_pack construction entirely — packs are only consumed
+        # by the LLM grounding step. Each pack involves stage selection +
+        # handbook reads; on a 20-claim page that's real wasted work for
+        # dry-run/no-llm (which is also Step 2 of the audit-wiki-page skill).
+        skip_reason = "no-llm" if args.no_llm else "dry-run"
+        for c in claims:
             verdict_rows.append({
                 "claim": c,
                 "verdict": None,
-                "skipped_reason": "no-llm" if args.no_llm else "dry-run",
+                "skipped_reason": skip_reason,
             })
     else:
         if args.no_archive:
@@ -196,7 +180,7 @@ def main() -> int:
         model_label = args.model or client.default_model
 
         audited = 0
-        for c, pack in packs:
+        for c in claims:
             if audited >= args.max_claims:
                 verdict_rows.append({
                     "claim": c,
@@ -204,6 +188,17 @@ def main() -> int:
                     "skipped_reason": f"max-claims={args.max_claims}",
                 })
                 continue
+            # Build the pack lazily — only for claims we actually audit.
+            # A page with N claims and --max-claims K used to build N packs
+            # and discard N-K; now it builds K.
+            pack = source_pack_lib.build_source_pack(
+                kb,
+                claim=c.prose,
+                char_id=wiki.char_id,
+                citation=c.citation,
+                max_stages=args.max_stages,
+                max_stage_chars=args.max_stage_chars,
+            )
             try:
                 v = audit_claim_lib.audit_claim(
                     pack, client, model=args.model or None, backend_label=backend
@@ -216,7 +211,7 @@ def main() -> int:
                     "skipped_reason": f"llm_error: {e}",
                 })
                 continue
-            verdict_rows.append({"claim": c, "verdict": _verdict_dict(v)})
+            verdict_rows.append({"claim": c, "verdict": serialize_for_json(v)})
             audited += 1
             print(
                 f"  · {c.section}/{c.idx}: {v.verdict}"

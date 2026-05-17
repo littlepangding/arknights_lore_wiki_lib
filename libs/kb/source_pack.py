@@ -43,7 +43,7 @@ preserves as written here).
 from __future__ import annotations
 
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Optional
 
@@ -721,19 +721,7 @@ def _select_candidate_stages(
 def _with_selected_via(ref: StageRef, extra: str) -> StageRef:
     if extra in ref.selected_via:
         return ref
-    return StageRef(
-        event_id=ref.event_id,
-        event_name=ref.event_name,
-        stage_idx=ref.stage_idx,
-        stage_name=ref.stage_name,
-        avg_tag=ref.avg_tag,
-        text=ref.text,
-        line_count=ref.line_count,
-        char_count=ref.char_count,
-        truncated=ref.truncated,
-        selected_via=ref.selected_via + (extra,),
-        overlap_score=ref.overlap_score,
-    )
+    return replace(ref, selected_via=ref.selected_via + (extra,))
 
 
 def _line_count(text: str) -> int:

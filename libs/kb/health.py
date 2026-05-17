@@ -66,7 +66,7 @@ def _list_subdirs(root: Path) -> list[str]:
     return sorted(p.name for p in root.iterdir() if p.is_dir())
 
 
-@dataclass
+@dataclass(frozen=True)
 class HealthReport:
     kb_root: str
     summaries_root: Optional[str]
