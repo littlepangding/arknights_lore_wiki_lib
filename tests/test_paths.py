@@ -141,7 +141,7 @@ def test_index_path(tmp_path):
 
 
 def test_summary_paths(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     assert paths.event_summary_path(sr, "act_test") == sr / "events" / "act_test.md"
     assert paths.summaries_manifest_path(sr) == sr / "manifest.json"
 

@@ -60,7 +60,7 @@ def _current_char_hash(kb_root: Path, char_id: str) -> str:
 
 def test_collect_empty_kb(tmp_path: Path) -> None:
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     report = health.collect(kb_root, None, None)
     assert report.build["manifest_present"] is False
     assert report.counts["events"] == 0
@@ -78,8 +78,8 @@ def test_collect_empty_kb(tmp_path: Path) -> None:
 
 def test_counts_reflect_each_tree(tmp_path: Path) -> None:
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
-    relations_root = tmp_path / "kb_relations"
+    summaries_root = tmp_path / "kb/summaries"
+    relations_root = tmp_path / "kb/relations"
 
     _write_event_chunks(kb_root, "evt_a", [("ch1", "a"), ("ch2", "b")])
     _write_event_chunks(kb_root, "evt_b", [("ch1", "c")])
@@ -124,8 +124,8 @@ def test_counts_reflect_each_tree(tmp_path: Path) -> None:
 
 def test_distinguishes_missing_from_stale(tmp_path: Path) -> None:
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
-    relations_root = tmp_path / "kb_relations"
+    summaries_root = tmp_path / "kb/summaries"
+    relations_root = tmp_path / "kb/relations"
 
     _write_event_chunks(kb_root, "evt_a", [("ch1", "a-original")])
     _write_event_chunks(kb_root, "evt_b", [("ch1", "b-only")])  # never summarized
@@ -166,7 +166,7 @@ def test_distinguishes_missing_from_stale(tmp_path: Path) -> None:
 
 def test_no_staleness_skips_hash_recompute(tmp_path: Path) -> None:
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
 
     _write_event_chunks(kb_root, "evt_a", [("ch1", "a")])
     paths.summaries_manifest_path(summaries_root).parent.mkdir(parents=True, exist_ok=True)
@@ -188,7 +188,7 @@ def test_no_staleness_skips_hash_recompute(tmp_path: Path) -> None:
 
 def test_build_manifest_fields_propagate(tmp_path: Path) -> None:
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     paths.kb_manifest_path(kb_root).write_text(
         json.dumps({
             "build_timestamp": "2026-05-15T17:35:43Z",
@@ -211,7 +211,7 @@ def test_build_manifest_fields_propagate(tmp_path: Path) -> None:
 
 def test_unreadable_event_records_error(tmp_path: Path) -> None:
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     _write_event_chunks(kb_root, "evt_a", [("ch1", "a")])
     # Now corrupt event.json so the staleness branch raises JSONDecodeError.
     (paths.event_dir(kb_root, "evt_a") / "event.json").write_text("not json", encoding="utf-8")

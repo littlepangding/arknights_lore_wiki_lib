@@ -52,7 +52,7 @@ def test_load_kb_handles_missing_indexes(tmp_path):
     """A bare KB root with nothing built yet should still load, with
     empty containers — useful during partial builds and tests."""
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     kb = query.load_kb(kb_root)
     assert kb.event_manifests == {}
     assert kb.char_manifests == {}
@@ -546,7 +546,7 @@ def test_get_event_summary_returns_none_when_summaries_root_unset(loaded_kb):
 
 def test_get_event_summary_reads_md_when_present(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries = tmp_path / "kb_summaries"
+    summaries = tmp_path / "kb/summaries"
     (summaries / "events").mkdir(parents=True)
     (summaries / "events" / "act_test.md").write_text("# 测试", encoding="utf-8")
     kb = query.load_kb(kb_root, summaries_root=summaries)
@@ -556,7 +556,7 @@ def test_get_event_summary_reads_md_when_present(tmp_path, build_real_kb):
 
 def test_grep_in_summaries_scope(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries = tmp_path / "kb_summaries"
+    summaries = tmp_path / "kb/summaries"
     (summaries / "events").mkdir(parents=True)
     (summaries / "events" / "act_test.md").write_text(
         "<一句话概要>\n测试关键词ABC\n</一句话概要>\n", encoding="utf-8"
@@ -606,23 +606,23 @@ def test_event_stages_returns_none_for_unknown_event(loaded_kb):
 def test_get_entity_section_reads_dossier(tmp_path):
     """`get_entity_section` reads `kb_curated/chars/<eid>/<section>.md`."""
     eid = "ent_test01"
-    edir = tmp_path / "kb_curated" / "chars" / eid
+    edir = tmp_path / "kb/curated" / "chars" / eid
     edir.mkdir(parents=True)
     (edir / "profile.md").write_text("# profile body\n", encoding="utf-8")
     (edir / "archive.md").write_text("# archive body\n", encoding="utf-8")
 
-    assert query.get_entity_section(eid, "profile", tmp_path / "kb_curated") \
+    assert query.get_entity_section(eid, "profile", tmp_path / "kb/curated") \
         == "# profile body\n"
     # `all` joins every present file in canonical order, missing files skipped.
-    joined = query.get_entity_section(eid, "all", tmp_path / "kb_curated")
+    joined = query.get_entity_section(eid, "all", tmp_path / "kb/curated")
     assert "profile body" in joined and "archive body" in joined
     # Missing section → None.
-    assert query.get_entity_section(eid, "voice_about", tmp_path / "kb_curated") is None
+    assert query.get_entity_section(eid, "voice_about", tmp_path / "kb/curated") is None
 
 
 def test_get_entity_section_returns_none_for_unknown_id(tmp_path):
-    assert query.get_entity_section("ent_nope", "profile", tmp_path / "kb_curated") is None
-    assert query.get_entity_section("ent_nope", "all", tmp_path / "kb_curated") is None
+    assert query.get_entity_section("ent_nope", "profile", tmp_path / "kb/curated") is None
+    assert query.get_entity_section("ent_nope", "all", tmp_path / "kb/curated") is None
 
 
 def test_entity_appearances_returns_summary_rows(loaded_kb):

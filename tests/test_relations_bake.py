@@ -299,8 +299,8 @@ def test_bake_relations_writes_per_char_jsonl(tmp_path):
     kb_root = _make_char_dir(
         tmp_path, "char_002_amiya", {"profile.txt": "profile body"}
     )
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
     client = FakeClient(responses=[_bake_response()])
 
     report = relations_bake.bake_relations_all(
@@ -326,8 +326,8 @@ def test_bake_relations_writes_per_char_jsonl(tmp_path):
 def test_bake_skips_when_hash_unchanged(tmp_path):
     """Second run with same handbook should not call the LLM."""
     kb_root = _make_char_dir(tmp_path, "char_x", {"profile.txt": "stable body"})
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
     chars = {"char_x": {"char_id": "char_x", "name": "X"}}
 
     # First run — one response consumed.
@@ -348,8 +348,8 @@ def test_bake_skips_when_hash_unchanged(tmp_path):
 
 def test_bake_force_reruns_even_when_hash_matches(tmp_path):
     kb_root = _make_char_dir(tmp_path, "char_x", {"profile.txt": "stable"})
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
     chars = {"char_x": {"char_id": "char_x", "name": "X"}}
 
     relations_bake.bake_relations_all(
@@ -370,13 +370,13 @@ def test_bake_force_reruns_even_when_hash_matches(tmp_path):
 
 def test_bake_only_filter_restricts_to_one_char(tmp_path):
     kb_root = _make_char_dir(tmp_path, "char_a", {"profile.txt": "A"})
-    (kb_root / "chars" / "char_b").mkdir()
+    (kb_root / "chars" / "char_b").mkdir(parents=True, exist_ok=True)
     (kb_root / "chars" / "char_b" / "manifest.json").write_text(
         json.dumps({"char_id": "char_b", "name": "B"}), encoding="utf-8"
     )
     (kb_root / "chars" / "char_b" / "profile.txt").write_text("B", encoding="utf-8")
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
     chars = {
         "char_a": {"char_id": "char_a", "name": "A"},
         "char_b": {"char_id": "char_b", "name": "B"},
@@ -394,8 +394,8 @@ def test_bake_only_filter_restricts_to_one_char(tmp_path):
 def test_bake_nameless_char_is_skipped(tmp_path):
     """A char with no `name` has no useful bake target — skipped silently."""
     kb_root = _make_char_dir(tmp_path, "char_x", {"profile.txt": "body"})
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
 
     client = FakeClient(responses=[])
     report = relations_bake.bake_relations_all(
@@ -411,8 +411,8 @@ def test_bake_nameless_char_is_skipped(tmp_path):
 
 def test_estimate_classifies_to_run_vs_done(tmp_path):
     kb_root = _make_char_dir(tmp_path, "char_a", {"profile.txt": "AAAA"})
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
 
     chars = {"char_a": {"char_id": "char_a", "name": "A"}}
     est = relations_bake.estimate_remaining_relations(
@@ -443,8 +443,8 @@ def test_estimate_skips_chars_with_no_handbook(tmp_path):
     (cdir / "manifest.json").write_text(
         json.dumps({"char_id": "char_x", "name": "X"}), encoding="utf-8"
     )
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
     chars = {"char_x": {"char_id": "char_x", "name": "X"}}
     est = relations_bake.estimate_remaining_relations(
         tmp_path / "kb", rels_root, chars
@@ -454,8 +454,8 @@ def test_estimate_skips_chars_with_no_handbook(tmp_path):
 
 def test_estimate_force_returns_everything_as_to_run(tmp_path):
     kb_root = _make_char_dir(tmp_path, "char_x", {"profile.txt": "X"})
-    rels_root = tmp_path / "kb_relations"
-    rels_root.mkdir()
+    rels_root = tmp_path / "kb/relations"
+    rels_root.mkdir(parents=True, exist_ok=True)
     chars = {"char_x": {"char_id": "char_x", "name": "X"}}
     relations_bake.bake_relations_all(
         kb_root, rels_root, FakeClient(responses=[_wrap("")]), {}, chars

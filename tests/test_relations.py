@@ -191,7 +191,7 @@ def _write_jsonl(path, rows):
 
 
 def test_collate_relations_merges_per_char_files(tmp_path):
-    rroot = tmp_path / "kb_relations"
+    rroot = tmp_path / "kb/relations"
     chars = rroot / "chars"
     chars.mkdir(parents=True)
     _write_jsonl(chars / "char_a.jsonl", [_r("char_a", "member_of", "ent_x")])
@@ -212,7 +212,7 @@ def test_collate_relations_empty_when_root_missing(tmp_path):
 def test_collate_relations_curated_overrides_bake(tmp_path):
     """A curated entry with the same (head, type, tail) as a baked row
     replaces it — the curator's hand-edit wins."""
-    rroot = tmp_path / "kb_relations"
+    rroot = tmp_path / "kb/relations"
     chars = rroot / "chars"
     chars.mkdir(parents=True)
     _write_jsonl(
@@ -234,8 +234,8 @@ def test_collate_relations_curated_overrides_bake(tmp_path):
 def test_collate_relations_curated_adds_new_assertions(tmp_path):
     """Curated entries without a matching baked row are additive — not
     every assertion has to be in the bake."""
-    rroot = tmp_path / "kb_relations"
-    rroot.mkdir()  # no chars/ subdir → 0 bake rows
+    rroot = tmp_path / "kb/relations"
+    rroot.mkdir(parents=True, exist_ok=True)  # no chars/ subdir → 0 bake rows
     curated = tmp_path / "curated.jsonl"
     _write_jsonl(
         curated,
@@ -248,7 +248,7 @@ def test_collate_relations_curated_adds_new_assertions(tmp_path):
 
 
 def test_collate_relations_sorted_by_head_type_tail(tmp_path):
-    rroot = tmp_path / "kb_relations"
+    rroot = tmp_path / "kb/relations"
     chars = rroot / "chars"
     chars.mkdir(parents=True)
     _write_jsonl(
@@ -267,7 +267,7 @@ def test_collate_relations_sorted_by_head_type_tail(tmp_path):
 def test_collate_relations_dedup_keeps_ambiguous_tail_name_distinct(tmp_path):
     """Two ambiguous-tail rows that point at different surfaces must not
     collapse — the dedup key includes tail_name when tail is null."""
-    rroot = tmp_path / "kb_relations"
+    rroot = tmp_path / "kb/relations"
     chars = rroot / "chars"
     chars.mkdir(parents=True)
     _write_jsonl(

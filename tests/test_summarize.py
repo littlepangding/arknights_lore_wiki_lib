@@ -120,7 +120,7 @@ def test_hash_stage_texts_changes_on_filename():
 
 def test_summarize_event_single_pass_writes_file(tmp_path, make_event):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     meta = make_event(
         kb_root, "evt_small", [("s00", "原文一"), ("s01", "原文二")]
     )
@@ -142,7 +142,7 @@ def test_summarize_event_single_pass_writes_file(tmp_path, make_event):
 
 def test_summarize_event_single_pass_passes_full_text(tmp_path, make_event):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     make_event(
         kb_root, "evt_small", [("s00", "AAA"), ("s01", "BBB")]
     )
@@ -168,7 +168,7 @@ def _multi_pass_event(make_event, kb_root: Path, eid: str, n_stages: int) -> dic
 
 def test_summarize_event_multi_pass_via_stage_count(tmp_path, make_event):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     n = MULTI_PASS_STAGE_THRESHOLD + 1  # 11 stages
     meta = _multi_pass_event(make_event, kb_root, "evt_big", n)
 
@@ -187,7 +187,7 @@ def test_summarize_event_multi_pass_via_stage_count(tmp_path, make_event):
 
 def test_summarize_event_multi_pass_via_length(tmp_path, make_event):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     big_body = "x" * (MULTI_PASS_LENGTH_THRESHOLD + 100)
     meta = make_event(kb_root, "evt_long", [("s00", big_body)])
 
@@ -204,7 +204,7 @@ def test_summarize_event_multi_pass_merge_input_carries_stage_blocks(
     tmp_path, make_event
 ):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     n = MULTI_PASS_STAGE_THRESHOLD + 1
     meta = _multi_pass_event(make_event, kb_root, "evt_merge", n)
 
@@ -226,7 +226,7 @@ def test_summarize_event_multi_pass_merge_input_carries_stage_blocks(
 
 def test_summarize_event_skips_unchanged(tmp_path, make_event):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     meta = make_event(kb_root, "evt", [("s00", "body")])
     client = FakeClient(responses=[_full_event_body()])
 
@@ -252,7 +252,7 @@ def test_summarize_event_skips_unchanged(tmp_path, make_event):
 
 def test_summarize_event_force_overrides_skip(tmp_path, make_event):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     meta = make_event(kb_root, "evt", [("s00", "body")])
 
     client = FakeClient(responses=[_full_event_body()])
@@ -277,7 +277,7 @@ def test_summarize_event_skips_only_when_summary_file_present(
 ):
     """If manifest hash matches but the .md was deleted, we must rewrite."""
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     meta = make_event(kb_root, "evt", [("s00", "body")])
     client = FakeClient(responses=[_full_event_body()])
     first = summarize_event(meta, paths.event_dir(kb_root, "evt"), summaries_root, client)
@@ -300,7 +300,7 @@ def test_summarize_event_skips_only_when_summary_file_present(
 
 def test_summarize_event_retries_once_with_reminder(tmp_path, make_event):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     meta = make_event(kb_root, "evt", [("s00", "body")])
     # First response missing 场景标签; second is complete.
     incomplete = (
@@ -322,7 +322,7 @@ def test_summarize_event_returns_error_when_tags_still_missing(
     tmp_path, make_event
 ):
     kb_root = tmp_path / "kb"
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     meta = make_event(kb_root, "evt", [("s00", "body")])
     incomplete = "<一句话概要>\nx\n</一句话概要>\n"
     client = FakeClient(responses=[incomplete, incomplete])
@@ -341,7 +341,7 @@ def _stub_full_response(_call_idx: int) -> str:
 
 def test_summarize_all_writes_one_per_event(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
 
     # mini_gamedata has 3 events and they're all under-threshold = single-pass.
     canned = [_full_event_body()] * 10
@@ -365,7 +365,7 @@ def test_summarize_all_writes_one_per_event(tmp_path, build_real_kb):
 
 def test_summarize_all_second_run_is_noop(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     client = FakeClient(responses=[_full_event_body()] * 10)
     summarize_all(kb_root, summaries_root, client, backend_label="cli")
 
@@ -379,7 +379,7 @@ def test_summarize_all_second_run_is_noop(tmp_path, build_real_kb):
 
 def test_summarize_all_only_event_filter(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     client = FakeClient(responses=[_full_event_body()])
 
     # mini_gamedata events: act_test_01, mini_test_02, main_0 (or similar).
@@ -396,7 +396,7 @@ def test_summarize_all_only_event_filter(tmp_path, build_real_kb):
 
 def test_summarize_all_prune_drops_stale(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     client = FakeClient(responses=[_full_event_body()] * 10)
     summarize_all(kb_root, summaries_root, client, backend_label="cli")
 
@@ -412,7 +412,7 @@ def test_summarize_all_prune_drops_stale(tmp_path, build_real_kb):
 
 def test_summarize_all_no_prune_keeps_stale(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     client = FakeClient(responses=[_full_event_body()] * 10)
     summarize_all(kb_root, summaries_root, client, backend_label="cli")
 
@@ -430,7 +430,7 @@ def test_summarize_all_no_prune_keeps_stale(tmp_path, build_real_kb):
 
 def test_summarize_all_continues_after_per_event_error(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     # First event: missing-tag forever (one normal try + one retry-with-reminder)
     incomplete = "<一句话概要>\nx\n</一句话概要>\n"
     # Then succeed for the next two events (1 call each).
@@ -447,7 +447,7 @@ def test_summarize_all_continues_when_stage_file_missing(tmp_path, build_real_kb
     file that was deleted) used to abort the batch with FileNotFoundError.
     Should now record an error and keep going."""
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     event_ids = sorted(p.name for p in (kb_root / "events").iterdir() if p.is_dir())
     victim = event_ids[0]
     victim_meta = json.loads(paths.event_json_path(kb_root, victim).read_text("utf-8"))
@@ -464,7 +464,7 @@ def test_summarize_all_continues_when_stage_file_missing(tmp_path, build_real_kb
 def test_summarize_event_returns_error_on_malformed_event_meta(tmp_path):
     """event_meta with a missing required key should surface as an error,
     not propagate KeyError up to the caller."""
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     bogus = {"event_id": "bad"}
     client = FakeClient(responses=[])
     result = summarize_event(bogus, tmp_path / "nonexistent", summaries_root, client)
@@ -473,7 +473,7 @@ def test_summarize_event_returns_error_on_malformed_event_meta(tmp_path):
 
 
 def test_summarize_all_raises_when_kb_is_empty(tmp_path):
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     kb_root = tmp_path / "kb"
     (kb_root / "events").mkdir(parents=True)
     client = FakeClient(responses=[])
@@ -483,7 +483,7 @@ def test_summarize_all_raises_when_kb_is_empty(tmp_path):
 
 def test_summarize_all_no_manifest_write_when_nothing_changed(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     summarize_all(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * 10),
         backend_label="cli",
@@ -499,7 +499,7 @@ def test_summarize_all_no_manifest_write_when_nothing_changed(tmp_path, build_re
 
 def test_summarize_all_only_filter_lazy_loads(tmp_path, build_real_kb, monkeypatch):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     event_ids = sorted(p.name for p in (kb_root / "events").iterdir() if p.is_dir())
     target = event_ids[0]
 
@@ -520,7 +520,7 @@ def test_summarize_all_only_filter_lazy_loads(tmp_path, build_real_kb, monkeypat
 
 def test_summarize_all_only_filter_skips_prune(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     summarize_all(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * 10),
         backend_label="cli",
@@ -540,7 +540,7 @@ def test_summarize_all_only_filter_skips_prune(tmp_path, build_real_kb):
 
 def test_summarize_all_raises_when_filter_matches_no_event(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     with pytest.raises(FileNotFoundError, match="none of the requested events"):
         summarize_all(
             kb_root, summaries_root, FakeClient(responses=[]), only=["does_not_exist"]
@@ -551,7 +551,7 @@ def test_summarize_all_raises_when_filter_matches_no_event(tmp_path, build_real_
 
 
 def test_prune_stale_summaries_removes_only_orphans(tmp_path):
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     events = summaries_root / "events"
     events.mkdir(parents=True)
     (events / "keep.md").write_text("k", encoding="utf-8")
@@ -587,7 +587,7 @@ def test_stage_summary_required_tags_match_event_shape():
 
 def test_summarize_all_stages_writes_one_per_stage(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     client = FakeClient(responses=[_full_event_body()] * (len(keys) + 5))
 
@@ -615,7 +615,7 @@ def test_summarize_all_stages_writes_one_per_stage(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_embeds_chapter_text(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     eid, nn = keys[0].split("/")
     stage_text = (
@@ -633,7 +633,7 @@ def test_summarize_all_stages_embeds_chapter_text(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_second_run_is_noop(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     summarize_all_stages(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * len(keys)),
@@ -648,7 +648,7 @@ def test_summarize_all_stages_second_run_is_noop(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_event_filter(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     target = keys[0].split("/")[0]
     target_keys = [k for k in keys if k.startswith(f"{target}/")]
@@ -665,7 +665,7 @@ def test_summarize_all_stages_event_filter(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_force_resummarizes(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     summarize_all_stages(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * len(keys)),
@@ -679,7 +679,7 @@ def test_summarize_all_stages_force_resummarizes(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_prune_drops_stale(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     summarize_all_stages(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * len(keys)),
@@ -699,7 +699,7 @@ def test_summarize_all_stages_prune_drops_stale(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_no_prune_keeps_stale(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     summarize_all_stages(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * len(keys)),
@@ -718,7 +718,7 @@ def test_summarize_all_stages_no_prune_keeps_stale(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_only_filter_skips_prune(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     summarize_all_stages(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * len(keys)),
@@ -739,7 +739,7 @@ def test_summarize_all_stages_only_filter_skips_prune(tmp_path, build_real_kb):
 
 def test_summarize_all_stages_continues_when_stage_file_missing(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     victim_eid, victim_nn = keys[0].split("/")
     vmeta = json.loads(paths.event_json_path(kb_root, victim_eid).read_text("utf-8"))
@@ -757,12 +757,12 @@ def test_summarize_all_stages_raises_when_kb_empty(tmp_path):
     kb_root = tmp_path / "kb"
     (kb_root / "events").mkdir(parents=True)
     with pytest.raises(FileNotFoundError):
-        summarize_all_stages(kb_root, tmp_path / "kb_summaries", FakeClient(responses=[]))
+        summarize_all_stages(kb_root, tmp_path / "kb/summaries", FakeClient(responses=[]))
 
 
 def test_estimate_remaining_stages_counts_all_then_none(tmp_path, build_real_kb):
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
 
     est = estimate_remaining_stages(kb_root, summaries_root)
@@ -781,7 +781,7 @@ def test_estimate_remaining_stages_counts_all_then_none(tmp_path, build_real_kb)
 
 
 def test_prune_stale_stage_summaries_direct(tmp_path):
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keep = paths.stage_summary_path(summaries_root, "ev1", 0)
     keep.parent.mkdir(parents=True, exist_ok=True)
     keep.write_text("k", encoding="utf-8")
@@ -803,7 +803,7 @@ def test_summarize_event_and_stages_share_one_manifest(tmp_path, build_real_kb):
     """Event and stage bakes write to disjoint sections of the same
     kb_summaries/manifest.json — neither clobbers the other."""
     kb_root = build_real_kb(tmp_path / "kb")
-    summaries_root = tmp_path / "kb_summaries"
+    summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)
     summarize_all(
         kb_root, summaries_root, FakeClient(responses=[_full_event_body()] * 10),
