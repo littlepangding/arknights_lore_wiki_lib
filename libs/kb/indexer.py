@@ -379,6 +379,8 @@ def build_all_indexes(
     curated_entities_path: Path | str | None = None,
     relations_root: Path | str | None = None,
     curated_relations_path: Path | str | None = None,
+    wiki_path: Path | str | None = None,
+    min_event_count: int = 1,
 ) -> dict:
     """Read existing event/char manifests + storysets, build every
     index, write `kb_root/indexes/*.json` + `kb_root/entities.jsonl`.
@@ -447,6 +449,7 @@ def build_all_indexes(
     paths.index_path(kb_root, "char_to_events_inferred").unlink(missing_ok=True)
 
     ent_curated = Path(curated_entities_path) if curated_entities_path else None
+    wp = Path(wiki_path) if wiki_path else None
     # `unresolved_summary` is `{event_id: [names]}` from the participant
     # builder above — invert once for entity auto-seeding instead of
     # re-walking 2000+ summary files.
@@ -459,12 +462,20 @@ def build_all_indexes(
         unresolved_summary_names=entities.invert_unresolved_by_event(
             unresolved_summary
         ),
+        wiki_path=wp,
+        min_event_count=min_event_count,
     )
     entities.write_entities_jsonl(
         paths.entities_jsonl_path(kb_root), ent_summary["entities"]
     )
 
     entity_alias_to_ids = entities.build_entity_alias_index(ent_summary["entities"])
+    # Write the alias index to disk too so agents and external tools can
+    # resolve a name → entity_id without loading the full KB. Same
+    # purpose char_alias.json serves for the operator-only alias map.
+    atomic_write_json(
+        paths.index_path(kb_root, "name_to_entity_id"), entity_alias_to_ids
+    )
     operator_entity_ids = {
         r["id"] for r in ent_summary["entities"] if r["entity_type"] == "operator"
     }
@@ -508,9 +519,12 @@ def build_all_indexes(
         "entity_count": len(ent_summary["entities"]),
         "entity_operator_count": ent_summary["operator_count"],
         "entity_curated_count": ent_summary["curated_count"],
+        "entity_extended_char_count": ent_summary["extended_char_count"],
         "entity_auto_seeded_count": ent_summary["auto_seeded_count"],
+        "entity_auto_seed_filtered_count": ent_summary["auto_seed_filtered_count"],
         "entity_curated_errors": ent_summary["curated_errors"],
         "entity_curated_warnings": ent_summary["curated_warnings"],
+        "entity_extended_char_warnings": ent_summary["extended_char_warnings"],
         "cooccurrence_pair_count": len(cooccur_rows),
         "cooccurrence_stage_total": sum(r["co_stage_count"] for r in cooccur_rows),
         "relation_count": len(relation_rows),
