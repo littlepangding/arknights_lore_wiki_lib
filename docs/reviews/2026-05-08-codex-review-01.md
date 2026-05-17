@@ -103,7 +103,7 @@ Otherwise the plan bakes in thresholds like `200 KB` and "median 5K" without a r
 - `docs/REQUIREMENTS.md` is a solid capture of the user's intent and preserves the important constraints clearly.
 - Splitting raw gitignored chunks from small committed summary aids is directionally good and matches the user's copyright concern.
 - Writing the LLM prompts in Chinese and keeping them reviewable in `docs/PROMPTS.md` is a strong call.
-- Reusing `libs/game_data.py` and existing LLM-dispatch patterns is the right starting posture instead of inventing a parallel stack.
+- Reusing `libs/core/game_data.py` and existing LLM-dispatch patterns is the right starting posture instead of inventing a parallel stack.
 
 ## Suggested next steps before implementation
 

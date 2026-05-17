@@ -76,13 +76,13 @@ So "did `char resolve` return missing?" is **not** the gate — "is there a name
 
 **Relation network** — two layers:
 - *Co-occurrence graph* — deterministic, **built from WS-0's tiered char↔stage edges** (weight by shared stages where both are `speaker` ≫ shared stages where one is only `mentioned`) → `data/kb/cooccurrence.jsonl`. Nodes are entities (operators + named NPCs). Navigation only — co-occurrence is not a relation.
-- *Labeled relation assertions* — `kb_relations/<char_id>.jsonl`, **in git**, baked by `scripts/kb_relations.py` (LLM-extract → code-verify quote∈source & each end resolves to an entity *or* is a named `char_id:null` entity *or* is a `name:null` hint → reject anything else), hash-gated, raw output archived. Source = the char's handbook sections **+ the per-`<章节>` chunks of events where WS-0 puts the char at `speaker`/`named` tier** (chapter-level, not event summaries). Edge: `{a, b, relation, direction, evidence:[{source, quote}], confidence:curated|llm|cooccurrence}` where `a`/`b` are entity refs as above. Taxonomy small: `kin`(sibling/parent/child/spouse) / `mentor`+`student` / `faction`+`colleague`+`subordinate` / `partner` / `friend` / `rival`+`antagonist` / `other`(+keyword+quote).
+- *Labeled relation assertions* — `kb_relations/<char_id>.jsonl`, **in git**, baked by `scripts/kb/relations.py` (LLM-extract → code-verify quote∈source & each end resolves to an entity *or* is a named `char_id:null` entity *or* is a `name:null` hint → reject anything else), hash-gated, raw output archived. Source = the char's handbook sections **+ the per-`<章节>` chunks of events where WS-0 puts the char at `speaker`/`named` tier** (chapter-level, not event summaries). Edge: `{a, b, relation, direction, evidence:[{source, quote}], confidence:curated|llm|cooccurrence}` where `a`/`b` are entity refs as above. Taxonomy small: `kin`(sibling/parent/child/spouse) / `mentor`+`student` / `faction`+`colleague`+`subordinate` / `partner` / `friend` / `rival`+`antagonist` / `other`(+keyword+quote).
   - **Anti-hallucination rules**: a relation end is either (i) a resolved operator, (ii) a named non-operator entity (`char_id:null`, `name` set — a real node), or (iii) a `name:null` hint placeholder `{subject, relation, object:{name:null, hint:"会做饭的弟弟"}, evidence:"<line>"}`. Never invent a `char_id`; never drop a *named* end to `null`. Every edge carries verbatim evidence, code-rechecked. No transitive inference. Curated overrides (`arknights_lore_wiki/data/char_relations_curated.jsonl`, same role as `char_alias.txt`) win.
 - Queries: `kb_query relations char|between|path|component <…>`. `relations component <一岁兽>` returns the named Sui (operators + `char_id:null` named NPCs like 绩/颉) + the `name:null` hint placeholders → the honest "5 named, ≥1 hinted, rest absent" answer (TC-2).
 
 ### WS-3 — Validation: build Phase-6 `kb_audit_wiki`, chapter-grounded
 
-`scripts/kb_audit_wiki.py` — read-only, never auto-edits — runs, per char (or story) page:
+`scripts/kb/audit_wiki.py` — read-only, never auto-edits — runs, per char (or story) page:
 
 | Pass | Engine | Catches | TC |
 |---|---|---|---|
@@ -125,11 +125,11 @@ Output: ranked punch list (card contradiction > unresolved-or-misresolved xref >
 
 The rev-3 passes above are what `kb_audit_wiki` *runs*. Rev 4 names the **building blocks** the agent uses directly — and that `kb_audit_wiki` composes — as a separate, free-standing surface. The harness becomes an **agent workbench** rather than a batch verifier.
 
-1. **`kb_health`** — `scripts/kb_health.py`. Counts (summaries, stage summaries, relations, entities, cards), manifest staleness, hash mismatches. ~1 second. The first thing any audit / Q&A session runs to know what corpus state it's working against.
+1. **`kb_health`** — `scripts/kb/health.py`. Counts (summaries, stage summaries, relations, entities, cards), manifest staleness, hash mismatches. ~1 second. The first thing any audit / Q&A session runs to know what corpus state it's working against.
 
 2. **`safe_appearances <char_id>`** — extends today's `char appearances`. Default sources = `{storyset, speaker, summary}` (the high-confidence subset of WS-0); narration tiers (`named` from count, `mentioned`) require explicit `--include-narration`. **For single-CJK aliases** (`年`, `黍`, `颉`, `W`, …) narration tier *requires speaker even with `--include-narration`* — the `count ≥ 2` rule alone is defeated by substrings (`今年`, `年幼`, `年龄`). Each row gains a `warnings` field (e.g. `["single_cjk_alias", "matched_through_substring"]`) so the consumer sees why a row is suspicious. Closes the 年→今年 false-positive class.
 
-3. **`source_pack <claim>` `[--char <id>]` `[--citation <str>]`** — `libs/kb/source_pack.py` + `scripts/kb_source_pack.py`. The central new primitive. Given a claim (and optional context), returns a structured JSON bundle:
+3. **`source_pack <claim>` `[--char <id>]` `[--citation <str>]`** — `libs/kb/source_pack.py` + `scripts/kb/source_pack.py`. The central new primitive. Given a claim (and optional context), returns a structured JSON bundle:
    - `claimed_source` — the raw wiki cite string + parsed hints + what resolved
    - `candidate_stages` — ranked raw `<章节>` chunks (using `safe_appearances` defaults for named chars in the claim)
    - `handbook` — relevant archive sections from the char's own pages (named-entity match)
@@ -140,16 +140,16 @@ The rev-3 passes above are what `kb_audit_wiki` *runs*. Rev 4 names the **buildi
 
    Output is one JSON document with explicit line refs throughout. The agent (or user) reviews this bundle as a *gate*; only then does `claim_grounding` run. Same primitive serves free-form Q&A — `source_pack "did 年 fight in 怀黍离?"` gives the agent enough evidence to answer without an LLM call.
 
-4. **`claim_grounding`** (LLM) — `scripts/kb_audit_claim.py`. Consumes a frozen `source_pack` JSON. The LLM emits `有依据 / 无依据 / 不确定` + a verbatim quote that **must appear in the pack's lines** — code-rechecked before the verdict is accepted. The pack is the entire context; the LLM is not allowed to "go look elsewhere."
+4. **`claim_grounding`** (LLM) — `scripts/kb/audit_claim.py`. Consumes a frozen `source_pack` JSON. The LLM emits `有依据 / 无依据 / 不确定` + a verbatim quote that **must appear in the pack's lines** — code-rechecked before the verdict is accepted. The pack is the entire context; the LLM is not allowed to "go look elsewhere."
 
-5. **`consistency_probe`** — `libs/kb/consistency.py` + `scripts/kb_consistency.py`. Generates adversarial cross-page questions seeded by:
+5. **`consistency_probe`** — `libs/kb/consistency.py` + `scripts/kb/consistency.py`. Generates adversarial cross-page questions seeded by:
    - Shared named entities across char pages (do their claims agree? — shu vs nian vs chen on Sui rank/family)
    - `name:null` hint slots in the relation graph (does any other page over-identify them? — TC-1 黍/弟弟)
    - Cards with conflicting `nationId` / `种族` / `生日` for entities that should be siblings
 
    For each, returns the candidate pages + the deterministic evidence + a suggested `claim_grounding` query (optional LLM follow-up).
 
-These primitives + the rev-3 passes compose `kb_audit_wiki` (`scripts/kb_audit_wiki.py`). They're also independently invocable — an agent doing free-form Q&A uses `source_pack` directly without ever calling the auditor.
+These primitives + the rev-3 passes compose `kb_audit_wiki` (`scripts/kb/audit_wiki.py`). They're also independently invocable — an agent doing free-form Q&A uses `source_pack` directly without ever calling the auditor.
 
 ### WS-4 — Behavioural guardrails (`docs/AGENTS_GUIDE.md`, enforced in answers)
 
@@ -198,7 +198,7 @@ Free, fast primitives the agent can use the day this ships. Closes WS-0 sharp ed
 
 | Stage | Output | Cost | Notes |
 |---|---|---|---|
-| A1 | `scripts/kb_health.py` + test | tiny | Counts summaries / stage summaries / relations / entities / cards; flags manifest staleness; first thing any audit / Q&A session runs. |
+| A1 | `scripts/kb/health.py` + test | tiny | Counts summaries / stage summaries / relations / entities / cards; flags manifest staleness; first thing any audit / Q&A session runs. |
 | A2 | `kb_query event resolve <name>` + test | tiny | Fuzzy display-name → event_id; `Resolved \| Ambiguous \| Missing` tagged-union, mirrors `resolve_operator_name`. |
 | A3 | `kb_query char alters <char_id>` + test | tiny | Operator-family siblings via shared lazy_pinyin / canonical-name root. Surfaces chen ↔ chen2 ↔ chen3 deterministically. |
 | A4 | `kb_query char safe_appearances <char_id>` + test (incl. 年/今年 regression) | small | Default sources `{storyset, speaker, summary}`; single-CJK names require speaker even with `--include-narration`; rows get `warnings` field. |
@@ -212,9 +212,9 @@ Free, fast primitives the agent can use the day this ships. Closes WS-0 sharp ed
 
 | Stage | Output | Cost | Notes |
 |---|---|---|---|
-| B1 | `libs/kb/source_pack.py` + `scripts/kb_source_pack.py` + tests | medium | Consumes A1–A5; emits the structured JSON bundle per §WS-3. Also serves free-form Q&A. |
-| B2 | `scripts/kb_audit_claim.py` (LLM, mocked in tests) | small | Verdict on a frozen pack; mandatory verbatim quote code-rechecked against pack lines. Uses `query_llm_validated`. |
-| B3 | `scripts/kb_audit_wiki.py` — six passes + dual-cite report + hash-gated manifest | medium | Runs `tags`, `xref`, `entity_diff`, `card_check`, `relation_navigation` (code, free) → `source_pack` per claim → `claim_grounding` (LLM, B2). Report has `claimed_source` + `grounding_cite` or "no grounding". |
+| B1 | `libs/kb/source_pack.py` + `scripts/kb/source_pack.py` + tests | medium | Consumes A1–A5; emits the structured JSON bundle per §WS-3. Also serves free-form Q&A. |
+| B2 | `scripts/kb/audit_claim.py` (LLM, mocked in tests) | small | Verdict on a frozen pack; mandatory verbatim quote code-rechecked against pack lines. Uses `query_llm_validated`. |
+| B3 | `scripts/kb/audit_wiki.py` — six passes + dual-cite report + hash-gated manifest | medium | Runs `tags`, `xref`, `entity_diff`, `card_check`, `relation_navigation` (code, free) → `source_pack` per claim → `claim_grounding` (LLM, B2). Report has `claimed_source` + `grounding_cite` or "no grounding". |
 
 **Single PR: `kb-audit-engine`.** Acceptance: re-runs the freestyle `char_010_chen` audit, auto-recovers the same findings (`main_6` 黑蓑 omission via `entity_diff`; chen3 archive quote magnification via `claim_grounding`; 水上跳板 paraphrasing flagged).
 
@@ -224,7 +224,7 @@ Cross-page audit + the agent-facing skill that orchestrates everything with gate
 
 | Stage | Output | Cost | Notes |
 |---|---|---|---|
-| C1 | `libs/kb/consistency.py` + `scripts/kb_consistency.py` + tests | small | Adversarial cross-page question generator. Test cases: shu vs nian Sui rank; TC-1 黍/弟弟 vector. |
+| C1 | `libs/kb/consistency.py` + `scripts/kb/consistency.py` + tests | small | Adversarial cross-page question generator. Test cases: shu vs nian Sui rank; TC-1 黍/弟弟 vector. |
 | C2 | `.claude/skills/audit-wiki-page/SKILL.md` (+ `.agents/` mirror) | small | Gate-heavy workflow wrapping B3 + C1. 6 steps, 3 gates (after deterministic passes; after `source_pack` review; after `consistency_probe`). |
 | C3 | Doc updates: `AGENTS_GUIDE.md` "Audit recipes" section, `DECISIONS.md` rationale entry, `README.md` Phase 6 / P-E status flip | tiny | Closes the doc loop. |
 

@@ -48,7 +48,7 @@ This plan covers Phase 6 implementation **plus** the agent ergonomics layer the 
 
 ## Design
 
-### A. Agent primitives — `libs/kb/` + `scripts/kb_query.py` extensions
+### A. Agent primitives — `libs/kb/` + `scripts/kb/query.py` extensions
 
 Gap-fillers surfaced by the freestyle session. Each is small, code-only, no LLM.
 
@@ -60,7 +60,7 @@ Gap-fillers surfaced by the freestyle session. Each is small, code-only, no LLM.
 | `citations.fetch(ref, kb_root)` → `Chunk` | `libs/kb/citations.py` | Given a parsed citation, return the source chunk (stage text / char section / event summary). Single entry point. | Today agent has to switch `--in events/chars/summaries` manually. |
 | `query.appearance_summary(char_id)` → ranked list | `libs/kb/query.py` | One-shot: appearances grouped by event with max spoken_lines + sources, ranked desc. Replaces my inline `python -c` accumulator. | Repeatable agent recipe. |
 
-CLI surface added to `scripts/kb_query.py`:
+CLI surface added to `scripts/kb/query.py`:
 - `event resolve <name-or-id>`
 - `char alters <char_id>`
 - `char appearance_summary <char_id>`
@@ -82,12 +82,12 @@ Pure-Python core, no LLM in this module — LLM calls are in the scripts.
 
 Tests: `tests/test_audit.py` covering candidate extraction, claim parsing, stage ranking, budget math. No LLM in tests (the LLM call is mocked).
 
-#### `scripts/kb_audit_claim.py` (new — interactive single-claim verifier)
+#### `scripts/kb/audit_claim.py` (new — interactive single-claim verifier)
 
 One-shot CLI the agent calls during the interactive skill loop:
 
 ```
-.venv/bin/python -m scripts.kb_audit_claim \
+.venv/bin/python -m scripts.kb.audit_claim \
   --claim "她仅凭书刀便令整座玉门瞬间断电" \
   --citation "干员档案/赤刃明霄陈" \
   [--char_id char_010_chen]   # context hint, optional
@@ -97,13 +97,13 @@ One-shot CLI the agent calls during the interactive skill loop:
 Flow:
 1. `citations.parse` + `citations.fetch` → source chunk.
 2. Build P3b (story claim) or P4 (char claim) prompt from `docs/PROMPTS.md`.
-3. Single LLM call via existing `libs/llm_clients.py` dispatch.
+3. Single LLM call via existing `libs/core/llm_clients.py` dispatch.
 4. Parse `<判断>` / `<证据>` / `<说明>` tags.
 5. Emit JSON: `{verdict, evidence, source_chunk_ref, source_chunk_preview, model, tokens}`.
 
 This is the building block of the interactive skill (agent verifies one claim at a time, with user reviewing each verdict).
 
-#### `scripts/kb_audit_wiki.py` (new — batch driver per DESIGN.md:609-622)
+#### `scripts/kb/audit_wiki.py` (new — batch driver per DESIGN.md:609-622)
 
 Batch the full Signal 1 + Signal 2 pipeline. Two modes via `--target`:
 
@@ -181,8 +181,8 @@ arknights_lore_wiki_lib/
 
 ### Existing functions / utilities to reuse (don't duplicate)
 
-- `libs/bases.py` — `query_llm_validated`, `validate_and_rebuild`, tag schema, retry+escalation. The audit scripts MUST go through `query_llm_validated` for LLM dispatch; bypassing it would lose the retry + tag-validation contract used by the rest of the pipeline.
-- `libs/llm_clients.py` — backend dispatch (`cli` / `gai` / `claude`). Already supports `--llm` / `--model` override.
+- `libs/core/bases.py` — `query_llm_validated`, `validate_and_rebuild`, tag schema, retry+escalation. The audit scripts MUST go through `query_llm_validated` for LLM dispatch; bypassing it would lose the retry + tag-validation contract used by the rest of the pipeline.
+- `libs/core/llm_clients.py` — backend dispatch (`cli` / `gai` / `claude`). Already supports `--llm` / `--model` override.
 - `libs/kb/participants.py` — `match_class` (canonical / appellation / curated_alias / fuzzy). Reused for Signal 1 operator extraction.
 - `libs/kb/entities.py` — `resolve_operator_name`, tagged-union pattern. Mirror for `resolve_event` and `char_alters`.
 - `libs/kb/query.py` — existing `appearances`, `summary event`, `event stage`, `grep_text`. Audit calls these rather than re-reading files.
@@ -205,11 +205,11 @@ End-to-end test target: re-run the freestyle audit findings against `char_010_ch
 
 1. **Primitives smoke test.**
    ```
-   .venv/bin/python -m scripts.kb_query event resolve 苦难摇篮          # → main_7
-   .venv/bin/python -m scripts.kb_query char alters char_010_chen       # → [char_1013_chen2, char_1050_chen3]
-   .venv/bin/python -m scripts.kb_query citation resolve "干员档案/赤刃明霄陈" --text
+   .venv/bin/python -m scripts.kb.query event resolve 苦难摇篮          # → main_7
+   .venv/bin/python -m scripts.kb.query char alters char_010_chen       # → [char_1013_chen2, char_1050_chen3]
+   .venv/bin/python -m scripts.kb.query citation resolve "干员档案/赤刃明霄陈" --text
                                                                          # → fetches char_1050_chen3 archive
-   .venv/bin/python -m scripts.kb_query char appearance_summary char_010_chen
+   .venv/bin/python -m scripts.kb.query char appearance_summary char_010_chen
                                                                          # → ranked list reproducing the gap audit
    ```
 2. **Single-claim verifier.** Run `kb_audit_claim` on the three claims from the freestyle session:

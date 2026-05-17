@@ -5,13 +5,13 @@ description: Refresh the arknights knowledge base — `data/kb/` raw chunks (det
 
 # Refresh the arknights knowledge base
 
-End-to-end orchestration of `scripts.kb_build` (deterministic, no LLM) followed by `scripts.kb_summarize` (LLM, opt-in per-event). One skill so the same flow covers a fresh checkout's first-time build *and* a later incremental refresh after the upstream game data updates.
+End-to-end orchestration of `scripts.kb.build` (deterministic, no LLM) followed by `scripts.kb.summarize` (LLM, opt-in per-event). One skill so the same flow covers a fresh checkout's first-time build *and* a later incremental refresh after the upstream game data updates.
 
 ## Preconditions
 
 Always check, in this order:
 
-1. **Working directory.** Must be `arknights_lore_wiki_lib/` (the lib repo root). Verify by `[ -f scripts/kb_build.py ] && [ -d libs/kb ]`. The lib's scripts read `keys.json` via a relative path; running from elsewhere will fail.
+1. **Working directory.** Must be `arknights_lore_wiki_lib/` (the lib repo root). Verify by `[ -f scripts/kb/build.py ] && [ -d libs/kb ]`. The lib's scripts read `keys.json` via a relative path; running from elsewhere will fail.
 2. **`keys.json` exists** with at least `game_data_path` set. Read with `bases.try_get_value`. If absent, ask the user to populate it before continuing — don't try to invent paths.
 3. **`.venv/` exists.** If not: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`. Always invoke the venv: `.venv/bin/python -m scripts.<name>`. System python on macOS hits PEP 668.
 
@@ -20,7 +20,7 @@ Always check, in this order:
 ### Step 1 — Deterministic build
 
 ```bash
-.venv/bin/python -m scripts.kb_build
+.venv/bin/python -m scripts.kb.build
 ```
 
 Always run this first, even on incremental updates. It's idempotent, ~8s on the live corpus, and writes:
@@ -63,9 +63,9 @@ This is the **scope preview** the user wants to see before any LLM cost is incur
 For "how many tokens to finish the bake?" — `kb_summarize` has a no-LLM dry-run:
 
 ```bash
-.venv/bin/python -m scripts.kb_summarize --estimate                      # full corpus
-.venv/bin/python -m scripts.kb_summarize --estimate --event act46side    # one event
-.venv/bin/python -m scripts.kb_summarize --estimate --force              # cost of re-baking everything
+.venv/bin/python -m scripts.kb.summarize --estimate                      # full corpus
+.venv/bin/python -m scripts.kb.summarize --estimate --event act46side    # one event
+.venv/bin/python -m scripts.kb.summarize --estimate --force              # cost of re-baking everything
 ```
 
 Prints: events that would run (split single-pass / multi-pass), already-done count (skipped, $0), total LLM calls, and projected input / output / total chars ≈ tokens (~1 token/char for this CJK-heavy text — a slight over-estimate; excludes tag-revalidation retries and content-changed re-bills). Selection mirrors the real run: an event counts if it has no manifest entry or its `.md` is missing (it does NOT re-hash stage text, so a content change in an already-summarized event won't show — that's caught & re-billed at run time). Implemented in `summarize.estimate_remaining`; the `EST_*` size guesses + `EST_CHARS_PER_TOKEN` divisor live at the top of `libs/kb/summarize.py` — tune if real usage diverges. As of 2026-05-11, from a 149/461 baseline: ~312 events, ~559 calls, ~4.2M tokens (~3.8M in, ~0.4M out).
@@ -84,13 +84,13 @@ Always confirm before kicking off the LLM step. Quote the numbers from Step 2 an
 For the full corpus:
 
 ```bash
-.venv/bin/python -u -m scripts.kb_summarize
+.venv/bin/python -u -m scripts.kb.summarize
 ```
 
 For a filtered subset:
 
 ```bash
-.venv/bin/python -u -m scripts.kb_summarize --event <id1> --event <id2> ...
+.venv/bin/python -u -m scripts.kb.summarize --event <id1> --event <id2> ...
 ```
 
 A real run streams a per-event line: `[i/N] <event_id>  +single|+multi  done X/Y ev  ~tok_done/tok_total  elapsed  ETA ~…` for writes, `· cached` for hash-cache hits, and `✗ TERMINAL …` then stops on a quota / bad-model / auth error. Token figures and ETA are estimates extrapolated from events written so far. Still use `python -u` + `tee /tmp/kb_summarize.log` for a backgrounded run. Per-event errors (non-terminal) don't abort the batch; they land in the final report.
@@ -125,6 +125,6 @@ If the user wants the published wiki regenerated against the freshly-summarized 
 ## Tunables to know
 
 - `MULTI_PASS_LENGTH_THRESHOLD = 80_000` chars or `MULTI_PASS_STAGE_THRESHOLD = 10` stages → switches to per-stage reduce + merge. ~70–90 events trip this on the live corpus. Defined in `libs/kb/summarize.py`.
-- `RETRY_LIMIT = 5`, `RETRY_SLEEP_TIME = 60` (linear backoff: 60+120+180+240+300 = 15 min worst case per event). Defined in `libs/bases.py`. (This is the *API*-level retry — network / transient errors. Terminal errors like quota/bad-model/auth short-circuit immediately.)
-- **Tag-format repair** (`repair_tag_format` in `libs/bases.py`): before spending a second LLM call on a "missing tags" response, `query_with_validated_tags` tries to salvage the common near-misses for free — an *unclosed* trailing tag, full-width brackets `【】《》`, whitespace inside `< 标签 >`, and markdown/bold/colon label lines (`### 场景标签`, `**场景标签**`, `场景标签：…`). Only an *unrecoverable* tag triggers the one re-ask-with-reminder. `gemini-3-flash-preview` mangles the last tag often, so this kills most of the retry noise; if you still see a flood of `still missing tags … after lenient repair`, the `raw head:` log lines tell you what new shape to teach the repair (or it's a sign to move that backend to JSON/`response_schema` mode).
+- `RETRY_LIMIT = 5`, `RETRY_SLEEP_TIME = 60` (linear backoff: 60+120+180+240+300 = 15 min worst case per event). Defined in `libs/core/bases.py`. (This is the *API*-level retry — network / transient errors. Terminal errors like quota/bad-model/auth short-circuit immediately.)
+- **Tag-format repair** (`repair_tag_format` in `libs/core/bases.py`): before spending a second LLM call on a "missing tags" response, `query_with_validated_tags` tries to salvage the common near-misses for free — an *unclosed* trailing tag, full-width brackets `【】《》`, whitespace inside `< 标签 >`, and markdown/bold/colon label lines (`### 场景标签`, `**场景标签**`, `场景标签：…`). Only an *unrecoverable* tag triggers the one re-ask-with-reminder. `gemini-3-flash-preview` mangles the last tag often, so this kills most of the retry noise; if you still see a flood of `still missing tags … after lenient repair`, the `raw head:` log lines tell you what new shape to teach the repair (or it's a sign to move that backend to JSON/`response_schema` mode).
 - Default model: `gemini-3-flash-preview` for `--llm cli`, `gemini-2.5-flash` for `--llm gai`, `claude-haiku-4-5` for `--llm claude`. Override per-call with `--model`, or globally via `keys.json llm_model` / `gai_model` / `claude_model`.

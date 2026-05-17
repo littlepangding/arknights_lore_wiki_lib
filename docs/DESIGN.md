@@ -4,7 +4,7 @@
 
 ## TL;DR
 
-Build a `libs/kb/` Python package that parses `ArknightsGameData` into per-stage and per-character-section chunks, organized by **four source families** (`mainline`, `activity`, `mini_activity`, `operator_record`) derived deterministically from `storyTxt` prefix and `entryType`. Raw chunks live under `data/kb/` (gitignored). LLM-derived navigation aids live under `kb_summaries/` (in git). Cross-references between chars and events are split into **deterministic edges** (372 handbook storyset links, exact match) and **inferred edges** (name-grep across mainline/activity scripts) — same map, two confidence layers. Three command-line scripts: `kb_build` (no LLM), `kb_summarize` (LLM, optional), and `kb_query` (no LLM, retrieval API as a CLI). A new `libs/llm_clients.py` adds Claude CLI alongside the existing Gemini CLI / Gemini API backends. Everything has unit tests under `tests/`.
+Build a `libs/kb/` Python package that parses `ArknightsGameData` into per-stage and per-character-section chunks, organized by **four source families** (`mainline`, `activity`, `mini_activity`, `operator_record`) derived deterministically from `storyTxt` prefix and `entryType`. Raw chunks live under `data/kb/` (gitignored). LLM-derived navigation aids live under `kb_summaries/` (in git). Cross-references between chars and events are split into **deterministic edges** (372 handbook storyset links, exact match) and **inferred edges** (name-grep across mainline/activity scripts) — same map, two confidence layers. Three command-line scripts: `kb_build` (no LLM), `kb_summarize` (LLM, optional), and `kb_query` (no LLM, retrieval API as a CLI). A new `libs/core/llm_clients.py` adds Claude CLI alongside the existing Gemini CLI / Gemini API backends. Everything has unit tests under `tests/`.
 
 ## Entity model and v1 scope
 
@@ -17,7 +17,7 @@ Build a `libs/kb/` Python package that parses `ArknightsGameData` into per-stage
 - `resolve_operator_name(name)` (formerly `resolve_char`) resolves only operator display names + `appellation` codenames + (optionally) curated aliases that point to an operator.
 - Anything else: agents fall back to `grep_text`.
 
-**v2 future work (not designed yet):** a parallel `entities/<entity_id>/` layer with `manifest.json` + appearance grep results for non-operator canonical names. Triggered only when `arknights_lore_wiki/data/char_alias.txt` is present (which is what carries the curated NPC list). Re-uses `extended_<slug>` form (matching the existing `get_char_file_name` convention in `libs/game_data.py`). Out of scope for v1 — explicitly listed as future work.
+**v2 future work (not designed yet):** a parallel `entities/<entity_id>/` layer with `manifest.json` + appearance grep results for non-operator canonical names. Triggered only when `arknights_lore_wiki/data/char_alias.txt` is present (which is what carries the curated NPC list). Re-uses `extended_<slug>` form (matching the existing `get_char_file_name` convention in `libs/core/game_data.py`). Out of scope for v1 — explicitly listed as future work.
 
 ## Aliases: where they come from and what they cover
 
@@ -122,17 +122,19 @@ arknights_lore_wiki_lib/
       query.py                          # retrieval API; pure functions
       summarize.py                      # write kb_summaries/ (LLM)
       paths.py                          # central path helpers
-    llm_clients.py                      # NEW — unified backend dispatch (cli/gai/claude)
-    bases.py                            # existing — keep as-is, may move llm dispatch into llm_clients.py
-    game_data.py                        # existing — reused unchanged (or with minor extractions)
-    ui.py                               # existing — untouched
+    core/
+      bases.py                          # tag schema, validation, file utils
+      game_data.py                      # ArknightsGameData JSON parser
+      llm_clients.py                    # unified backend dispatch (cli/gai/claude)
+    ui.py                               # render data/*.txt → docs/*.md
 
   scripts/
-    kb_build.py                         # NEW — top-level "build the whole KB"
-    kb_summarize.py                     # NEW — top-level "bake LLM summaries"
-    kb_query.py                         # NEW — CLI wrapper around libs.kb.query
-    kb_audit_wiki.py                    # NEW — audit helper (existing wiki vs KB raw)
-    # existing scripts kept untouched
+    kb/                                 # KB CLIs
+      build.py                          # build the whole KB (no LLM)
+      summarize.py                      # bake LLM summaries
+      query.py                          # CLI wrapper around libs.kb.query
+      audit_wiki.py                     # audit helper (existing wiki vs KB raw)
+    # other wiki-gen scripts at scripts/ root, untouched
 
   tests/
     __init__.py
@@ -228,7 +230,7 @@ Layout per `chars/<char_id>/`:
 | `modules.txt` | `extract_data_from_uniequip_table` | `<干员模组>...</干员模组>` |
 | `storysets.json` | `extract_data_from_handbook_info_table.storysets` | list of `{storySetName, storyTxt, linked_event_id, linked_stage_idx}` |
 
-`extract_data_from_character_table` currently retains only `name / itemUsage / itemDesc / nationId` (`libs/game_data.py:68-75`). It must be extended to also keep `appellation` — a small change, low blast radius, but **load-bearing for `manifest.aliases`**.
+`extract_data_from_character_table` currently retains only `name / itemUsage / itemDesc / nationId` (`libs/core/game_data.py:68-75`). It must be extended to also keep `appellation` — a small change, low blast radius, but **load-bearing for `manifest.aliases`**.
 
 Each section file is small (typically <2 KB; entire char dossier <12 KB at p95, max ~11 KB measured). Files only exist if the section has content. `manifest.json` records which sections are populated so a query layer doesn't need to stat each file.
 
@@ -309,7 +311,7 @@ Pure-code (no LLM) builders for the JSON indexes. Two passes: deterministic edge
 > `event_to_chars.json` merges all three (each row carries `source` + the source-specific extras; an event-scoped `summary` row has `stage_idx: null`, a stage-scoped one a real index). `kb_query event chars|stage_chars|char appearances` take `--source {deterministic,participant,summary,all}` (default `all`) and `--min-tier {speaker,named,mentioned}` (default `named`). `Appearance` gains `tier`, `spoke_lines`, `mention_count`, `matched_aliases`, and `stage_idx` becomes `int | None`; `count` / `match_class` are gone from the public type (`matched_aliases` carries the surfaces instead). `match_class` is still an internal alias-classification concept inside the indexer / `participants` (blocklist + per-class length floor in `classify_alias`).
 
 ### `query.py`
-Pure-function retrieval API. Every function takes a `KB` object (loaded indexes) and returns Python values. CLI wrappers in `scripts/kb_query.py` print JSON.
+Pure-function retrieval API. Every function takes a `KB` object (loaded indexes) and returns Python values. CLI wrappers in `scripts/kb/query.py` print JSON.
 
 ```python
 def load_kb(kb_root: Path) -> KB                            # mmap-cheap; reads indexes only
@@ -369,9 +371,9 @@ The only LLM-using module. For each event:
 
 **No per-character summaries in v1.** Char dossiers are already sectional and small (M4: median 5484, max 11460 chars), `manifest.json` already carries the structured navigation aids, and a one-line LLM abstraction would duplicate information that's cheaper and more accurate to read directly. Per-char summarization is deferred to a possible v2 if a use case emerges; until then, the agent reads `chars/<id>/manifest.json` for navigation and the section files for content. (Reasoning per Codex review 04 finding 3.)
 
-`summarize.py` uses `libs/llm_clients.py`, defaults to `gemini` CLI, supports `--llm gai|cli|claude`.
+`summarize.py` uses `libs/core/llm_clients.py`, defaults to `gemini` CLI, supports `--llm gai|cli|claude`.
 
-### `libs/llm_clients.py` (new module)
+### `libs/core/llm_clients.py` (new module)
 
 Refactor of the existing `bases.query_llm*` so all three backends sit behind one interface:
 
@@ -397,8 +399,8 @@ Every size / count number elsewhere in this doc was measured with one of the sni
 **M1 — event / stage counts and sizes** (used for "461 events / 1937 stages / median 5K / max 21K"):
 ```bash
 .venv/bin/python -c "
-from libs.game_data import extract_data_from_story_review_table, get_raw_story_txt
-from libs.bases import get_value
+from libs.core.game_data import extract_data_from_story_review_table, get_raw_story_txt
+from libs.core.bases import get_value
 gp = get_value('game_data_path')
 sr = extract_data_from_story_review_table(gp)
 sizes = []
@@ -414,8 +416,8 @@ print('stage size: median', sizes[len(sizes)//2], 'p95', sizes[int(len(sizes)*0.
 **M2 — `entryType` collapse and `storyTxt` prefix recovery** (basis for the source-family decision):
 ```bash
 .venv/bin/python -c "
-from libs.game_data import extract_data_from_story_review_table
-from libs.bases import get_value
+from libs.core.game_data import extract_data_from_story_review_table
+from libs.core.bases import get_value
 from collections import Counter
 sr = extract_data_from_story_review_table(get_value('game_data_path'))
 print('entryType counts:', Counter(ev['entryType'] for ev in sr.values()))
@@ -430,12 +432,12 @@ Result observed 2026-05-08: `entryType` = `{NONE: 372, ACTIVITY: 51, MINI_ACTIVI
 **M3 — handbook storyset → story-review linkage** (basis for "deterministic edges"):
 ```bash
 .venv/bin/python -c "
-from libs.game_data import (
+from libs.core.game_data import (
     extract_data_from_story_review_table,
     extract_data_from_handbook_info_table,
     handbook_info_filename,
 )
-from libs.bases import get_value
+from libs.core.bases import get_value
 gp = get_value('game_data_path')
 sr = extract_data_from_story_review_table(gp)
 hb = extract_data_from_handbook_info_table(gp, handbook_info_filename)
@@ -461,8 +463,8 @@ Result observed 2026-05-08: `total=372 linked=372 ambig=0 unlinked=0`. **Every h
 **M4 — character text size per section** (used for "<2 KB per section, p95 9 KB total, max 11 KB"):
 ```bash
 .venv/bin/python -c "
-from libs.game_data import get_all_char_info, get_char_info_text_prompt
-from libs.bases import get_value
+from libs.core.game_data import get_all_char_info, get_char_info_text_prompt
+from libs.core.bases import get_value
 ci, _ = get_all_char_info(get_value('game_data_path'))
 named = [v for v in ci.values() if v.get('name')]   # get_char_info_text_prompt requires name
 sizes = sorted(len(get_char_info_text_prompt(v)) for v in named)
@@ -476,8 +478,8 @@ Result observed 2026-05-08: `total entries: 449  with name: 444  median: 5484  p
 **M5 — event-size thresholds for the summarization multi-pass trigger** (used to set the `total_length` and `stage_count` cutoffs):
 ```bash
 .venv/bin/python -c "
-from libs.game_data import extract_data_from_story_review_table, get_all_text_from_event
-from libs.bases import get_value
+from libs.core.game_data import extract_data_from_story_review_table, get_all_text_from_event
+from libs.core.bases import get_value
 gp = get_value('game_data_path')
 sr = extract_data_from_story_review_table(gp)
 sizes = sorted(len(get_all_text_from_event(gp, ev)) for ev in sr.values())
@@ -495,7 +497,7 @@ These commands are the source of truth for sizing decisions. Any prompt-size thr
 
 ## Build pipeline (no LLM)
 
-`scripts/kb_build.py` — single command, idempotent, ~minutes:
+`scripts/kb/build.py` — single command, idempotent, ~minutes:
 
 1. Read `keys.json` for `game_data_path`.
 2. Snapshot `<game_data_path>/zh_CN/gamedata/excel/data_version.txt` and the SHA of `clean_script`'s source code → `manifest.json`. The latter is so we can detect when a parser change invalidates cached chunks.
@@ -517,7 +519,7 @@ Idempotent: re-running compares hashes; only re-writes changed files. Use `os.re
 
 ## Summary pipeline (LLM)
 
-`scripts/kb_summarize.py` — opt-in, costs tokens:
+`scripts/kb/summarize.py` — opt-in, costs tokens:
 
 ```
 kb_summarize.py [--llm cli|gai|claude] [--model ...]
@@ -534,7 +536,7 @@ Both share `summarize._run_batch`: defaults to `--llm cli`; skips units whose so
 
 ## Retrieval pipeline (no LLM)
 
-`scripts/kb_query.py` — exposes `query.py` as a JSON-printing CLI for the agent:
+`scripts/kb/query.py` — exposes `query.py` as a JSON-printing CLI for the agent:
 
 ```
 kb_query.py event list [--family mainline|activity|mini_activity|operator_record|other]
@@ -604,11 +606,11 @@ Audit cost previously had no ceiling. The Phase 6 implementation enforces:
 - **Per-event token soft budget:** ~150K input tokens. The script estimates before each LLM batch and stops + reports if the budget would be exceeded.
 - **Same-stage candidate collapse:** if multiple omission candidates resolve to the same stage, they're checked in one prompt rather than N.
 
-These are constants in `scripts/kb_audit_wiki.py`, not flags, because the design wants spend to be predictable; agents who need different cuts pass `--audit-all` (off-budget) or `--max-claims N`.
+These are constants in `scripts/kb/audit_wiki.py`, not flags, because the design wants spend to be predictable; agents who need different cuts pass `--audit-all` (off-budget) or `--max-claims N`.
 
 ### Orchestration
 
-`scripts/kb_audit_wiki.py` runs both signals, applies the budget, then merges results into a single markdown report with sections "Possible omissions" (signal 1) and "Per-claim verdicts" (signal 2). The LLM calls are offloaded — the agent's context is preserved.
+`scripts/kb/audit_wiki.py` runs both signals, applies the budget, then merges results into a single markdown report with sections "Possible omissions" (signal 1) and "Per-claim verdicts" (signal 2). The LLM calls are offloaded — the agent's context is preserved.
 
 ## Application: audit existing wiki page
 
@@ -690,10 +692,10 @@ Per project convention (`~/Claude/CLAUDE.md` Decision Log rules), substantive de
 | 0 | This DESIGN.md (review-ready) | done | no |
 | 1 | `libs/kb/paths.py`, `chunker.py` + tests | small | no |
 | 2 | `libs/kb/indexer.py`, `query.py` + tests | medium | no |
-| 3 | `scripts/kb_build.py`, `kb_query.py` end-to-end | small | no |
-| 4 | `libs/llm_clients.py` (incl. Claude CLI) + tests | small | no (mock only) |
-| 5 | `libs/kb/summarize.py`, `scripts/kb_summarize.py`, `docs/PROMPTS.md` | medium | yes |
-| 6 | `scripts/kb_audit_wiki.py`, audit prompts | medium | yes |
+| 3 | `scripts/kb/build.py`, `kb_query.py` end-to-end | small | no |
+| 4 | `libs/core/llm_clients.py` (incl. Claude CLI) + tests | small | no (mock only) |
+| 5 | `libs/kb/summarize.py`, `scripts/kb/summarize.py`, `docs/PROMPTS.md` | medium | yes |
+| 6 | `scripts/kb/audit_wiki.py`, audit prompts | medium | yes |
 | 7 | `docs/AGENTS_GUIDE.md` + `kb_summaries/AGENTS.md` + CLAUDE.md update | small | no |
 
 Phases 1-3 produce a usable raw KB without a single LLM call; the remainder is layered on top.

@@ -27,10 +27,10 @@ On a fresh checkout: `python3 -m venv .venv && .venv/bin/pip install -r requirem
 
 | Task | Command |
 |---|---|
-| Build raw chunks (`data/kb/`, ~10s, no LLM) | `.venv/bin/python -m scripts.kb_build` |
-| Bake event summaries | `.venv/bin/python -m scripts.kb_summarize --llm cli --model gemini-3.1-pro-preview` |
-| Bake stage summaries | `.venv/bin/python -m scripts.kb_summarize --stages --llm cli --model gemini-3.1-pro-preview` |
-| Bake typed relations | `.venv/bin/python -m scripts.kb_relations --llm cli --model gemini-3.1-pro-preview` |
+| Build raw chunks (`data/kb/`, ~10s, no LLM) | `.venv/bin/python -m scripts.kb.build` |
+| Bake event summaries | `.venv/bin/python -m scripts.kb.summarize --llm cli --model gemini-3.1-pro-preview` |
+| Bake stage summaries | `.venv/bin/python -m scripts.kb.summarize --stages --llm cli --model gemini-3.1-pro-preview` |
+| Bake typed relations | `.venv/bin/python -m scripts.kb.relations --llm cli --model gemini-3.1-pro-preview` |
 | Cost estimate only | append `--estimate` |
 | Limit to one event | append `--event <event_id>` (use `--char <char_id>` for `kb_relations`) |
 | Force re-bake | append `--force` |
@@ -58,15 +58,17 @@ A separate, in-progress effort builds an agent-facing knowledge base over the ra
 - `docs/reviews/` — review feedback applied to the design.
 - `docs/schema/` — interactive HTML diagram of the KB schema (concepts / file artifacts / edge layers / query surface) with weakness callouts on known agent-lookup gaps. Served via GitHub Pages from `/docs`. Update `docs/schema/schema.json` when you add a new module, index, edge layer, or query subcommand.
 
-The KB layer is **independent** of the wiki update flow above. They share `libs/game_data.py` and the LLM backends but the directories don't overlap.
+The KB layer is **independent** of the wiki update flow above. They share `libs/core/game_data.py` and the LLM backends but the directories don't overlap.
 
 ## Layout
 
 ```
 libs/
-  bases.py        # tag schema, validation, LLM dispatch (cli/gai), retry, file utils
-  game_data.py    # parse ArknightsGameData JSON; clean raw story scripts
-  ui.py           # render data/*.txt -> docs/*.md; build indexes & cross-links
+  core/                           # shared utilities
+    bases.py                      # tag schema, validation, LLM dispatch (cli/gai), retry, file utils
+    game_data.py                  # parse ArknightsGameData JSON; clean raw story scripts
+    llm_clients.py                # unified Gemini CLI / SDK / Claude CLI dispatch
+  ui.py                           # render data/*.txt -> docs/*.md; build indexes & cross-links
 scripts/
   find_new_stories.py             # diff story_review_table vs data/stories/
   find_chars_in_new_stories.py    # extract <关键人物> from new stories, alias-resolve
@@ -74,12 +76,13 @@ scripts/
   get_story_wiki.py               # LLM: 1 event -> data/stories/<id>.txt
   get_char_wiki_v3.py             # LLM (3-step, checkpointed): 1 char -> data/char_v3/<file>.txt
   compile_website.py              # render docs/, build indexes, emit README "what's new" snippet
+  kb/                             # KB CLIs (build / query / summarize / relations / health / source_pack / audit_claim / audit_wiki / consistency)
 .claude/skills/update-lore-wiki/  # the orchestrating skill
 ```
 
 ## Data flow & key game-data files
 
-`libs/game_data.py` reads from `<game_data_path>/zh_CN/gamedata/`:
+`libs/core/game_data.py` reads from `<game_data_path>/zh_CN/gamedata/`:
 
 - `excel/story_review_table.json` — the master event index. Every `id` is a story_id (e.g. `act46side`, `main_16`). Each event has `infoUnlockDatas` listing per-stage entries with `storyName`, `storyTxt` (path to script), `avgTag` (`行动前`/`行动后`/`幕间`).
 - `story/activities/<id>/`, `story/obt/main/` etc. — raw scripts referenced by `storyTxt`. Cleaned by `clean_script` in `game_data.py`.
@@ -113,7 +116,7 @@ scripts/
 
 ## Recently Fixed Landmines
 
-When working on `libs/game_data.py` or auditing existing wiki content, be aware:
+When working on `libs/core/game_data.py` or auditing existing wiki content, be aware:
 
 - **`clean_script` used to drop `Sticker` text.** The catch-all pure-bracket strip removed `[Sticker(...text="…")]` lines before this branch extracted them. Existing wiki outputs written before commit `8dfb2f7` may therefore miss meaningful narration / inscriptions / scripture, including lore-heavy passages such as the act46side opening.
 - **Chapter names used to collide inside an event.** `get_all_text_from_event` previously emitted `<章节名称>{storyName}</章节名称>` and ignored `avgTag`, so `_beg` and `_end` chapters with the same `storyName` were indistinguishable to the LLM. This branch appends `（avgTag）`, but older summaries were generated before that fix.

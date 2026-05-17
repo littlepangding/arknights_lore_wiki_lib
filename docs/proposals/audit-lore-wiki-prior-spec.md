@@ -1,5 +1,5 @@
 > **Archived design proposal — NOT a live skill.**
-> This was previously at `.agents/skills/audit-lore-wiki/SKILL.md` but its referenced scripts (`scripts/audit_*.py`, `scripts/audit_all`) were never committed. Moved here on 2026-05-08 to keep the 5-pass framework as design input for `scripts/kb_audit_wiki.py` (Phase 6 of `docs/DESIGN.md`). Do not invoke as a skill.
+> This was previously at `.agents/skills/audit-lore-wiki/SKILL.md` but its referenced scripts (`scripts/audit_*.py`, `scripts/audit_all`) were never committed. Moved here on 2026-05-08 to keep the 5-pass framework as design input for `scripts/kb/audit_wiki.py` (Phase 6 of `docs/DESIGN.md`). Do not invoke as a skill.
 
 # Audit Arknights Lore Wiki (prior spec)
 
@@ -16,7 +16,7 @@ Assumes the same three-repo layout as `update-lore-wiki`:
 - Before publishing a major release of the wiki
 - After a batch update, to spot regressions or noisy `<关键人物>` extraction
 - Periodically (quarterly), to catch alias drift and renamed game-data IDs
-- Whenever a `libs/game_data.py` extractor bug is fixed — the audit's sticker-loss report tells you which existing summaries are most worth re-running
+- Whenever a `libs/core/game_data.py` extractor bug is fixed — the audit's sticker-loss report tells you which existing summaries are most worth re-running
 
 ## What gets audited (5 passes)
 

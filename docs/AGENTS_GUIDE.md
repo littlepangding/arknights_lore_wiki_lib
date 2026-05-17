@@ -8,11 +8,11 @@
 
 Two layers:
 
-- **Raw layer** at `data/kb/` (gitignored, regenerable from `ArknightsGameData` in minutes via `scripts/kb_build.py`):
+- **Raw layer** at `data/kb/` (gitignored, regenerable from `ArknightsGameData` in minutes via `scripts/kb/build.py`):
   - Per-stage cleaned story chunks under `events/<event_id>/stage_NN_*.txt` (median 5K zh chars, max 21K).
   - Per-character **sectional** files under `chars/<char_id>/{profile,voice,archive,skins,modules}.txt` plus `manifest.json` and `storysets.json`. Read only the section you need.
   - JSON indexes: `events_by_family.json` (mainline / activity / mini_activity / operator_record / other), `char_to_events_deterministic.json`, `char_to_events_participant.json`, `char_to_events_summary.json`, `event_to_chars.json`, `stage_table.json`, `char_table.json`, optionally `char_alias.json`.
-- **Summary layer** at `kb_summaries/` (in git, optionally LLM-baked via `scripts/kb_summarize.py`):
+- **Summary layer** at `kb_summaries/` (in git, optionally LLM-baked via `scripts/kb/summarize.py`):
   - `events/<id>.md` — per-event 600-zh-char summary + 关键人物 list + 场景标签.
   - `stages/<event_id>/<NN>.md` — per-`<章节>` summary (same 4-tag shape, ≤200 字 核心剧情), baked by `kb_summarize --stages`. The chapter-level retrieval layer: event → its stage one-liners → pick a chapter → pull raw `正文`. When populated, its `<关键人物>` also feed stage-granular `summary`-source char↔stage edges (see "Edge confidence" below). (Code shipped; the corpus-wide bake may not be run yet — check whether `kb_summaries/stages/` is populated.)
   - **No per-char summaries in v1** — char data is already sectional and small (median ~5 KB, max ~11 KB total). Read `chars/<id>/manifest.json` for navigation, then specific section files for content.
@@ -63,7 +63,7 @@ Every char↔stage link in the KB carries a `source` (and, for `participant`, a 
 
 **For "who does X mostly co-star with?", use `kb_query relations cooccur for <char_id>`.** Deterministic, derived from the WS-0 char↔stage edges — `co_stage_count` is the high-signal metric (both chars share an explicit stage), `co_event_count` is the wider net. Defaults to `--min-tier named` so lone `mentioned` participant edges don't drown the table. `cooccur top` lists the corpus-wide leaders; `cooccur between <a> <b>` is a fast yes/no for whether two chars overlap at all.
 
-**For typed assertions like "is Amiya a Rhodes Island member?", use `kb_query relations for <entity_id>` and `relations between <a> <b>`.** Populated by the LLM bake at `scripts/kb_relations.py` (one call per operator over `profile.txt` + `archive.txt` + `voice.txt`; output: `kb_relations/chars/<char_id>.jsonl`; collated by `kb_build` into `data/kb/relations.jsonl`). Vocabulary: `member_of`, `ally_of`, `rival_of`, `family_of`, `mentor_of`, `subordinate_of`, `creator_of`, `identifies_as`, `origin_from` — plus any novel types the bake committed (flagged in bake warnings). Empty until you run the bake (`kb_relations --estimate` shows the cost first). A row whose `tail` is `null` is an ambiguous-tail assertion preserved with `tail_name` + `ambiguous_candidates` — the curator narrows it later via `entities_curated.jsonl`.
+**For typed assertions like "is Amiya a Rhodes Island member?", use `kb_query relations for <entity_id>` and `relations between <a> <b>`.** Populated by the LLM bake at `scripts/kb/relations.py` (one call per operator over `profile.txt` + `archive.txt` + `voice.txt`; output: `kb_relations/chars/<char_id>.jsonl`; collated by `kb_build` into `data/kb/relations.jsonl`). Vocabulary: `member_of`, `ally_of`, `rival_of`, `family_of`, `mentor_of`, `subordinate_of`, `creator_of`, `identifies_as`, `origin_from` — plus any novel types the bake committed (flagged in bake warnings). Empty until you run the bake (`kb_relations --estimate` shows the cost first). A row whose `tail` is `null` is an ambiguous-tail assertion preserved with `tail_name` + `ambiguous_candidates` — the curator narrows it later via `entities_curated.jsonl`.
 
 **When the resolver returns `Missing`, fall back to `kb_query grep "<name>"`.** The grep search is **literal substring by default** (use `--regex` only if you actually want regex semantics) and finds any occurrence in stage text or char-section files, regardless of entity type. For NPCs and groups, literal grep is the v1 retrieval mechanism, and it handles names with parentheses / hyphens / smart quotes (`AUS (群体)`, `Ishar-mla`, `"桥夹"克里夫`) correctly without escaping.
 
@@ -81,30 +81,30 @@ $ kb_query grep 玛嘉烈
 All commands run from the lib repo root with `.venv/bin/python`:
 
 ```
-.venv/bin/python -m scripts.kb_query family list
-.venv/bin/python -m scripts.kb_query event list [--family mainline|activity|mini_activity|operator_record|other]
-.venv/bin/python -m scripts.kb_query event get <event_id>
-.venv/bin/python -m scripts.kb_query event chars <event_id> [--source deterministic|participant|summary|all] [--min-tier speaker|named|mentioned]
-.venv/bin/python -m scripts.kb_query event stage_chars <event_id> <stage_idx> [--source ...] [--min-tier ...]
-.venv/bin/python -m scripts.kb_query event stages <event_id>          # per-chapter listing: idx / name / avgTag / length — pick one <章节> to read
-.venv/bin/python -m scripts.kb_query event stage <event_id> <stage_idx> [--text]
-.venv/bin/python -m scripts.kb_query char resolve <name_or_alias>     # OPERATOR-ONLY; returns resolved/ambiguous/missing
-.venv/bin/python -m scripts.kb_query char get <char_id> [--section profile|voice|archive|skins|modules|all] [--text]
-.venv/bin/python -m scripts.kb_query char card <char_id_or_name>      # deterministic fact card: 基础档案 fields / 客观履历 verbatim / skin+module names / storysets — each tagged with its source table
-.venv/bin/python -m scripts.kb_query char appearances <char_id_or_name> [--source deterministic|participant|summary|all] [--min-tier speaker|named|mentioned]
-.venv/bin/python -m scripts.kb_query char storysets <char_id>
-.venv/bin/python -m scripts.kb_query grep "<text>" [--regex] [--in events|chars|summaries|all]    # literal substring by default; --regex opts in; `summaries` searches the baked event summaries (high-signal, no raw-script noise)
-.venv/bin/python -m scripts.kb_query summary event <event_id>
-.venv/bin/python -m scripts.kb_query entity resolve <name>            # BROADER than `char resolve`: covers operators + curated named NPCs + auto-seeded unknowns
-.venv/bin/python -m scripts.kb_query entity list [--type operator|npc|organization|location|group|protagonist|unknown]
-.venv/bin/python -m scripts.kb_query entity get <entity_id> [--section profile|archive|voice_about|all] [--text]    # `--section` reads `kb_curated/chars/<entity_id>/` (non-operator dossier); v1 has 博士 (ent_76be2e) only
-.venv/bin/python -m scripts.kb_query entity appearances <entity_id>   # summary-source appearance rows for a non-operator entity (curated NPC / protagonist / auto-seeded). Operators use `char appearances` instead.
-.venv/bin/python -m scripts.kb_query relations cooccur for <char_id> [--limit N]     # other chars this one most-often co-appears with (deterministic, from WS-0 edges)
-.venv/bin/python -m scripts.kb_query relations cooccur top [--limit N]               # highest-co-occurrence pairs corpus-wide
-.venv/bin/python -m scripts.kb_query relations cooccur between <a> <b>               # one pair's co-occurrence (co_stage_count, co_event_count, sample events) or non-zero exit
-.venv/bin/python -m scripts.kb_query relations for <entity_id>                       # typed assertions touching one entity — empty until the relation bake runs
-.venv/bin/python -m scripts.kb_query relations between <a> <b> [--directed]
-.venv/bin/python -m scripts.kb_query relations list [--type <relation_type>]
+.venv/bin/python -m scripts.kb.query family list
+.venv/bin/python -m scripts.kb.query event list [--family mainline|activity|mini_activity|operator_record|other]
+.venv/bin/python -m scripts.kb.query event get <event_id>
+.venv/bin/python -m scripts.kb.query event chars <event_id> [--source deterministic|participant|summary|all] [--min-tier speaker|named|mentioned]
+.venv/bin/python -m scripts.kb.query event stage_chars <event_id> <stage_idx> [--source ...] [--min-tier ...]
+.venv/bin/python -m scripts.kb.query event stages <event_id>          # per-chapter listing: idx / name / avgTag / length — pick one <章节> to read
+.venv/bin/python -m scripts.kb.query event stage <event_id> <stage_idx> [--text]
+.venv/bin/python -m scripts.kb.query char resolve <name_or_alias>     # OPERATOR-ONLY; returns resolved/ambiguous/missing
+.venv/bin/python -m scripts.kb.query char get <char_id> [--section profile|voice|archive|skins|modules|all] [--text]
+.venv/bin/python -m scripts.kb.query char card <char_id_or_name>      # deterministic fact card: 基础档案 fields / 客观履历 verbatim / skin+module names / storysets — each tagged with its source table
+.venv/bin/python -m scripts.kb.query char appearances <char_id_or_name> [--source deterministic|participant|summary|all] [--min-tier speaker|named|mentioned]
+.venv/bin/python -m scripts.kb.query char storysets <char_id>
+.venv/bin/python -m scripts.kb.query grep "<text>" [--regex] [--in events|chars|summaries|all]    # literal substring by default; --regex opts in; `summaries` searches the baked event summaries (high-signal, no raw-script noise)
+.venv/bin/python -m scripts.kb.query summary event <event_id>
+.venv/bin/python -m scripts.kb.query entity resolve <name>            # BROADER than `char resolve`: covers operators + curated named NPCs + auto-seeded unknowns
+.venv/bin/python -m scripts.kb.query entity list [--type operator|npc|organization|location|group|protagonist|unknown]
+.venv/bin/python -m scripts.kb.query entity get <entity_id> [--section profile|archive|voice_about|all] [--text]    # `--section` reads `kb_curated/chars/<entity_id>/` (non-operator dossier); v1 has 博士 (ent_76be2e) only
+.venv/bin/python -m scripts.kb.query entity appearances <entity_id>   # summary-source appearance rows for a non-operator entity (curated NPC / protagonist / auto-seeded). Operators use `char appearances` instead.
+.venv/bin/python -m scripts.kb.query relations cooccur for <char_id> [--limit N]     # other chars this one most-often co-appears with (deterministic, from WS-0 edges)
+.venv/bin/python -m scripts.kb.query relations cooccur top [--limit N]               # highest-co-occurrence pairs corpus-wide
+.venv/bin/python -m scripts.kb.query relations cooccur between <a> <b>               # one pair's co-occurrence (co_stage_count, co_event_count, sample events) or non-zero exit
+.venv/bin/python -m scripts.kb.query relations for <entity_id>                       # typed assertions touching one entity — empty until the relation bake runs
+.venv/bin/python -m scripts.kb.query relations between <a> <b> [--directed]
+.venv/bin/python -m scripts.kb.query relations list [--type <relation_type>]
 # `summary char <id>` is intentionally absent in v1 — read the char dossier directly via `char get`.
 ```
 
@@ -144,12 +144,12 @@ Three building blocks compose the audit layer. Each runs independently from the 
 The cheapest unit. Given a claim string + an optional citation, `kb_source_pack` (no LLM) returns a JSON evidence bundle: raw stage chunks, handbook sections, voice lines, the deterministic card, relation hints, and the `unresolved` list of citation slots that didn't bind. `kb_audit_claim` then runs one LLM call against the frozen pack and emits `有依据 / 无依据 / 不确定` + a verbatim quote — code-rechecked against the pack so the LLM can't drift to "facts" outside the bundle.
 
 ```
-.venv/bin/python -m scripts.kb_source_pack \
+.venv/bin/python -m scripts.kb.source_pack \
     --claim "她仅凭书刀便令整座玉门瞬间断电" \
     --char-id char_010_chen \
     --citation "（出自：干员档案/赤刃明霄陈）" \
     > /tmp/pack.json
-.venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
+.venv/bin/python -m scripts.kb.audit_claim --pack-file /tmp/pack.json
 ```
 
 The intermediate file is the *gate* between deterministic retrieval and the paid LLM call. Inspect the pack JSON when a verdict surprises you (`unresolved` non-empty? `stages[0].truncated`? `relation_hints` empty?). For a richer pack, tune `--max-stages` / `--max-stage-chars` upstream.
@@ -159,7 +159,7 @@ The intermediate file is the *gate* between deterministic retrieval and the paid
 Wraps five deterministic passes + per-claim grounding into one run. Output: a markdown report at `tmp/audit/<basename>_<ts>.md`.
 
 ```
-.venv/bin/python -m scripts.kb_audit_wiki \
+.venv/bin/python -m scripts.kb.audit_wiki \
     --target /path/to/char_v3/char_010_chen.txt \
     --max-claims 10                              # cap LLM spend
     # --dry-run                                  # skip LLM, see the budget
@@ -182,7 +182,7 @@ Hash-gated: `tmp/audit/manifest.json` records the page's SHA-256; re-running on 
 `kb_audit_wiki` is single-page. The cross-page failure mode (shu vs nian on Sui rank; TC-1 黍/弟弟 over-identification) needs a separate seed:
 
 ```
-.venv/bin/python -m scripts.kb_consistency --head char_2025_shu --markdown
+.venv/bin/python -m scripts.kb.consistency --head char_2025_shu --markdown
 ```
 
 Three deterministic seeds, all scoped to the `--head` (without scoping, a full-corpus walk emits 900+ findings):
@@ -194,11 +194,11 @@ Three deterministic seeds, all scoped to the `--head` (without scoping, a full-c
 Each finding includes a `suggested_source_pack` query — feed it into Recipe 1 for an LLM verdict on the question. The cleanest pattern is two shell steps with intermediate files (`kb_audit_claim` expects `--pack-file`, not stdin):
 
 ```
-.venv/bin/python -m scripts.kb_consistency --head char_2025_shu > /tmp/probe.json
+.venv/bin/python -m scripts.kb.consistency --head char_2025_shu > /tmp/probe.json
 CLAIM=$(jq -r '.shared_named_entity_drift[0].suggested_source_pack.claim' /tmp/probe.json)
-.venv/bin/python -m scripts.kb_source_pack \
+.venv/bin/python -m scripts.kb.source_pack \
     --claim "$CLAIM" --char-id char_2025_shu > /tmp/pack.json
-.venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
+.venv/bin/python -m scripts.kb.audit_claim --pack-file /tmp/pack.json
 ```
 
 ### Recipe 4 — End-to-end: the `audit-wiki-page` skill
@@ -221,7 +221,7 @@ diff -u tmp/audit/char_xxx_*.md
 ## What NOT to do
 
 - **Don't** read `arknights_lore_wiki/data/stories/<id>.txt` and treat it as primary source for Q/A. It's an LLM-generated summary that may have hallucinations. Use the raw KB for ground truth.
-- **Don't** build the KB by writing your own parser. Reuse `libs/kb/build.py` (and `libs/game_data.py` underneath).
+- **Don't** build the KB by writing your own parser. Reuse `libs/kb/build.py` (and `libs/core/game_data.py` underneath).
 - **Don't** call an LLM directly from your context for bulk summarization. Use `kb_summarize.py` or `kb_audit_wiki.py` so the call happens out-of-context.
 - **Don't** commit `data/kb/`. It's gitignored; verify with `git status` if unsure.
 - **Don't** hand-edit `kb_summaries/`. Re-run `kb_summarize.py` if a summary is wrong.

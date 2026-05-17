@@ -11,7 +11,7 @@ Focus:
 Evidence used:
 - `docs/DESIGN.md`
 - `docs/AGENTS_GUIDE.md`
-- `libs/game_data.py`
+- `libs/core/game_data.py`
 - direct measurements from current `ArknightsGameData`
 
 ## Corpus facts that matter for structure
@@ -96,9 +96,9 @@ And the current parser already knows some of this structure. `extract_data_from_
 - archive text under `stories`
 - story links under `storysets`
 
-See `libs/game_data.py:118-146`.
+See `libs/core/game_data.py:118-146`.
 
-But `get_char_info_text_prompt()` drops `storysets` entirely and flattens the rest into one text block. See `libs/game_data.py:314-348`.
+But `get_char_info_text_prompt()` drops `storysets` entirely and flattens the rest into one text block. See `libs/core/game_data.py:314-348`.
 
 For context efficiency and better cross-reference, the KB should probably store:
 

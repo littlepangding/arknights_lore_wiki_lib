@@ -40,15 +40,17 @@ A separate, in-progress effort builds an agent-facing knowledge base over the ra
 - `docs/DECISIONS.md` — substantial-decision log.
 - `docs/reviews/` — review feedback applied to the design.
 
-The KB layer is **independent** of the wiki update flow above. They share `libs/game_data.py` and the LLM backends but the directories don't overlap.
+The KB layer is **independent** of the wiki update flow above. They share `libs/core/game_data.py` and the LLM backends but the directories don't overlap.
 
 ## Layout
 
 ```
 libs/
-  bases.py        # tag schema, validation, LLM dispatch (cli/gai), retry, file utils
-  game_data.py    # parse ArknightsGameData JSON; clean raw story scripts
-  ui.py           # render data/*.txt -> docs/*.md; build indexes & cross-links
+  core/                           # shared utilities
+    bases.py                      # tag schema, validation, LLM dispatch (cli/gai), retry, file utils
+    game_data.py                  # parse ArknightsGameData JSON; clean raw story scripts
+    llm_clients.py                # unified Gemini CLI / SDK / Claude CLI dispatch
+  ui.py                           # render data/*.txt -> docs/*.md; build indexes & cross-links
 scripts/
   find_new_stories.py             # diff story_review_table vs data/stories/
   find_chars_in_new_stories.py    # extract <关键人物> from new stories, alias-resolve
@@ -56,12 +58,13 @@ scripts/
   get_story_wiki.py               # LLM: 1 event -> data/stories/<id>.txt
   get_char_wiki_v3.py             # LLM (3-step, checkpointed): 1 char -> data/char_v3/<file>.txt
   compile_website.py              # render docs/, build indexes, emit README "what's new" snippet
+  kb/                             # KB CLIs (build / query / summarize / relations / health / source_pack / audit_claim / audit_wiki / consistency)
 .agents/skills/update-lore-wiki/  # update flow orchestrating skill
 ```
 
 ## Data flow & key game-data files
 
-`libs/game_data.py` reads from `<game_data_path>/zh_CN/gamedata/`:
+`libs/core/game_data.py` reads from `<game_data_path>/zh_CN/gamedata/`:
 
 - `excel/story_review_table.json` — the master event index. Every `id` is a story_id (e.g. `act46side`, `main_16`). Each event has `infoUnlockDatas` listing per-stage entries with `storyName`, `storyTxt` (path to script), `avgTag` (`行动前`/`行动后`/`幕间`).
 - `story/activities/<id>/`, `story/obt/main/` etc. — raw scripts referenced by `storyTxt`. Cleaned by `clean_script` in `game_data.py`.
@@ -95,7 +98,7 @@ scripts/
 
 ## Known issues / landmines (real, untriaged)
 
-When working on `libs/game_data.py` or auditing existing wiki content, be aware:
+When working on `libs/core/game_data.py` or auditing existing wiki content, be aware:
 
 - **`clean_script` drops `Sticker` text.** The line `re.sub(r"^\s*\[[^\]]*\]\s*$", "", ...)` removes any pure-bracket line, but `[Sticker(...text="…")]` lines carry meaningful narration / inscriptions / scripture. ~3,600 such lines exist across the corpus, including major lore (e.g. the act46side opening religious passage). `Subtitle` and `Decision` are extracted before this strip; `Sticker` should be too.
 - **Chapter-name collisions.** `get_all_text_from_event` emits `<章节名称>{storyName}</章节名称>` but ignores `avgTag`. 539 of 1909 chapters across all events share their `storyName` with another chapter in the same event (always `_beg` vs `_end`). The LLM sees identical chapter headings. Fix: include `avgTag` in the heading.
