@@ -78,7 +78,7 @@ When to touch this file:
 
 - Adding a new `libs/kb/*.py` module that produces an artifact → add a node + edges from its inputs.
 - Adding a new `kb_query` subcommand → add a node under `lyr-query` + edges from the indexes/files it consumes.
-- Adding a new index in `data/kb/indexes/` → add a node under `lyr-derived`.
+- Adding a new index in `kb/data/indexes/` → add a node under `lyr-derived`.
 - Changing how edges are derived (e.g. a new tier in `participant`, or a new `match_class` rule) → update the relevant concept node's `details` + `weakness`.
 - Promoting an item from `built: false` / `"wip"` to merged-in-main → drop the `built` field.
 

@@ -83,7 +83,7 @@ The current rule is simple, but it is not cost-aware enough for this corpus.
 
 The design still includes:
 
-- committed `kb_summaries/chars/<char_id>.md`
+- committed `kb/summaries/chars/<char_id>.md`
 - per-char one-line summaries in the summary layer
 - `kb_summarize.py [--target events|chars|all]`
 - `kb_query summary char <char_id>`
@@ -124,7 +124,7 @@ with limited retrieval upside.
 
 Recommendation:
 
-- drop `kb_summaries/chars/` from v1 entirely, or
+- drop `kb/summaries/chars/` from v1 entirely, or
 - keep char summarization as an explicit opt-in side path, but do not advertise it as a default part of the summary layer
 
 If the goal is simplicity plus cost discipline, event summaries are the clear priority and char summaries are the easier thing to cut.

@@ -71,7 +71,7 @@ The skill enforces the human review gates and validation passes that the user re
 .venv/bin/python -m scripts.kb.build
 ```
 
-Reads `ArknightsGameData/` (and, when present, the baked `kb_summaries/` for the event-scoped `summary` char↔event edge layer — no LLM call), writes deterministic per-stage and per-character chunks under `data/kb/` (gitignored), plus a handful of JSON indexes. Runs in ~10s against the live corpus. Idempotent; default-on prune.
+Reads `ArknightsGameData/` (and, when present, the baked `kb/summaries/` for the event-scoped `summary` char↔event edge layer — no LLM call), writes deterministic per-stage and per-character chunks under `kb/data/` (gitignored), plus a handful of JSON indexes. Runs in ~10s against the live corpus. Idempotent; default-on prune.
 
 ### 3. Query the knowledge base
 
@@ -100,9 +100,9 @@ JSON output by default; `--text` returns raw chunks where applicable. The fact c
 
 `--min-tier {speaker,named,mentioned}` (default `named`) thresholds the `participant` edges; `deterministic` edges always survive it.
 
-### 4. Bake LLM summaries (`kb_summaries/`)
+### 4. Bake LLM summaries (`kb/summaries/`)
 
-Optional layer — small zh summaries committed to git as a navigation aid. Two flavours: per-event (default) and per-`<章节>` (`--stages`, output under `kb_summaries/stages/<event_id>/<NN>.md` — the chapter-level retrieval layer; ~1937 stages, always single-pass).
+Optional layer — small zh summaries committed to git as a navigation aid. Two flavours: per-event (default) and per-`<章节>` (`--stages`, output under `kb/summaries/stages/<event_id>/<NN>.md` — the chapter-level retrieval layer; ~1937 stages, always single-pass).
 
 ```bash
 .venv/bin/python -m scripts.kb.summarize --event story_12fce_set_1   # one event
@@ -139,7 +139,7 @@ Repo-local skills under `.claude/skills/` orchestrate the multi-step flows so yo
 | Skill | What it does |
 |---|---|
 | `update-lore-wiki` | The end-to-end wiki update flow after game data lands: find new stories → confirm → LLM-summarize → discover candidate chars → confirm → LLM-generate char wikis → compile → PR. Enforces the human review gates before any LLM call. |
-| `refresh-kb` | Bring `data/kb/` (deterministic build) and `kb_summaries/` (LLM event summaries) up to date. Same flow handles first-time full builds and later incremental refreshes; `kb_build` is idempotent and `kb_summarize` is hash-skip cached, so running it freely costs nothing for unchanged content. |
+| `refresh-kb` | Bring `kb/data/` (deterministic build) and `kb/summaries/` (LLM event summaries) up to date. Same flow handles first-time full builds and later incremental refreshes; `kb_build` is idempotent and `kb_summarize` is hash-skip cached, so running it freely costs nothing for unchanged content. |
 | `audit-wiki-page` | Audit one `char_v3` wiki page against the KB: 5 deterministic passes + per-claim LLM grounding + cross-page consistency probe. Three human gates around the LLM calls. Report-only — never writes to `arknights_lore_wiki/`. |
 
 Each skill lives in its own folder under `.claude/skills/`. Read the `SKILL.md` to see the exact preconditions, workflow, and trigger phrases.
@@ -162,6 +162,11 @@ scripts/
   compile_website.py                                   # render wiki docs
   kb/             # KB CLIs — build / query / summarize / relations / health
                   #  / source_pack / audit_claim / audit_wiki / consistency
+kb/                # KB on-disk artifacts (single top-level anchor)
+  data/             # deterministic raw chunks + indexes  (gitignored)
+  curated/          # hand-edited overrides              (committed)
+  relations/        # LLM-baked per-char typed relations (committed)
+  summaries/        # LLM-baked event + stage summaries  (committed)
 tests/             # pytest, mock-only — no real LLM calls in CI
 docs/              # design history (REQUIREMENTS, DESIGN, PROMPTS, DECISIONS, reviews/)
 ```

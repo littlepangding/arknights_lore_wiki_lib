@@ -1,6 +1,6 @@
 ---
 name: refresh-kb
-description: Refresh the arknights knowledge base — `data/kb/` raw chunks (deterministic) and `kb_summaries/` LLM-baked event summaries (token-cost). Use this for both first-time full builds and later incremental updates after `ArknightsGameData` pulls; the same flow handles both because `kb_build` is idempotent and `kb_summarize` is hash-skip cached. TRIGGER on "refresh the KB", "rebuild kb", "bake the corpus", "kb summaries for everything", "incremental kb update", or after the user updates the upstream game data. SKIP for single-event runs (just call `kb_summarize --event <id>` directly), wiki regeneration (use `update-lore-wiki`), or pure read-side queries (use `kb_query`).
+description: Refresh the arknights knowledge base — `kb/data/` raw chunks (deterministic) and `kb/summaries/` LLM-baked event summaries (token-cost). Use this for both first-time full builds and later incremental updates after `ArknightsGameData` pulls; the same flow handles both because `kb_build` is idempotent and `kb_summarize` is hash-skip cached. TRIGGER on "refresh the KB", "rebuild kb", "bake the corpus", "kb summaries for everything", "incremental kb update", or after the user updates the upstream game data. SKIP for single-event runs (just call `kb_summarize --event <id>` directly), wiki regeneration (use `update-lore-wiki`), or pure read-side queries (use `kb_query`).
 ---
 
 # Refresh the arknights knowledge base
@@ -24,10 +24,10 @@ Always check, in this order:
 ```
 
 Always run this first, even on incremental updates. It's idempotent, ~8s on the live corpus, and writes:
-- `data/kb/events/<id>/event.json` + `stage_*.txt` (per-stage chunks)
-- `data/kb/chars/<id>/{manifest,storysets,profile,voice,archive,skins,modules}` (per-char sectional)
-- `data/kb/indexes/*.json` (events_by_family, deterministic + inferred edges, stage_table, char_table, ambiguous_aliases, optional char_alias)
-- `data/kb/manifest.json` (snapshots upstream `data_version` + a 12-char SHA of `clean_script` for cache-staleness detection)
+- `kb/data/events/<id>/event.json` + `stage_*.txt` (per-stage chunks)
+- `kb/data/chars/<id>/{manifest,storysets,profile,voice,archive,skins,modules}` (per-char sectional)
+- `kb/data/indexes/*.json` (events_by_family, deterministic + inferred edges, stage_table, char_table, ambiguous_aliases, optional char_alias)
+- `kb/data/manifest.json` (snapshots upstream `data_version` + a 12-char SHA of `clean_script` for cache-staleness detection)
 
 Default-on prune drops any `events/<id>/` or `chars/<id>/` directory that is no longer in the upstream snapshot. Pass `--no-prune` only if explicitly asked.
 
@@ -35,15 +35,15 @@ Capture the printed report; it tells you the new event count per family.
 
 ### Step 2 — Decide LLM scope
 
-Compare the freshly built KB against any existing `kb_summaries/manifest.json`:
+Compare the freshly built KB against any existing `kb/summaries/manifest.json`:
 
 ```bash
 # Quick delta calc — events present in the build but not in the prior summary manifest
 .venv/bin/python -c "
 import json, pathlib
-build_events = sorted(p.name for p in pathlib.Path('data/kb/events').iterdir() if p.is_dir())
+build_events = sorted(p.name for p in pathlib.Path('kb/data/events').iterdir() if p.is_dir())
 summarized = set()
-mf = pathlib.Path('kb_summaries/manifest.json')
+mf = pathlib.Path('kb/summaries/manifest.json')
 if mf.is_file():
     summarized = set(json.loads(mf.read_text())['events'].keys())
 new = [e for e in build_events if e not in summarized]
@@ -75,7 +75,7 @@ Prints: events that would run (split single-pass / multi-pass), already-done cou
 Always confirm before kicking off the LLM step. Quote the numbers from Step 2 and the backend that will be used (read `keys.json llm_backend`, default `cli`). Offer:
 
 - **Run all** — proceed with the full set.
-- **Run a single family** — pass-through filter for budget control. There's no native `--family` flag yet; emulate by extracting the family's event list from `data/kb/indexes/events_by_family.json` and passing each via `--event` (repeatable). Useful for staging a big corpus run by family.
+- **Run a single family** — pass-through filter for budget control. There's no native `--family` flag yet; emulate by extracting the family's event list from `kb/data/indexes/events_by_family.json` and passing each via `--event` (repeatable). Useful for staging a big corpus run by family.
 - **Skip the LLM step entirely** — just stop after Step 1; report what would have run.
 - **Switch backend** — pass `--llm gai` or `--llm claude` if the user prefers. (Note: only `--llm cli` has been smoke-tested end-to-end as of 2026-05-08.)
 
@@ -103,23 +103,23 @@ After `kb_summarize` returns, summarize what changed:
 - `wrote: N` (new or re-run summaries)
 - `skipped (unchanged): N` (hash-cache hits)
 - `errors: N` — list each `(event_id, message)`. Common causes: model emitted malformed tags that even the lenient repair (see below) couldn't salvage *and* the one re-ask also failed (the message now includes a `raw head: …` snippet of the bad output — use it), missing stage file (kb_build prune mismatch — re-run kb_build), or transient network failures (re-run; hash-cache resumes).
-- `pruned: N` — orphan `kb_summaries/events/<id>.md` files dropped because the upstream removed the event.
+- `pruned: N` — orphan `kb/summaries/events/<id>.md` files dropped because the upstream removed the event.
 
 If the user wants the published wiki regenerated against the freshly-summarized KB, that's the **`update-lore-wiki` skill**, not this one. Mention it but don't auto-trigger.
 
 ## Useful invariants
 
 - **`kb_build` runs in seconds with zero LLM cost.** Always cheap to re-run — use it freely.
-- **`kb_summarize`'s hash gate uses `(filename, text)` over sorted stage files.** If you suspect cache poisoning, delete `kb_summaries/manifest.json` and re-run; the source-hash comparison will rebuild from scratch.
+- **`kb_summarize`'s hash gate uses `(filename, text)` over sorted stage files.** If you suspect cache poisoning, delete `kb/summaries/manifest.json` and re-run; the source-hash comparison will rebuild from scratch.
 - **Aborting mid-summarize is safe.** The next run resumes; nothing partial lands at the destination because writes are atomic (`os.replace`).
-- **`data/kb/` is gitignored** (raw chunks, regenerable). **`kb_summaries/` is in git** (committed navigation aid). **`llm_archive/` is gitignored** — every raw LLM response from a real run is stashed there (`llm_archive/<date>/<event_id>__try1__<time>.txt`, plus `__stageNN` / `__merge` for multi-pass, and `__try2` when a tag re-ask fired). These cost tokens; the `kb_summaries/` `.md` keeps only a canonicalized subset, so the archive is the place to mine a malformed-but-useful output later. Disable with `--no-archive`; relocate with `--archive-dir` or `keys.json llm_archive_path`. Purge is manual (`rm -rf llm_archive/<date>`).
+- **`kb/data/` is gitignored** (raw chunks, regenerable). **`kb/summaries/` is in git** (committed navigation aid). **`llm_archive/` is gitignored** — every raw LLM response from a real run is stashed there (`llm_archive/<date>/<event_id>__try1__<time>.txt`, plus `__stageNN` / `__merge` for multi-pass, and `__try2` when a tag re-ask fired). These cost tokens; the `kb/summaries/` `.md` keeps only a canonicalized subset, so the archive is the place to mine a malformed-but-useful output later. Disable with `--no-archive`; relocate with `--archive-dir` or `keys.json llm_archive_path`. Purge is manual (`rm -rf llm_archive/<date>`).
 
 ## Common mistakes to avoid
 
-- Don't run `kb_summarize` without first running `kb_build` — the summarizer reads from `data/kb/events/`, which only exists after the build.
+- Don't run `kb_summarize` without first running `kb_build` — the summarizer reads from `kb/data/events/`, which only exists after the build.
 - Don't pass `--force` unless the user asked. `--force` re-bills every event.
 - Don't auto-pick a different backend on errors. Surface the error and let the user decide.
-- Don't commit `kb_summaries/manifest.json` if it has half-completed entries from an aborted run — it's safe to commit (atomic writes), but if the user says they'll re-run, let them decide.
+- Don't commit `kb/summaries/manifest.json` if it has half-completed entries from an aborted run — it's safe to commit (atomic writes), but if the user says they'll re-run, let them decide.
 - Don't try to update the published `arknights_lore_wiki/` repo as part of this skill. That's a separate flow.
 
 ## Tunables to know

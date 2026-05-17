@@ -27,12 +27,12 @@ On a fresh checkout: `python3 -m venv .venv && .venv/bin/pip install -r requirem
 
 | Task | Command |
 |---|---|
-| Build raw chunks (`data/kb/`, ~10s, no LLM) | `.venv/bin/python -m scripts.kb.build` |
+| Build raw chunks (`kb/data/`, ~10s, no LLM) | `.venv/bin/python -m scripts.kb.build` |
 | Bake event summaries | `.venv/bin/python -m scripts.kb.summarize --llm cli --model gemini-3.1-pro-preview` |
 | Bake stage summaries | `.venv/bin/python -m scripts.kb.summarize --stages --llm cli --model gemini-3.1-pro-preview` |
 | Bake typed relations | `.venv/bin/python -m scripts.kb.relations --llm cli --model gemini-3.1-pro-preview` |
 | Cost estimate only | append `--estimate` |
-| Limit to one event | append `--event <event_id>` (use `--char <char_id>` for `kb_relations`) |
+| Limit to one event | append `--event <event_id>` (use `--char <char_id>` for `kb/relations`) |
 | Force re-bake | append `--force` |
 | Compile wiki site | `.venv/bin/python -m scripts.compile_website` |
 | Find new stories vs upstream | `.venv/bin/python -m scripts.find_new_stories` |
@@ -51,7 +51,7 @@ High-level: find new stories → confirm with user → LLM-summarize each → ex
 A separate, in-progress effort builds an agent-facing knowledge base over the raw game data (lore Q&A, audit new wiki updates, audit existing pages). When a task involves any of those, **start with `docs/README.md`** — it indexes:
 
 - `docs/REQUIREMENTS.md` — user intent for the KB.
-- `docs/DESIGN.md` — architecture: `libs/kb/`, `data/kb/` (gitignored raw chunks), `kb_summaries/` (committed LLM aids — per-event `events/*.md` + per-章节 `stages/<id>/<NN>.md`, both baked by `kb_summarize`), four source families, the three char↔stage edge layers (deterministic / participant-with-tier / summary — see `libs/kb/participants.py`).
+- `docs/DESIGN.md` — architecture: `libs/kb/`, `kb/data/` (gitignored raw chunks), `kb/summaries/` (committed LLM aids — per-event `events/*.md` + per-章节 `stages/<id>/<NN>.md`, both baked by `kb_summarize`), four source families, the three char↔stage edge layers (deterministic / participant-with-tier / summary — see `libs/kb/participants.py`).
 - `docs/AGENTS_GUIDE.md` — how to use the KB CLIs (`kb_query`, `kb_audit_wiki`, `kb_summarize`).
 - `docs/PROMPTS.md` — Chinese prompt templates for summary / audit flows.
 - `docs/DECISIONS.md` — substantial-decision log.
@@ -77,6 +77,11 @@ scripts/
   get_char_wiki_v3.py             # LLM (3-step, checkpointed): 1 char -> data/char_v3/<file>.txt
   compile_website.py              # render docs/, build indexes, emit README "what's new" snippet
   kb/                             # KB CLIs (build / query / summarize / relations / health / source_pack / audit_claim / audit_wiki / consistency)
+kb/                               # KB on-disk artifacts (single top-level anchor)
+  data/                           # deterministic raw chunks + indexes  (gitignored)
+  curated/                        # hand-edited overrides              (committed)
+  relations/                      # LLM-baked per-char typed relations (committed)
+  summaries/                      # LLM-baked event + stage summaries  (committed)
 .claude/skills/update-lore-wiki/  # the orchestrating skill
 ```
 

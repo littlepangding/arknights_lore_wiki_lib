@@ -71,7 +71,7 @@ python3 -m venv .venv
 .venv/bin/python -m scripts.kb.build
 ```
 
-读 `ArknightsGameData/`（如果 `kb_summaries/` 已烤好，也会一并读取以构建 event-scoped 的 `summary` 角色↔活动边层 —— 没有任何 LLM 调用），把章节级和角色级的确定性 chunk 写到 `data/kb/` 下（gitignored），再写一组 JSON 索引。对当前语料约 10 秒跑完。幂等；默认开启 prune。
+读 `ArknightsGameData/`（如果 `kb/summaries/` 已烤好，也会一并读取以构建 event-scoped 的 `summary` 角色↔活动边层 —— 没有任何 LLM 调用），把章节级和角色级的确定性 chunk 写到 `kb/data/` 下（gitignored），再写一组 JSON 索引。对当前语料约 10 秒跑完。幂等；默认开启 prune。
 
 ### 3. 查询知识库
 
@@ -100,9 +100,9 @@ python3 -m venv .venv
 
 `--min-tier {speaker,named,mentioned}`（默认 `named`）只过滤 `participant` 边；`deterministic` 边永远穿透。
 
-### 4. 烤制 LLM 摘要（`kb_summaries/`）
+### 4. 烤制 LLM 摘要（`kb/summaries/`）
 
-可选层 —— 小尺寸的中文摘要、入 git，作为导航辅助。两种粒度：每活动一份（默认）和每 `<章节>` 一份（`--stages`，输出到 `kb_summaries/stages/<event_id>/<NN>.md` —— 章节级检索层；约 1937 章节，全部单遍生成）。
+可选层 —— 小尺寸的中文摘要、入 git，作为导航辅助。两种粒度：每活动一份（默认）和每 `<章节>` 一份（`--stages`，输出到 `kb/summaries/stages/<event_id>/<NN>.md` —— 章节级检索层；约 1937 章节，全部单遍生成）。
 
 ```bash
 .venv/bin/python -m scripts.kb.summarize --event story_12fce_set_1   # 单个活动
@@ -139,7 +139,7 @@ source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token�
 | Skill | 它做什么 |
 |---|---|
 | `update-lore-wiki` | 游戏数据更新后的端到端 wiki 更新流程：找新故事 → 确认 → LLM 概括 → 发现候选角色 → 确认 → LLM 生成角色页 → 编译 → PR。在每次 LLM 调用前强制人工审核闸口。 |
-| `refresh-kb` | 把 `data/kb/`（确定性构建）和 `kb_summaries/`（LLM 活动摘要）刷新到最新。同一个流程既能首次完整构建，也能后续增量刷新；`kb_build` 幂等、`kb_summarize` 命中 hash 缓存即跳过，所以对没变过的内容反复跑不花钱。 |
+| `refresh-kb` | 把 `kb/data/`（确定性构建）和 `kb/summaries/`（LLM 活动摘要）刷新到最新。同一个流程既能首次完整构建，也能后续增量刷新；`kb_build` 幂等、`kb_summarize` 命中 hash 缓存即跳过，所以对没变过的内容反复跑不花钱。 |
 | `audit-wiki-page` | 审核某一个 `char_v3` wiki 页面与知识库的一致性：5 道确定性 pass + 逐条 claim 的 LLM grounding + 跨页一致性探测。LLM 调用前后共三道人工闸口。仅做报告 —— 不会写入 `arknights_lore_wiki/`。 |
 
 每个 skill 都在 `.claude/skills/` 下有自己的文件夹。读对应的 `SKILL.md` 可以看到准确的前置条件、流程和触发词。
@@ -162,6 +162,11 @@ scripts/
   compile_website.py                                   # 渲染 wiki 文档
   kb/             # KB CLI —— build / query / summarize / relations / health
                   #  / source_pack / audit_claim / audit_wiki / consistency
+kb/                # KB 在硬盘上的产物（单一顶层锚点）
+  data/             # 确定性原始 chunk + 索引（gitignored）
+  curated/          # 人工编辑的 override（入 git）
+  relations/        # LLM 烤制的 per-char 类型化关系（入 git）
+  summaries/        # LLM 烤制的活动 + 章节摘要（入 git）
 tests/             # pytest，只用 mock —— CI 中没有真实 LLM 调用
 docs/              # 设计历史（REQUIREMENTS、DESIGN、PROMPTS、DECISIONS、reviews/）
 ```

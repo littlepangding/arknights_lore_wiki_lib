@@ -36,7 +36,7 @@ These were settled via clarifying questions, before this doc was written:
 
 | Question | Decision |
 |---|---|
-| KB location on disk | `arknights_lore_wiki_lib/data/kb/` (gitignored raw + index) and `arknights_lore_wiki_lib/kb_summaries/` (in git: LLM-made summaries). |
+| KB location on disk | `arknights_lore_wiki_lib/kb/data/` (gitignored raw + index) and `arknights_lore_wiki_lib/kb/summaries/` (in git: LLM-made summaries). |
 | KB scope | **Raw game data only** for the build contract. Existing LLM-generated wiki summaries (`arknights_lore_wiki/data/`) are an *audit target*, not a query layer. **Hand-curated alias metadata** (`arknights_lore_wiki/data/char_alias.txt`) is treated as **optional enrichment** — the KB builds without it; if present it improves char-name grep recall. (Clarified post-review-01-finding-3.) |
 | LLM backends to support | All three: Gemini CLI (default), Gemini API, Claude CLI. User explicitly added "gemini cli as default". |
 | Retrieval mechanism | Structured indexes + grep. No embeddings in v1. |

@@ -33,8 +33,8 @@
         "queries_via": "kb_query char resolve <名字>  ·  kb_query char get <char_id>",
         "where": [
           "源数据：ArknightsGameData/zh_CN/gamedata/excel/character_table.json",
-          "KB 落地：data/kb/chars/<char_id>/manifest.json",
-          "索引：data/kb/indexes/char_table.json",
+          "KB 落地：kb/data/chars/<char_id>/manifest.json",
+          "索引：kb/data/indexes/char_table.json",
           "代码：libs/kb/chunker.py, libs/kb/entities.py"
         ]
       }
@@ -51,7 +51,7 @@
         "queries_via": "kb_query entity resolve <名字>  ·  kb_query entity list --type npc|organization|location|group",
         "where": [
           "策展输入：arknights_lore_wiki/data/entities_curated.jsonl",
-          "构建到：data/kb/entities.jsonl（id 形如 `ent_<6位16进制>`）",
+          "构建到：kb/data/entities.jsonl（id 形如 `ent_<6位16进制>`）",
           "代码：libs/kb/entities.py"
         ]
       }
@@ -67,7 +67,7 @@
         "weakness": "可能是策展滞后，也可能是摘要烤制时模型出错。上次完整 P-B 跑下来有 1,991 个未解析名字，分布在 433 个活动里；每次 kb_build 都会重新汇总。",
         "queries_via": "kb_query entity list --type unknown",
         "where": [
-          "构建到：data/kb/entities.jsonl（entity_type='unknown'）",
+          "构建到：kb/data/entities.jsonl（entity_type='unknown'）",
           "构建清单里也会列出 `unresolved_summary_names`"
         ]
       }
@@ -83,7 +83,7 @@
         "weakness": "解析器返回 Ambiguous(候选)，绝不自动二选一。Agent 必须借助 nation、出场分节或上下文来消歧。",
         "queries_via": "kb_query char resolve <名字>   （返回带标签的 Ambiguous 联合类型）",
         "where": [
-          "落地：data/kb/indexes/char_alias.json → `ambiguous_aliases` 映射",
+          "落地：kb/data/indexes/char_alias.json → `ambiguous_aliases` 映射",
           "代码：libs/kb/indexer.py（别名整理）、libs/kb/query.py（解析器）"
         ]
       }
@@ -101,7 +101,7 @@
         "queries_via": "kb_query family list  ·  kb_query event list --family operator_record",
         "where": [
           "分类器：libs/kb/paths.py → source_family(storyTxt, entryType)",
-          "索引：data/kb/indexes/events_by_family.json"
+          "索引：kb/data/indexes/events_by_family.json"
         ]
       }
     },
@@ -117,8 +117,8 @@
         "queries_via": "kb_query event list  ·  kb_query event get <event_id>  ·  kb_query event stages <event_id>",
         "where": [
           "源：story_review_table.json",
-          "KB：data/kb/events/<event_id>/event.json",
-          "索引：data/kb/indexes/stage_table.json（章节级元数据）"
+          "KB：kb/data/events/<event_id>/event.json",
+          "索引：kb/data/indexes/stage_table.json（章节级元数据）"
         ]
       }
     },
@@ -135,7 +135,7 @@
         "where": [
           "源：ArknightsGameData/zh_CN/gamedata/story/... 下的原始脚本",
           "由 libs/core/game_data.py → clean_script 清洗",
-          "KB：data/kb/events/<event_id>/stage_NN_<slug>.txt"
+          "KB：kb/data/events/<event_id>/stage_NN_<slug>.txt"
         ]
       }
     },
@@ -150,7 +150,7 @@
         "details": "分节存储而非一坨：要问『某干员的语音里讲了什么』时只读 voice.txt 即可，不必拉整个档案。单节通常 <2 KB；整个档案最大约 11 KB。其中 章节指针（storyset）很特别 —— 它携带确定性的、ground-truth 级别的链接进入活动 / 章节图。",
         "queries_via": "kb_query char get <char_id> [--section profile|voice|archive|skins|modules|all]  ·  kb_query char card <char_id>  ·  kb_query char storysets <char_id>",
         "where": [
-          "KB：data/kb/chars/<char_id>/{profile,voice,archive,skins,modules}.txt + card.json + storysets.json",
+          "KB：kb/data/chars/<char_id>/{profile,voice,archive,skins,modules}.txt + card.json + storysets.json",
           "代码：libs/kb/chunker.py（分节），libs/kb/cards.py（确定性事实卡）",
           "源表：character_table · charword_table · handbook_info_table · skin_table · uniequip_table"
         ]
@@ -168,7 +168,7 @@
         "weakness": "tier 语义很重要。`mentioned` 是高召回 / 低精度 —— 默认就过滤掉。`summary` 行的 stage_idx 在章节级摘要还没烤之前可能是 null，导致按章节查询时看不到这些行。",
         "queries_via": "kb_query char appearances <id> [--source ...] [--min-tier ...]  ·  kb_query event chars <id>  ·  kb_query event stage_chars <id> <idx>",
         "where": [
-          "索引：data/kb/indexes/char_to_events_{deterministic,participant,summary}.json + event_to_chars.json（合并视图）",
+          "索引：kb/data/indexes/char_to_events_{deterministic,participant,summary}.json + event_to_chars.json（合并视图）",
           "代码：libs/kb/participants.py（台词解析 + 分层匹配器），libs/kb/indexer.py（合并）"
         ]
       }
@@ -183,7 +183,7 @@
         "details": "在默认 `--min-tier named` 下聚合三层出场关系。co_stage 是高信号指标。在 typed-relation 烤制完成前，它是『谁跟谁有关』的代理；同时也是后续 typed-relation 烤制的候选池。",
         "queries_via": "kb_query relations cooccur [--char <id>] [--min ...]",
         "where": [
-          "构建到：data/kb/cooccurrence.jsonl",
+          "构建到：kb/data/cooccurrence.jsonl",
           "代码：libs/kb/cooccurrence.py"
         ],
         "built": "wip"
@@ -200,7 +200,7 @@
         "weakness": "v1 里是空的。跨人物的问题（『X 和 Y 是什么关系』）目前只能靠 co-occurrence 计数 + 人工读章节。",
         "queries_via": "kb_query relations（规划中）",
         "where": [
-          "将落地于：data/kb/relations.jsonl",
+          "将落地于：kb/data/relations.jsonl",
           "代码：libs/kb/relations.py（load/query 骨架）"
         ],
         "built": false
@@ -216,7 +216,7 @@
         "details": "决定『要不要深读这个活动 / 章节』时先看摘要；摘要回答不了再下沉到原文。摘要里的 `<关键人物>` 同时会喂回出场索引（source=summary）。如果某个关键人物名字解析不出来，会落地为『未解析名字』。",
         "queries_via": "kb_query summary event <id>  ·  kb_query grep --in summaries \"<text>\"",
         "where": [
-          "KB：kb_summaries/events/<event_id>.md + kb_summaries/stages/<event_id>/<NN>.md（已入 git）",
+          "KB：kb/summaries/events/<event_id>.md + kb/summaries/stages/<event_id>/<NN>.md（已入 git）",
           "代码：libs/kb/summarize.py · 提示词在 docs/PROMPTS.md"
         ]
       }
