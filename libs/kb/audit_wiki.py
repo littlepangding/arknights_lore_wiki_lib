@@ -676,14 +676,27 @@ def pass_relation_navigation(wiki: ParsedWiki, kb: KB) -> list[Finding]:
             page_names.add(name)
     page_names.discard("")
 
-    # NPC pages (`extended_char_*`) have no relation bake — every
-    # `<相关角色>` entry would surface as `bake_missing`. Emit one
-    # synthetic info instead of flooding.
-    if wiki.char_id.startswith("extended_char_"):
+    # NPC pages (`extended_char_*`) have no game-data handbook and no
+    # relation bake. v1 short-circuited the whole pass with a single
+    # synthetic info; v2 surfaces both diminishments as named info
+    # findings (so the report explains *why* the verdict context is
+    # thinner) and continues — the wiki's `<相关角色>` block can still
+    # be cross-referenced against the entity registry (tier C entries
+    # added by v2's auto-seed). Operator-only drift checks that depend
+    # on `char_manifests[wiki.char_id]` are skipped below; the pass
+    # falls through to the entity_registry cross-reference at the end.
+    is_npc_page = wiki.char_id.startswith("extended_char_")
+    if is_npc_page:
         findings.append(Finding(
             pass_name="relation_navigation", severity="info",
-            code="no_relation_bake_for_npc",
-            message="NPC page; relation bake is not populated for non-playable chars",
+            code="no_handbook",
+            message="NPC page; no game-data handbook (operator-only artifact)",
+            detail={"char_id": wiki.char_id},
+        ))
+        findings.append(Finding(
+            pass_name="relation_navigation", severity="info",
+            code="no_relations_bake",
+            message="NPC page; relation bake is operator-only in v1",
             detail={"char_id": wiki.char_id},
         ))
         return findings

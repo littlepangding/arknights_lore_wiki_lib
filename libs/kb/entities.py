@@ -13,13 +13,20 @@ An *entity* is anything with a stable identity that lore points at:
   `<lore_wiki_path>/data/entities_curated.jsonl`. These are how 绩 /
   颉 / 神农 / 罗德岛 / 叙拉古 enter the graph — as real nodes, not
   failed operator resolutions.
+- **Wiki-only NPCs** — `entity_type="npc"`, `source="auto_from_wiki"`,
+  `id=ent_<6hex>` from the canonical `<名称>`. Auto-seeded by walking
+  `<wiki>/data/char_v3/extended_char_*.txt`. The wiki stem itself is
+  recorded as a surface alias so a caller passing
+  `extended_char_zuo_jia` resolves to the same entity as one passing
+  `作家`. Curated entries with the same name win (curation overrides).
 - **Uncurated leftovers** — `entity_type="unknown"`, `id=ent_<6hex>`.
   Auto-seeded from `<关键人物>` surface names that no alias resolved.
   The caller supplies the unresolved-name map (already accumulated by
   `participants.build_char_to_events_summary`) — this module does not
-  re-walk `kb/summaries/`. They give the curator a concrete punch
-  list; a later curation line in `entities_curated.jsonl` promotes
-  one to a typed entity.
+  re-walk `kb/summaries/`. A `min_event_count` floor drops one-off
+  mentions; the build report counts what was filtered. A later
+  curation line in `entities_curated.jsonl` promotes one to a typed
+  entity.
 
 What is *not* an entity: a `name:null` hint (e.g. "年口中会做饭的弟弟").
 Hints stay `null` on a relation edge — never invent an id for them.
@@ -55,18 +62,24 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Literal
 
+from libs.core.bases import extract_tagged_contents
 from libs.kb._io import atomic_write_text, invert_alias_lists
 
 EntityType = Literal[
     "operator", "npc", "organization", "location", "group", "protagonist", "unknown"
 ]
+# `operator` is the runtime sentinel for "this entity has a game-data
+# `char_id`" — dispatchers in `source_pack` and the audit harness
+# branch on it instead of literal-string compares. Don't rename without
+# auditing for stray "operator" strings.
+OPERATOR_TYPE: EntityType = "operator"
 ENTITY_TYPES: tuple[EntityType, ...] = (
-    "operator", "npc", "organization", "location", "group", "protagonist", "unknown",
+    OPERATOR_TYPE, "npc", "organization", "location", "group", "protagonist", "unknown",
 )
 # Curated entries may declare any of these. `operator` is reserved for
 # rows seeded from `character_table` — a curator can't manually mint one.
 # `protagonist` is the player avatar (博士); v1 has exactly one such entry.
-_NON_OPERATOR_TYPES: frozenset[str] = frozenset(ENTITY_TYPES) - {"operator"}
+_NON_OPERATOR_TYPES: frozenset[str] = frozenset(ENTITY_TYPES) - {OPERATOR_TYPE}
 
 
 def synthetic_entity_id(name: str) -> str:
@@ -241,6 +254,99 @@ def build_curated_entities(
     return rows, warnings
 
 
+# --- wiki-page auto-seed (tier C) -------------------------------------
+
+
+def _first_tag_body(text: str, tag: str) -> str | None:
+    """First non-empty `<tag>body</tag>` body or None. Thin wrapper over
+    `extract_tagged_contents` (which returns every match) so the wiki
+    seeder doesn't `[0]`-index and strip in three places."""
+    bodies = extract_tagged_contents(text, tag)
+    if not bodies:
+        return None
+    body = bodies[0].strip()
+    return body or None
+
+
+def build_extended_char_entities(
+    wiki_path: Path | None,
+    *,
+    alias_to_char_ids: dict[str, list[str]],
+    curated_names: set[str],
+    existing_ids: set[str],
+) -> tuple[list[dict], list[dict]]:
+    """Walk `<wiki_path>/data/char_v3/extended_char_*.txt` and seed one
+    `entity_type='npc'` row per page. The wiki stem becomes a surface
+    alias so resolvers can match `extended_char_zuo_jia` directly,
+    alongside the canonical `<名称>` and any `<其他名称>` aliases.
+
+    Operator collisions (`<名称>` is already an operator alias) and
+    curated collisions (`<名称>` matches a curated entity) drop the wiki
+    entry with a warning. Returns `(rows, warnings)` — same contract as
+    `build_curated_entities`.
+    """
+    rows: list[dict] = []
+    warnings: list[dict] = []
+    if wiki_path is None:
+        return rows, warnings
+    char_v3 = Path(wiki_path) / "data" / "char_v3"
+    if not char_v3.is_dir():
+        return rows, warnings
+    minted: set[str] = set(existing_ids)
+    for p in sorted(char_v3.glob("extended_char_*.txt")):
+        try:
+            text = p.read_text(encoding="utf-8")
+        except OSError as e:
+            warnings.append({"path": str(p), "reason": f"read failed: {e}"})
+            continue
+        wiki_id = _first_tag_body(text, "ID") or p.stem
+        name = _first_tag_body(text, "名称")
+        if not name:
+            warnings.append({"path": str(p), "reason": "missing <名称>"})
+            continue
+        if name in alias_to_char_ids:
+            warnings.append({
+                "name": name, "wiki_stem": wiki_id,
+                "reason": "matches operator alias — wiki entity dropped",
+            })
+            continue
+        if name in curated_names:
+            warnings.append({
+                "name": name, "wiki_stem": wiki_id,
+                "reason": "covered by curated entity — wiki entity dropped",
+            })
+            continue
+        eid = synthetic_entity_id(name)
+        if eid in minted:
+            warnings.append({
+                "name": name, "wiki_stem": wiki_id,
+                "reason": f"id collision on {eid}; existing entity wins",
+            })
+            continue
+        minted.add(eid)
+        aliases: list[str] = [name]
+        others = _first_tag_body(text, "其他名称") or ""
+        for line in others.splitlines():
+            a = line.strip()
+            if a and a not in aliases:
+                aliases.append(a)
+        if wiki_id and wiki_id not in aliases:
+            aliases.append(wiki_id)
+        rows.append(
+            {
+                "id": eid,
+                "name": name,
+                "entity_type": "npc",
+                "char_id": None,
+                "appellation": None,
+                "aliases": aliases,
+                "sources": ["auto_from_wiki"],
+                "wiki_stem": wiki_id,
+            }
+        )
+    return rows, warnings
+
+
 # --- auto-seeding from caller-supplied unresolved map ----------------
 
 
@@ -262,15 +368,29 @@ def build_auto_seeded_entities(
     unresolved: dict[str, list[str]],
     curated_names: set[str],
     existing_ids: set[str],
-) -> list[dict]:
+    *,
+    min_event_count: int = 1,
+) -> tuple[list[dict], list[dict]]:
     """Promote each unresolved-name to an `entity_type="unknown"` entry,
     *unless* curation already covers it. `existing_ids` is consulted but
     not mutated — local de-dup tracks new auto-seed ids so two unresolved
-    names that hash to the same `ent_<6hex>` don't both land."""
+    names that hash to the same `ent_<6hex>` don't both land.
+
+    `min_event_count` (default 1, preserves prior behavior) drops names
+    that appear in fewer than N events. Filtered names are returned in
+    the second tuple slot so the build report can surface them; they
+    are *not* persisted to `entities.jsonl`. Pass 2+ to suppress one-off
+    mentions; the curator can still hand-add them via curation if a
+    later pass shows they matter.
+    """
     rows: list[dict] = []
+    filtered: list[dict] = []
     minted: set[str] = set()
     for name, evids in unresolved.items():
         if name in curated_names:
+            continue
+        if len(evids) < min_event_count:
+            filtered.append({"name": name, "event_count": len(evids)})
             continue
         eid = synthetic_entity_id(name)
         if eid in existing_ids or eid in minted:
@@ -293,7 +413,7 @@ def build_auto_seeded_entities(
                 "first_event_ids": evids[:5],
             }
         )
-    return rows
+    return rows, filtered
 
 
 # --- top-level builder + I/O ------------------------------------------
@@ -307,6 +427,8 @@ def build_entities(
     ambiguous_canonicals: set[str] | None = None,
     curated_entities_path: Path | None = None,
     unresolved_summary_names: dict[str, list[str]] | None = None,
+    wiki_path: Path | None = None,
+    min_event_count: int = 1,
 ) -> dict:
     """Build the full entity list. Returns a summary dict with the
     sorted `entities` plus counts/errors/warnings for the build report.
@@ -316,6 +438,15 @@ def build_entities(
     Pass `invert_unresolved_by_event(...)` over the dict already
     returned by `participants.build_char_to_events_summary` — that's
     cheaper than re-walking `kb/summaries/`.
+
+    `wiki_path` (default: none) points at `arknights_lore_wiki/` so
+    `build_extended_char_entities` can seed one `entity_type='npc'`
+    row per `extended_char_*.txt` page. Absent → tier C is skipped and
+    NPC wiki pages remain unresolvable by name.
+
+    `min_event_count` (default 1) gates `build_auto_seeded_entities`.
+    Pass 2+ to drop one-off `<关键人物>` mentions from the discovered
+    tier; filtered count surfaces in `auto_seed_filtered_count`.
 
     Sort order: operators first (by `char_id`), then non-operators by
     id. Stable across rebuilds since ids are deterministic."""
@@ -340,10 +471,31 @@ def build_entities(
         existing_ids.add(r["id"])
 
     curated_names = {r["name"] for r in curated_rows}
-    auto_rows = build_auto_seeded_entities(unresolved, curated_names, existing_ids)
+
+    # Tier C — wiki-only NPC pages. Curated entries with the same name
+    # win, so build curated first and pass `curated_names` in.
+    wiki_rows, wiki_warnings = build_extended_char_entities(
+        wiki_path,
+        alias_to_char_ids=alias_to_char_ids,
+        curated_names=curated_names,
+        existing_ids=existing_ids,
+    )
+    for r in wiki_rows:
+        existing_ids.add(r["id"])
+
+    # Tier D — unresolved <关键人物> names. Wiki seeds already claimed
+    # whatever ids they hash to; auto-seed respects both curated names
+    # and (via existing_ids) tier-C ids.
+    wiki_names = {r["name"] for r in wiki_rows}
+    auto_rows, auto_filtered = build_auto_seeded_entities(
+        unresolved,
+        curated_names | wiki_names,
+        existing_ids,
+        min_event_count=min_event_count,
+    )
 
     entities = sorted(
-        operator_rows + curated_rows + auto_rows,
+        operator_rows + curated_rows + wiki_rows + auto_rows,
         key=lambda r: (0 if r["entity_type"] == "operator" else 1, r["id"]),
     )
 
@@ -351,9 +503,13 @@ def build_entities(
         "entities": entities,
         "operator_count": len(operator_rows),
         "curated_count": len(curated_rows),
+        "extended_char_count": len(wiki_rows),
         "auto_seeded_count": len(auto_rows),
+        "auto_seed_filtered_count": len(auto_filtered),
+        "auto_seed_filtered": auto_filtered,
         "curated_errors": curated_errors,
         "curated_warnings": curated_warnings,
+        "extended_char_warnings": wiki_warnings,
         "unresolved_summary_name_count": len(unresolved),
     }
 

@@ -205,6 +205,37 @@ CLAIM=$(jq -r '.shared_named_entity_drift[0].suggested_source_pack.claim' /tmp/p
 
 When a user asks "audit `<wiki path>`", invoke the skill — it walks the six steps with three gates so no LLM call slips through without confirmation. See `.claude/skills/audit-wiki-page/SKILL.md`. The skill is the production path; running the recipes by hand is for spot-checks or building intuition about a specific failure mode.
 
+### Recipe 5 — Free-form name lookup (`kb.lookup`)
+
+When you want to know what the KB has on a character but don't have an
+id handy — or the user mentioned a non-operator by name — the read-path
+CLI is the fastest way in. No LLM call; no `--char-id` needed.
+
+```bash
+.venv/bin/python -m scripts.kb.lookup 作家 --md         # tier-C NPC, markdown
+.venv/bin/python -m scripts.kb.lookup 博士 --md         # protagonist, markdown
+.venv/bin/python -m scripts.kb.lookup char_010_chen     # operator, JSON
+.venv/bin/python -m scripts.kb.lookup extended_char_zuo_jia  # by wiki stem
+```
+
+The CLI runs the resolver, builds a source pack, and prints it. The
+output carries entity metadata (id, type, aliases), every appearance,
+any curated dossier sections, and overlap-ranked candidate stages
+(without `--claim`, "overlap" is 0 and ranking falls back to
+appearance order; with `--claim` the ranker scores by literal overlap).
+
+Three exit codes worth knowing:
+- `0` — resolved; pack on stdout.
+- `2` — **ambiguous**; candidate ids on stderr, no stdout. Pick one and
+  rerun with the explicit id.
+- non-zero non-2 — **missing**; the name isn't in the entity registry.
+  Either curate it (add to `entities_curated.jsonl`) or fall back to
+  `kb_query grep_text`.
+
+This pairs with `kb.audit_claim --name <name> --claim "..."` when you
+want to spend on an LLM verdict against the assembled pack — same
+resolver, same source pack, just adds the audit call on top.
+
 ## When to use which LLM backend
 
 - **Default (Gemini CLI):** cheap, long context, good at zh. Use for bulk summarization and audit work.

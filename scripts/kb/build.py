@@ -140,6 +140,17 @@ def main() -> int:
         ),
     )
     parser.add_argument(
+        "--min-event-count",
+        type=int,
+        default=1,
+        help=(
+            "Noise floor for tier-D discovered entities: drop "
+            "<关键人物> names that appear in fewer than N event "
+            "summaries. Default 1 keeps every mention (legacy "
+            "behavior); 2+ trims one-offs."
+        ),
+    )
+    parser.add_argument(
         "--curated-relations",
         default="",
         help=(
@@ -268,6 +279,16 @@ def main() -> int:
             print(f"kb_build: pruned {len(pruned_chars)} stale char dirs")
 
     print("kb_build: building indexes...")
+    # Resolve wiki_path the same way curated paths do — explicit flag
+    # wins, then keys.json. Used by the tier-C extended_char_* entity
+    # seeder; absent → tier C is skipped silently.
+    wiki_path_resolved = (
+        Path(args.wiki_path).expanduser() if args.wiki_path
+        else (
+            Path(try_get_value("lore_wiki_path")).expanduser()
+            if try_get_value("lore_wiki_path") else None
+        )
+    )
     summary = indexer.build_all_indexes(
         kb_root,
         curated_aliases_path=curated_path,
@@ -275,6 +296,8 @@ def main() -> int:
         curated_entities_path=curated_entities_path,
         relations_root=relations_root,
         curated_relations_path=curated_relations_path,
+        wiki_path=wiki_path_resolved,
+        min_event_count=args.min_event_count,
     )
 
     family_counts = {f: len(summary["events_by_family"].get(f, [])) for f in FAMILIES}
@@ -309,9 +332,12 @@ def main() -> int:
         "entity_count": summary["entity_count"],
         "entity_operator_count": summary["entity_operator_count"],
         "entity_curated_count": summary["entity_curated_count"],
+        "entity_extended_char_count": summary["entity_extended_char_count"],
         "entity_auto_seeded_count": summary["entity_auto_seeded_count"],
+        "entity_auto_seed_filtered_count": summary["entity_auto_seed_filtered_count"],
         "entity_curated_errors": summary["entity_curated_errors"],
         "entity_curated_warnings": summary["entity_curated_warnings"],
+        "entity_extended_char_warnings": summary["entity_extended_char_warnings"],
         "cooccurrence_pair_count": summary["cooccurrence_pair_count"],
         "cooccurrence_stage_total": summary["cooccurrence_stage_total"],
         "relations_root": str(relations_root) if relations_root else None,
@@ -360,8 +386,14 @@ def main() -> int:
         f"  entities: {summary['entity_count']} "
         f"(operators={summary['entity_operator_count']}, "
         f"curated={summary['entity_curated_count']}, "
+        f"extended_char={summary['entity_extended_char_count']}, "
         f"auto-seeded={summary['entity_auto_seeded_count']})"
     )
+    if summary["entity_auto_seed_filtered_count"]:
+        print(
+            f"  auto-seed filtered: {summary['entity_auto_seed_filtered_count']} "
+            f"name(s) below --min-event-count={args.min_event_count}"
+        )
     if summary["entity_curated_errors"]:
         print(
             f"  entity curated errors: {len(summary['entity_curated_errors'])} "
@@ -370,6 +402,11 @@ def main() -> int:
     if summary["entity_curated_warnings"]:
         print(
             f"  entity curated warnings: {len(summary['entity_curated_warnings'])} "
+            "(see manifest)"
+        )
+    if summary["entity_extended_char_warnings"]:
+        print(
+            f"  extended_char warnings: {len(summary['entity_extended_char_warnings'])} "
             "(see manifest)"
         )
     print(

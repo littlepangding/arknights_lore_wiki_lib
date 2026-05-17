@@ -31,6 +31,7 @@ import sys
 from pathlib import Path
 
 from libs.kb import paths, query, source_pack
+from scripts.kb._cli_common import resolve_name_or_exit
 
 
 def main() -> int:
@@ -39,7 +40,19 @@ def main() -> int:
     parser.add_argument(
         "--char-id",
         default="",
-        help="Anchor the pack to this operator (and its alters); optional.",
+        help="Anchor on this operator id (legacy; takes precedence).",
+    )
+    parser.add_argument(
+        "--entity-id",
+        default="",
+        help="Anchor on any entity id (operator char_*, ent_*, or "
+        "`extended_char_*` wiki stem).",
+    )
+    parser.add_argument(
+        "--name",
+        default="",
+        help="Free-form name/alias; resolved through the entity registry. "
+        "Exits 2 with candidates on ambiguity.",
     )
     parser.add_argument(
         "--citation",
@@ -71,6 +84,9 @@ def main() -> int:
         f"Defaults to ./{paths.SUMMARIES_DIRNAME}; ignored if absent.",
     )
     args = parser.parse_args()
+    anchor_count = sum(1 for x in (args.char_id, args.entity_id, args.name) if x)
+    if anchor_count > 1:
+        parser.error("at most one of --char-id / --entity-id / --name may be given.")
 
     kb_root = Path(args.kb_root) if args.kb_root else paths.default_kb_root()
     if not kb_root.is_dir():
@@ -85,10 +101,17 @@ def main() -> int:
         summaries_root = None
 
     kb = query.load_kb(kb_root, summaries_root)
+
+    char_id_arg: str | None = args.char_id or None
+    entity_id_arg: str | None = args.entity_id or None
+    if args.name and not (char_id_arg or entity_id_arg):
+        entity_id_arg = resolve_name_or_exit(args.name, kb, "kb_source_pack")
+
     pack = source_pack.build_source_pack(
         kb,
         claim=args.claim,
-        char_id=args.char_id or None,
+        char_id=char_id_arg,
+        entity_id=entity_id_arg,
         citation=args.citation or None,
         max_stages=args.max_stages,
         max_stage_chars=args.max_stage_chars,

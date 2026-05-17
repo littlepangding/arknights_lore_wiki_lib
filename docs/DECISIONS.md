@@ -537,3 +537,36 @@ The KB is now retrieval-ready end-to-end *modulo* a `kb_build.py` script (Phase 
 **Tests:** +9 across `tests/test_entities.py` (1: `protagonist` type round-trip through curation), `tests/test_participants.py` (4: entity-keyed summary builder — operator filter, ambiguous drop, stage-subsumes-event, empty-summaries-dir), `tests/test_query.py` (4: dossier section reader + entity_appearances + load_kb wiring). Suite 502 passing (up from 467), zero regressions, `kb_build` runs cleanly with `--curated-entities` against the live corpus (`entities: 3298 (operators=444, curated=1, auto-seeded=2853)`).
 
 **What's deliberately NOT done in this scope:** No `event_to_chars` augmentation (still operator-keyed; non-operator appearances are accessed via the new `entity_to_events_summary.json`). No `kb_voice_about` LLM bake (would require ~444 operator-voice extraction calls — "Full" option, deferred). No protagonist-typed treatment inside `card`/`cooccur`/`relations` query surfaces (operators-only by design; protagonist data lives in the dossier instead).
+
+### 2026-05-17 — V2 entity & grounding layer (four-tier model)
+
+**User intent:** While auditing the NPC pipeline, the user surfaced that `extended_char_*` wiki pages bypass claim grounding entirely (the `relation_navigation` pass short-circuits with `no_relation_bake_for_npc` and the source pack carries no handbook anchor). Asked for a plan, then expanded the ask: "we need to handle not only the extended_char_xxx, but also potentially free form name request." Locked the four-tier model — operator / curated NPC / wiki-only NPC / discovered name — and the strategy: unify all four behind one resolver and one tier-aware source pack rather than building a separate NPC-only audit path.
+
+**Outcome:** Three-commit branch `v2-entity-layer` (PR pending).
+
+**Commit 1 — entity registry expansion + name resolver:**
+- `build_extended_char_entities` walks `<wiki>/data/char_v3/extended_char_*.txt` and seeds one `entity_type='npc'` row per page; wiki stem recorded as a surface alias so resolvers match either `extended_char_zuo_jia` or `作家`. Operator/curated collisions surface as warnings. Live KB: +474 tier-C entities (11 collisions dropped: `Mantra`, `德米特里`, `博士`, etc.).
+- `build_auto_seeded_entities` gains `min_event_count` floor (default 1 = legacy; pass 2+ to drop one-off `<关键人物>` mentions). Filtered names ride the manifest.
+- `query.resolve_name(s)` — unified entry point returning `Resolved(entity_id, entity_type) | Ambiguous(candidates) | Missing(name)`. Single name-in entry point all downstream code calls.
+- New on-disk index `kb/data/indexes/name_to_entity_id.json` (4645 aliases) so external tools can resolve names without loading the full KB.
+
+**Commit 2 — tier-aware source pack:**
+- `build_source_pack` accepts an `entity_id` param. For operator entities (or `char_id=...`) the existing code path runs byte-identical. For non-operator entities, a dedicated branch builds a pack from `entity_to_events_summary` appearances, overlap-ranks candidate stages through the same `_materialize_stage` helper as operators, and loads curated dossier sections from `kb/curated/chars/<entity_id>/`.
+- SourcePack envelope gains six additive optional fields (`entity_id`, `entity_type`, `entity_name`, `entity_aliases`, `curated_dossier`, `entity_appearances`) so older JSON packs still deserialize.
+- Live verification: `作家` (`ent_dab856`, tier C) → 7 appearances, 3 ranked stages, 0 curated; `博士` (`ent_76be2e`, protagonist) → 28 appearances, 3 stages, 3 curated dossier sections.
+
+**Commit 3 — CLI surfaces + audit dispatch:**
+- New `scripts/kb/lookup.py` — `kb.lookup <name-or-id>` (free-form read path). JSON default, markdown via `--md`. Ambiguity exits 2 with candidates; missing exits 1.
+- `scripts/kb/audit_claim.py` and `scripts/kb/source_pack.py` accept `--entity-id` and `--name` alongside the legacy `--char-id`. Resolver runs on `--name`; ambiguous exits 2.
+- `scripts/kb/audit_wiki.py` resolves the wiki's `<ID>` through `resolve_name` before building the pack so NPC pages route through the tier-aware path instead of producing empty packs.
+- `libs/kb/audit_wiki.py:pass_relation_navigation` — the synthetic `no_relation_bake_for_npc` short-circuit is replaced with two granular info findings (`no_handbook` + `no_relations_bake`). Both surface to the report so the reader understands *why* the verdict context is thinner.
+
+**Tests:** 566 → 594 (+28). Operator audit on `char_010_chen` byte-identical (53 deterministic findings, 20 claims parsed) — confirmed via dry-run regression.
+
+**What's deliberately NOT done in this scope:**
+- **LLM-baked NPC relations** — no handbook to ground a bake against. A future bake would reuse stage appearances as input; that's a different prompt + cost profile.
+- **Alter consolidation** — chen / chen2 / chen3 as one logical record. The plan exposes `char_alters()` already; merging them is v3.
+- **Embedding-based name resolution** — literal + fuzzy is the v2 floor.
+- **POV-flattening detector** — orthogonal; tracked separately under Phase 6 v2 follow-ups.
+
+Full design lives in `docs/V2_ENTITY_PLAN.md`.

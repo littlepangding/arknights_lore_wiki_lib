@@ -34,6 +34,7 @@ from libs.kb import audit_claim as audit_claim_lib
 from libs.kb import paths, query, source_pack
 from libs.kb._io import serialize_for_json
 from libs.core.llm_clients import add_llm_args, build_client_from_args
+from scripts.kb._cli_common import resolve_name_or_exit
 
 
 def _build_pack_from_args(args: argparse.Namespace) -> source_pack.SourcePack:
@@ -46,10 +47,19 @@ def _build_pack_from_args(args: argparse.Namespace) -> source_pack.SourcePack:
     if summaries_root is not None and not summaries_root.is_dir():
         summaries_root = None
     kb = query.load_kb(kb_root, summaries_root)
+
+    # Anchor selection: --char-id > --entity-id > --name (resolver).
+    # The argparse layer rejects callers passing more than one anchor.
+    char_id_arg: str | None = args.char_id or None
+    entity_id_arg: str | None = args.entity_id or None
+    if args.name and not (char_id_arg or entity_id_arg):
+        entity_id_arg = resolve_name_or_exit(args.name, kb, "kb_audit_claim")
+
     return source_pack.build_source_pack(
         kb,
         claim=args.claim,
-        char_id=args.char_id or None,
+        char_id=char_id_arg,
+        entity_id=entity_id_arg,
         citation=args.citation or None,
         max_stages=args.max_stages,
         max_stage_chars=args.max_stage_chars,
@@ -61,7 +71,14 @@ def main() -> int:
 
     src = parser.add_argument_group("source pack (one of --claim or --pack-file)")
     src.add_argument("--claim", default="", help="The claim to ground.")
-    src.add_argument("--char-id", default="", help="Anchor char for the pack.")
+    src.add_argument("--char-id", default="",
+                     help="Anchor on this operator id (legacy; takes precedence).")
+    src.add_argument("--entity-id", default="",
+                     help="Anchor on any entity id (operator char_*, ent_*, "
+                     "or `extended_char_*` wiki stem).")
+    src.add_argument("--name", default="",
+                     help="Free-form name/alias; resolved through the entity "
+                     "registry. Exits 2 with candidates on ambiguity.")
     src.add_argument("--citation", default="", help="Raw wiki cite string.")
     src.add_argument("--pack-file", default="",
                      help="Path to a frozen source_pack JSON (alternative to "
@@ -86,6 +103,9 @@ def main() -> int:
         parser.error("--pack-file and --claim are mutually exclusive.")
     if not args.pack_file and not args.claim:
         parser.error("either --pack-file or --claim is required.")
+    anchor_count = sum(1 for x in (args.char_id, args.entity_id, args.name) if x)
+    if anchor_count > 1:
+        parser.error("at most one of --char-id / --entity-id / --name may be given.")
 
     if args.pack_file:
         raw = json.loads(Path(args.pack_file).read_text(encoding="utf-8"))

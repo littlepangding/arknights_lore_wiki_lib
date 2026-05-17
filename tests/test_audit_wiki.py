@@ -787,11 +787,13 @@ def test_pass_relation_navigation_bake_empty(small_kb: query.KB) -> None:
     assert codes == {"bake_missing"}
 
 
-def test_pass_relation_navigation_npc_emits_single_info(tmp_path: Path) -> None:
-    """P1-6: NPC pages (`extended_char_*`) have no relation bake; the
-    pass emits one synthetic info instead of flooding every
-    `<相关角色>` entry as `bake_missing`. Plan D found 14-16 spurious
-    `bake_missing` findings per NPC page."""
+def test_pass_relation_navigation_npc_emits_granular_infos(tmp_path: Path) -> None:
+    """P1-6 (v2): NPC pages (`extended_char_*`) have no game-data
+    handbook and no relation bake. v1 collapsed both into one synthetic
+    `no_relation_bake_for_npc`; v2 surfaces them as separate
+    `no_handbook` + `no_relations_bake` infos so the report explains
+    *why* the verdict context is thinner. Without this granularity the
+    `<相关角色>` block would flood as `bake_missing`."""
     kb_root = tmp_path / "kb"
     _write_event(kb_root, "act1", "X", [("ch01", "x")])
     _write_indexes(kb_root)
@@ -814,8 +816,10 @@ def test_pass_relation_navigation_npc_emits_single_info(tmp_path: Path) -> None:
     wiki = parse_wiki(Path("/x/extended_char_te_lei_xi_ya.txt"), wiki_text)
     findings = pass_relation_navigation(wiki, kb)
     codes = {f.code for f in findings}
-    assert codes == {"no_relation_bake_for_npc"}
-    assert len(findings) == 1
+    assert codes == {"no_handbook", "no_relations_bake"}
+    assert all(f.severity == "info" for f in findings)
+    # `<相关角色>` flooding is still prevented — no per-name bake_missing.
+    assert "bake_missing" not in codes
 
 
 def test_pass_relation_navigation_reverse_direction_drops_self_edge(tmp_path: Path) -> None:

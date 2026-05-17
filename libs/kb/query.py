@@ -176,6 +176,35 @@ class MissingEntity:
 EntityResolution = ResolvedEntity | AmbiguousEntity | MissingEntity
 
 
+# Unified name resolver — fan-out over operators, curated entities,
+# wiki-only NPCs, and discovered names. Single entry point for any code
+# that wants to accept a free-form name. Distinct from `resolve_entity`
+# only in the resolved payload (carries `entity_type` so the caller can
+# branch on tier without re-looking-up the row).
+
+
+@dataclass(frozen=True)
+class ResolvedName:
+    entity_id: str
+    entity_type: str  # operator | npc | organization | location | group | protagonist | unknown
+    kind: Literal["resolved"] = "resolved"
+
+
+@dataclass(frozen=True)
+class AmbiguousName:
+    candidates: tuple[str, ...]
+    kind: Literal["ambiguous"] = "ambiguous"
+
+
+@dataclass(frozen=True)
+class MissingName:
+    name: str
+    kind: Literal["missing"] = "missing"
+
+
+NameResolution = ResolvedName | AmbiguousName | MissingName
+
+
 # Event resolver — same pattern, ranges over events.
 
 
@@ -880,6 +909,40 @@ def resolve_entity(kb: KB, name_or_alias: str) -> EntityResolution:
     if len(ids) == 1:
         return ResolvedEntity(entity_id=ids[0])
     return AmbiguousEntity(candidates=tuple(ids))
+
+
+def resolve_name(kb: KB, name_or_id: str) -> NameResolution:
+    """Unified resolver for any free-form name or id (operator char_id,
+    `ent_<6hex>`, wiki stem `extended_char_*`, surface name, alias).
+
+    Resolution order:
+      1. Direct entity_id hit (`char_002_amiya`, `ent_76be2e`).
+      2. Alias lookup against `entity_alias_to_ids` — this covers
+         operator names + appellations, curated NPC names + aliases,
+         tier-C wiki `<名称>` + `<其他名称>` + the `extended_char_*`
+         stem, and tier-D discovered `<关键人物>` surface names.
+
+    Returned `Resolved` payload carries `entity_type` so the caller can
+    branch on tier (operator → handbook pack; npc/organization/etc →
+    dossier pack; unknown → appearances-only pack) without a second
+    `get_entity` lookup.
+    """
+    row = kb.entities_by_id.get(name_or_id)
+    if row is not None:
+        return ResolvedName(
+            entity_id=row["id"],
+            entity_type=row.get("entity_type", "unknown"),
+        )
+    ids = kb.entity_alias_to_ids.get(name_or_id, [])
+    if not ids:
+        return MissingName(name=name_or_id)
+    if len(ids) == 1:
+        row = kb.entities_by_id.get(ids[0]) or {}
+        return ResolvedName(
+            entity_id=ids[0],
+            entity_type=row.get("entity_type", "unknown"),
+        )
+    return AmbiguousName(candidates=tuple(ids))
 
 
 def list_entities(

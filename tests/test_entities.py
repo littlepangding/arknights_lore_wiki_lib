@@ -176,21 +176,23 @@ def test_build_curated_entities_honors_explicit_id():
 
 def test_build_auto_seeded_entities_promotes_unresolved():
     unresolved = {"上尉": ["act31side"], "黍": ["act31side"]}
-    rows = entities.build_auto_seeded_entities(
+    rows, filtered = entities.build_auto_seeded_entities(
         unresolved, curated_names=set(), existing_ids=set()
     )
     names = {r["name"] for r in rows}
     assert names == {"上尉", "黍"}
     assert all(r["entity_type"] == "unknown" for r in rows)
     assert all(r["sources"] == ["kb/summaries:<关键人物>"] for r in rows)
+    assert filtered == []
 
 
 def test_build_auto_seeded_skips_curated_names():
     unresolved = {"绩": ["act31side"]}
-    rows = entities.build_auto_seeded_entities(
+    rows, filtered = entities.build_auto_seeded_entities(
         unresolved, curated_names={"绩"}, existing_ids=set()
     )
     assert rows == []
+    assert filtered == []
 
 
 def test_build_auto_seeded_does_not_mutate_existing_ids():
@@ -199,6 +201,129 @@ def test_build_auto_seeded_does_not_mutate_existing_ids():
         {"绩": ["e1"]}, curated_names=set(), existing_ids=existing
     )
     assert existing == {"char_a"}
+
+
+def test_build_auto_seeded_min_event_count_filters_one_offs():
+    unresolved = {
+        "推过门的路人": ["e1"],          # 1 event — filtered out at floor 2
+        "出现两次的NPC": ["e1", "e2"],   # 2 events — kept
+        "出现三次的NPC": ["e1", "e2", "e3"],  # kept
+    }
+    rows, filtered = entities.build_auto_seeded_entities(
+        unresolved,
+        curated_names=set(),
+        existing_ids=set(),
+        min_event_count=2,
+    )
+    kept = {r["name"] for r in rows}
+    assert kept == {"出现两次的NPC", "出现三次的NPC"}
+    assert filtered == [{"name": "推过门的路人", "event_count": 1}]
+
+
+def test_build_auto_seeded_min_event_count_default_keeps_everything():
+    unresolved = {"路人甲": ["e1"]}
+    rows, filtered = entities.build_auto_seeded_entities(
+        unresolved, curated_names=set(), existing_ids=set()
+    )
+    assert {r["name"] for r in rows} == {"路人甲"}
+    assert filtered == []
+
+
+# --- extended_char wiki seed (tier C) ----------------------------------
+
+
+def _write_extended_char(wiki_path, stem, name, others=None):
+    char_v3 = wiki_path / "data" / "char_v3"
+    char_v3.mkdir(parents=True, exist_ok=True)
+    body = [f"<ID>{stem}</ID>", f"<名称>\n{name}\n</名称>"]
+    if others:
+        body.append("<其他名称>\n" + "\n".join(others) + "\n</其他名称>")
+    (char_v3 / f"{stem}.txt").write_text("\n\n".join(body), encoding="utf-8")
+
+
+def test_extended_char_seed_basic(tmp_path):
+    _write_extended_char(tmp_path, "extended_char_zuo_jia", "作家", others=["歌唱家"])
+    rows, warnings = entities.build_extended_char_entities(
+        tmp_path,
+        alias_to_char_ids={},
+        curated_names=set(),
+        existing_ids=set(),
+    )
+    assert warnings == []
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["name"] == "作家"
+    assert row["entity_type"] == "npc"
+    assert row["sources"] == ["auto_from_wiki"]
+    assert row["wiki_stem"] == "extended_char_zuo_jia"
+    # Wiki stem + alternate names + canonical name all surface as aliases.
+    assert set(row["aliases"]) >= {"作家", "歌唱家", "extended_char_zuo_jia"}
+    assert row["id"] == entities.synthetic_entity_id("作家")
+
+
+def test_extended_char_seed_drops_operator_collisions(tmp_path):
+    _write_extended_char(tmp_path, "extended_char_amiya_fake", "阿米娅")
+    rows, warnings = entities.build_extended_char_entities(
+        tmp_path,
+        alias_to_char_ids={"阿米娅": ["char_002_amiya"]},
+        curated_names=set(),
+        existing_ids=set(),
+    )
+    assert rows == []
+    assert any("operator alias" in w["reason"] for w in warnings)
+
+
+def test_extended_char_seed_drops_curated_collisions(tmp_path):
+    _write_extended_char(tmp_path, "extended_char_ji", "绩")
+    rows, warnings = entities.build_extended_char_entities(
+        tmp_path,
+        alias_to_char_ids={},
+        curated_names={"绩"},
+        existing_ids=set(),
+    )
+    assert rows == []
+    assert any("curated entity" in w["reason"] for w in warnings)
+
+
+def test_extended_char_seed_missing_dir_returns_empty(tmp_path):
+    rows, warnings = entities.build_extended_char_entities(
+        tmp_path,
+        alias_to_char_ids={},
+        curated_names=set(),
+        existing_ids=set(),
+    )
+    assert rows == []
+    assert warnings == []
+
+
+def test_extended_char_seed_none_wiki_path_returns_empty():
+    rows, warnings = entities.build_extended_char_entities(
+        None,
+        alias_to_char_ids={},
+        curated_names=set(),
+        existing_ids=set(),
+    )
+    assert rows == []
+    assert warnings == []
+
+
+def test_build_entities_integrates_extended_char(tmp_path):
+    """End-to-end: build_entities consumes a wiki_path and emits an
+    npc row sourced from auto_from_wiki, sorted after operators."""
+    cm = {"char_002_amiya": _mf("char_002_amiya", name="阿米娅", appellation="Amiya")}
+    _write_extended_char(tmp_path, "extended_char_zuo_jia", "作家")
+    summary = entities.build_entities(
+        cm,
+        alias_to_char_ids={"阿米娅": ["char_002_amiya"], "Amiya": ["char_002_amiya"]},
+        wiki_path=tmp_path,
+    )
+    assert summary["operator_count"] == 1
+    assert summary["extended_char_count"] == 1
+    by_name = {e["name"]: e for e in summary["entities"]}
+    assert by_name["作家"]["entity_type"] == "npc"
+    assert by_name["作家"]["sources"] == ["auto_from_wiki"]
+    # Operator-first sort order survives the new tier.
+    assert summary["entities"][0]["entity_type"] == "operator"
 
 
 def test_invert_unresolved_by_event():

@@ -262,6 +262,21 @@ def main() -> int:
         backend_label = backend
         model_label = args.model or client.default_model
 
+        # NPC pages (`extended_char_*`) carry the wiki stem as `<ID>`.
+        # The stem is registered as a surface alias on the tier-C entity
+        # row, so the resolver lifts it to an `ent_*` id and the source-
+        # pack builder takes the non-operator branch. Operators stay on
+        # the char_id path. Resolved once per page — the value is the
+        # same for every claim on the page.
+        resolved_anchor = query.resolve_name(kb, wiki.char_id)
+        if resolved_anchor.kind == "resolved":
+            anchor_kwargs = {"entity_id": resolved_anchor.entity_id}
+        else:
+            # Deterministic passes already flagged the underlying issue
+            # via tag_check / xref; fall back to the legacy char_id path
+            # so the LLM still gets *some* pack to ground against.
+            anchor_kwargs = {"char_id": wiki.char_id}
+
         audited = 0
         for c in claims:
             if audited >= args.max_claims:
@@ -272,15 +287,13 @@ def main() -> int:
                 })
                 continue
             # Build the pack lazily — only for claims we actually audit.
-            # A page with N claims and --max-claims K used to build N packs
-            # and discard N-K; now it builds K.
             pack = source_pack_lib.build_source_pack(
                 kb,
                 claim=c.prose,
-                char_id=wiki.char_id,
                 citation=c.citation,
                 max_stages=args.max_stages,
                 max_stage_chars=args.max_stage_chars,
+                **anchor_kwargs,
             )
             try:
                 v = audit_claim_lib.audit_claim(
