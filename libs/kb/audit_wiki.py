@@ -37,12 +37,25 @@ from typing import Literal, Optional
 from libs.bases import char_wiki_tags, extract_tagged_contents
 from libs.kb.query import (
     KB,
+    char_alters,
     event_chars,
     get_card,
     relations_for_entity,
+    resolve_entity,
     resolve_event,
     resolve_operator_name,
 )
+
+
+# Player-character / system-role names that resolve neither against
+# the operator nor the entity layer but should not produce
+# `unresolved_char` findings. 博士 is the doctor PC (one row per page
+# would otherwise flag this on every wiki page).
+XREF_NAME_ALLOWLIST: frozenset[str] = frozenset({
+    "博士",
+    "Doctor",
+    "doctor",
+})
 
 
 # --- finding shape ---------------------------------------------------
@@ -138,78 +151,123 @@ class ParsedClaim:
     citation: Optional[str]
 
 
-_NUMBERED_ITEM_RE = re.compile(r"^(?:\d+|[一二三四五六七八九十]+)[.、]\s*")
-_BULLET_ITEM_RE = re.compile(r"^[-*]\s+")
-# Tolerant block-split: either a `1.` / `1、` line, a `-` / `*` bullet, or a
-# blank line followed by a `>` block. We split on numbered lines and
-# group the following content with them.
+# Block-marker patterns. The wiki's claim sections are emitted in several
+# generator styles — these match any of them so `parse_claims` doesn't
+# silently parse zero claims on a page whose format differs from chen's.
+_NUMBERED_ITEM_RE = re.compile(r"^\s*(?:\d+|[一二三四五六七八九十]+)[.、]\s*")
+_BULLET_ITEM_RE = re.compile(r"^\s*[-*]\s+")
+# Standalone bold-prefixed line (`**title**`, `**title:**`, `**title（出自…）：**`).
+# Matches the bold prefix at the start of a line — used as a block marker
+# when the wiki generator wrote bold-heading + body-paragraph claims
+# (amiya, kalts, theresa) without any numbered/bullet wrapper.
+_BOLD_HEAD_RE = re.compile(r"^\s*\*\*[^*\n]+\*\*")
+# Tolerant `(出自:…)` matcher — both half- and full-width parens, optional
+# whitespace, both `:` variants.
 _CITATION_INLINE_RE = re.compile(
     r"[（(]\s*出自[：:\s]*([^）)]+?)\s*[）)]"
 )
-_TITLE_PREFIX_RE = re.compile(r"^\*{1,2}([^*\n]+?)\*{1,2}\s*[:：]\s*")
+# Trailing colon after the bold-prefix is optional — some generator
+# variants put the colon *inside* the bold (`**title：**`) and others put
+# it outside (`**title**：`); both should be recognised. Leading whitespace
+# tolerated so this works after a marker prefix is stripped from a line
+# that had leading indentation.
+_TITLE_PREFIX_RE = re.compile(r"^\s*\*{1,2}([^*\n]+?)\*{1,2}\s*[:：]?\s*")
+
+
+def _is_marker(line: str) -> bool:
+    return bool(
+        _NUMBERED_ITEM_RE.match(line)
+        or _BULLET_ITEM_RE.match(line)
+        or _BOLD_HEAD_RE.match(line)
+    )
 
 
 def parse_claims(text: str, *, section: str) -> list[ParsedClaim]:
     """Split `<剧情高光>` / `<战斗表现>` / `<trivia>` style sections into
-    individual claims. The grammar is informal; we split on numbered
-    items (`1.`, `2.`, …) at line start. Each item's body is everything
-    until the next numbered item (collecting any `>` blockquote and
-    inline `(出自:…)` along the way).
+    individual claims.
 
-    Sub-bullet behaviour is *section-conditional*. In `<战斗表现>` the
-    numbered parent is a category and each `-` line is its own claim
-    with its own citation, so we split. Elsewhere (`<剧情高光>` /
-    `<trivia>`) the `-` lines are continuation of the parent's narrative
-    and should not be split out — splitting there leaves the parent's
-    citation orphaned.
+    Three block-marker shapes are recognised, in this order per line:
+
+      1. `^\\s*\\d+[.、]` or `^\\s*[一二三…]+[.、]` — numbered item.
+      2. `^\\s*[-*]\\s+` — `-`/`*` bullet (any section; the generator's
+         actual output uses these in 剧情高光 and trivia too, not just
+         戰斗表現).
+      3. `^\\s*\\*\\*[^*]+\\*\\*` — standalone bold-prefix heading
+         (`**title (出自…)：**` or `**title**`) followed by body lines.
+
+    A block spans from one marker line to the next; pre-marker prose is
+    dropped (matches the prior behaviour where unflushed lines before
+    the first numbered item were skipped). When no markers fire at all,
+    fall back to blank-line splitting; if there are no blank lines
+    either, every non-empty line becomes its own claim (handles the
+    speaker-prefixed NPC format and the line-per-claim wiki style).
+
+    After block split, citation is extracted from anywhere in the block
+    (so `**title (出自X)：**body` puts the cite back into the right slot
+    even when it lived inside the bold prefix); then the title is
+    extracted from the citation-stripped body.
     """
     if not text:
         return []
     lines = text.splitlines()
-    blocks: list[tuple[Optional[int], list[str]]] = []
-    current: list[str] = []
-    current_idx: Optional[int] = None
-    split_sub_bullets = section == "战斗表现"
 
-    def _flush() -> None:
+    marker_indices: list[int] = [i for i, ln in enumerate(lines) if _is_marker(ln)]
+
+    if marker_indices:
+        blocks: list[list[str]] = []
+        for pos, start in enumerate(marker_indices):
+            end = marker_indices[pos + 1] if pos + 1 < len(marker_indices) else len(lines)
+            blocks.append(lines[start:end])
+    else:
+        blocks = []
+        current: list[str] = []
+        for ln in lines:
+            if ln.strip():
+                current.append(ln)
+            else:
+                if current:
+                    blocks.append(current)
+                    current = []
         if current:
-            blocks.append((current_idx, list(current)))
-
-    counter = 0
-    for line in lines:
-        m_num = _NUMBERED_ITEM_RE.match(line)
-        m_bul = (
-            _BULLET_ITEM_RE.match(line)
-            if split_sub_bullets and current_idx is not None
-            else None
-        )
-        if m_num:
-            _flush()
-            counter += 1
-            current_idx = counter
-            current = [line[m_num.end():]]
-        elif m_bul:
-            _flush()
-            counter += 1
-            current_idx = counter
-            current = [line[m_bul.end():]]
-        else:
-            current.append(line)
-    _flush()
+            blocks.append(current)
+        if len(blocks) <= 1:
+            # No marker, no blank lines — fall back to one claim per
+            # non-empty line. Matches the ifrit / extended-NPC styles.
+            blocks = [[ln] for ln in lines if ln.strip()]
 
     out: list[ParsedClaim] = []
-    for idx_in_block, raw_lines in blocks:
-        if idx_in_block is None:
-            continue
-        body = "\n".join(raw_lines).strip()
+    idx_counter = 0
+    for raw_lines in blocks:
+        first = raw_lines[0]
+        for re_pat in (_NUMBERED_ITEM_RE, _BULLET_ITEM_RE):
+            m = re_pat.match(first)
+            if m:
+                first = first[m.end():]
+                break
+        rest = raw_lines[1:]
+        body = first
+        if rest:
+            body = body + "\n" + "\n".join(rest)
+        body = body.strip()
         if not body:
             continue
-        title, prose_with_cite = _extract_title(body)
-        prose, citation = _extract_citation(prose_with_cite)
+
+        # Pull citation first (the cite may live anywhere in the block,
+        # including inside the bold prefix on amiya-style claims); then
+        # peel the bold-prefix title from what remains.
+        prose_no_cite, citation = _extract_citation(body)
+        title, prose = _extract_title(prose_no_cite)
+        if title:
+            # Generator variants sometimes write the colon inside the
+            # bold (`**X：**`) instead of outside; the captured title
+            # carries it. Strip so the audit prompt isn't biased.
+            title = title.rstrip("：:").strip() or None
+
+        idx_counter += 1
         out.append(
             ParsedClaim(
                 section=section,
-                idx=idx_in_block,
+                idx=idx_counter,
                 title=title,
                 prose=prose.strip(),
                 citation=citation,
@@ -266,49 +324,101 @@ def pass_tags(wiki: ParsedWiki) -> list[Finding]:
 # --- pass: xref --------------------------------------------------
 
 
+def _xref_resolve_char(kb: KB, name: str) -> tuple[str, Optional[dict]]:
+    """Resolver chain for `<相关角色>` lookups. Returns
+    `(status, detail)` where status ∈ {"resolved","ambiguous","missing"}:
+
+      1. operator-name index — base + alter + curated alias hits.
+      2. entity layer — curated NPCs + auto-seeded unknowns
+         (`绩` / `颉` / 浮士德 / 凯尔希 / ...).
+      3. allowlist — system names like `博士` / `Doctor`.
+
+    `ambiguous` short-circuits — the curator needs to disambiguate
+    regardless of which layer raised it. `missing` is only emitted when
+    every layer in the chain comes back empty.
+    """
+    if name in XREF_NAME_ALLOWLIST:
+        return "resolved", {"layer": "allowlist", "name": name}
+    op = resolve_operator_name(kb, name)
+    if op.kind == "resolved":
+        return "resolved", {"layer": "operator", "char_id": op.char_id}
+    if op.kind == "ambiguous":
+        return "ambiguous", {"layer": "operator", "candidates": list(op.candidates)}
+    ent = resolve_entity(kb, name)
+    if ent.kind == "resolved":
+        return "resolved", {"layer": "entity", "entity_id": ent.entity_id}
+    if ent.kind == "ambiguous":
+        return "ambiguous", {"layer": "entity", "candidates": list(ent.candidates)}
+    return "missing", None
+
+
 def pass_xref(wiki: ParsedWiki, kb: KB) -> list[Finding]:
     """`<相关角色>` names must resolve as operators (or named entities);
     `<相关活动>` names must resolve as events. Unresolved → finding so
     the curator can either fix the wiki or add an alias.
 
     The `<相关角色>` and `<相关活动>` sections list one entity per line,
-    typically `名称：描述`. We split on `：` / `:` and take the prefix."""
+    typically `名称：描述`. We split on `：` / `:` and take the prefix.
+    Name resolution chains operator → entity → allowlist; see
+    `_xref_resolve_char` for the layered logic — names like `博士`
+    and curated NPCs (`特蕾西娅`, `塔露拉`) that don't sit in the
+    operator table still resolve via the later layers.
+    """
     findings: list[Finding] = []
     for line in wiki.bulleted.get("相关角色", []):
-        name = line.split("：", 1)[0].split(":", 1)[0].strip()
-        if not name:
-            continue
-        res = resolve_operator_name(kb, name)
-        if res.kind == "ambiguous":
-            findings.append(Finding(
-                pass_name="xref", severity="warn", code="ambiguous_char",
-                message=f"`{name}` resolves to multiple operators",
-                detail={"name": name, "candidates": list(res.candidates)},
-            ))
-        elif res.kind == "missing":
-            findings.append(Finding(
-                pass_name="xref", severity="warn", code="unresolved_char",
-                message=f"`{name}` does not resolve to a known operator",
-                detail={"name": name},
-            ))
+        for name in _split_related_names(line):
+            status, detail = _xref_resolve_char(kb, name)
+            if status == "ambiguous" and detail is not None:
+                findings.append(Finding(
+                    pass_name="xref", severity="warn", code="ambiguous_char",
+                    message=f"`{name}` resolves to multiple candidates",
+                    detail={"name": name, **detail},
+                ))
+            elif status == "missing":
+                findings.append(Finding(
+                    pass_name="xref", severity="warn", code="unresolved_char",
+                    message=f"`{name}` does not resolve to a known operator or entity",
+                    detail={"name": name},
+                ))
     for line in wiki.bulleted.get("相关活动", []):
-        name = line.split("：", 1)[0].split(":", 1)[0].strip()
-        if not name:
-            continue
-        res = resolve_event(kb, name)
-        if res.kind == "missing":
-            findings.append(Finding(
-                pass_name="xref", severity="warn", code="unresolved_event",
-                message=f"`{name}` does not resolve to a known event",
-                detail={"name": name},
-            ))
-        elif res.kind == "ambiguous":
-            findings.append(Finding(
-                pass_name="xref", severity="warn", code="ambiguous_event",
-                message=f"`{name}` matches multiple events",
-                detail={"name": name, "candidates": list(res.candidates)},
-            ))
+        for name in _split_related_names(line):
+            res = resolve_event(kb, name)
+            if res.kind == "missing":
+                findings.append(Finding(
+                    pass_name="xref", severity="warn", code="unresolved_event",
+                    message=f"`{name}` does not resolve to a known event",
+                    detail={"name": name},
+                ))
+            elif res.kind == "ambiguous":
+                findings.append(Finding(
+                    pass_name="xref", severity="warn", code="ambiguous_event",
+                    message=f"`{name}` matches multiple events",
+                    detail={"name": name, "candidates": list(res.candidates)},
+                ))
     return findings
+
+
+_CJK_RE = re.compile(r"[一-鿿]")
+
+
+def _name_mentioned(display: str, haystack: str) -> bool:
+    """Does the wiki haystack mention `display` *as a name*?
+    For multi-char names (≥2 CJK chars) a raw substring check is safe —
+    Chinese 2-grams collide too rarely with body prose to matter.
+
+    For single-CJK-char names (`年`, `初`) a raw substring would match
+    inside common words like `今年`, `年轻`, `年龄`, suppressing real
+    omissions. Require a non-CJK boundary on at least one side so the
+    char only matches when it stands alone (line start, bullet, comma,
+    space, quote, ASCII punctuation, etc.)."""
+    if not display:
+        return False
+    if len(display) == 1 and _CJK_RE.match(display):
+        pattern = re.compile(
+            rf"(^|[^一-鿿]){re.escape(display)}([^一-鿿]|$)"
+        )
+        return pattern.search(haystack) is not None
+    return display in haystack
 
 
 def _bulleted_lines(body: str) -> list[str]:
@@ -325,57 +435,151 @@ def _bulleted_lines(body: str) -> list[str]:
     return out
 
 
+def _split_related_names(line: str) -> list[str]:
+    """One `<相关活动>` / `<相关角色>` line may pack several entities the
+    wiki collapsed into a single bullet (`A/B/C：shared description`).
+    Returns each name, stripped. Splits on `/` *outside* quoted-name
+    brackets so `《墟：遗祸》/序章` keeps `墟：遗祸` intact. The colon
+    separating name(s) from prose is also bracket-aware."""
+    head = line
+    depth = 0
+    cut = -1
+    for i, ch in enumerate(line):
+        if ch in "《「『〈":
+            depth += 1
+        elif ch in "》」』〉":
+            depth = max(0, depth - 1)
+        elif depth == 0 and ch in "：:":
+            cut = i
+            break
+    if cut >= 0:
+        head = line[:cut]
+    parts: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    for ch in head:
+        if ch in "《「『〈":
+            depth += 1
+            buf.append(ch)
+        elif ch in "》」』〉":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+        elif depth == 0 and ch == "/":
+            piece = "".join(buf).strip()
+            if piece:
+                parts.append(piece)
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
 # --- pass: entity_diff -----------------------------------------
+
+
+# Speaker-line thresholds. `WARN` is the high-confidence band where a
+# missing co-speaker is almost always a real omission; `INFO` is the
+# mid-band where the curator may have chosen not to mention them;
+# below `INFO`, suppressed.
+ENTITY_DIFF_MIN_LINES_WARN = 10
+ENTITY_DIFF_MIN_LINES_INFO = 3
+
+# When the target's max-lines in any single stage falls below this, the
+# event is a *cameo for the target* — co-speaker omissions there are
+# intentional curation, not bugs. A target with only deterministic /
+# storyset rows (no participant line counts) bypasses this gate — the
+# storyset link itself is curation.
+ENTITY_DIFF_CAMEO_TARGET_LINES = 5
 
 
 def pass_entity_diff(wiki: ParsedWiki, kb: KB) -> list[Finding]:
     """Compare the cast the wiki names vs the cast the source events
     actually feature.
 
-    For every event in `<相关活动>` we resolve to an event_id, pull
-    `event_chars` at `named` tier, and check whether each prominent
-    char (other than the wiki's subject) is mentioned anywhere in the
-    page. A speaker-tier char missing from `<相关角色>` and the body
-    text is a likely omission (the 黑蓑 / `main_6` failure mode)."""
+    For every event in `<相关活动>` resolve to an event_id; then narrow
+    the speaker pool to the stages the target char (or any alter)
+    actually speaks in. For each surviving co-speaker, flag as `warn`
+    when its max-lines-in-one-stage clears
+    `ENTITY_DIFF_MIN_LINES_WARN`, `info` down to
+    `ENTITY_DIFF_MIN_LINES_INFO`, and suppress below.
+
+    Stage scoping prevents the anthology-flood: anthology events emit
+    every vignette's cast in `event_chars`, but the target only
+    appeared in one — so unscoped audits previously flagged every
+    other vignette's speakers. Cameo events (target's max-lines below
+    `ENTITY_DIFF_CAMEO_TARGET_LINES`) are skipped entirely.
+    """
     findings: list[Finding] = []
     if not wiki.char_id:
         return findings
     related_events = []
     for line in wiki.bulleted.get("相关活动", []):
-        name = line.split("：", 1)[0].split(":", 1)[0].strip()
-        if not name:
-            continue
-        res = resolve_event(kb, name)
-        if res.kind == "resolved":
-            related_events.append((name, res.event_id))
+        for name in _split_related_names(line):
+            res = resolve_event(kb, name)
+            if res.kind == "resolved":
+                related_events.append((name, res.event_id))
 
-    # Dedup by (char_id, event_id) — `event_chars` returns one row per
-    # stage where the char speaks, but the finding is event-scoped:
-    # "this prominent speaker in event X is missing from the page."
-    # Keep the *highest-speaker-count* row so the report can show how
-    # prominent the omission is.
+    family_ids: set[str] = {wiki.char_id}
+    for c in char_alters(kb, wiki.char_id):
+        family_ids.add(c.char_id)
+
     seen: dict[tuple[str, str], tuple[int, str, str]] = {}
     for ev_name, eid in related_events:
+        # Single traversal of event_chars, bucketed by stage_idx. The
+        # earlier shape did one pass to compute target_stages + then a
+        # `stage_chars` call per target stage (which internally re-walks
+        # event_chars), so the per-event cost was O(|stages| · |chars|).
+        target_stages: set[int] = set()
+        target_participant_max_lines: Optional[int] = None
+        by_stage: dict[int, list] = {}
         for a in event_chars(kb, eid, min_tier="speaker"):
-            if a.char_id == wiki.char_id:
-                continue
-            mf = kb.char_manifests.get(a.char_id)
-            if mf is None:
-                continue
-            display = mf.get("name") or a.char_id
-            if display and display in wiki.haystack:
-                continue
-            key = (a.char_id, eid)
-            lines = a.spoke_lines or 0
-            prev = seen.get(key)
-            if prev is None or lines > prev[0]:
-                seen[key] = (lines, display, ev_name)
+            if a.stage_idx is not None:
+                by_stage.setdefault(a.stage_idx, []).append(a)
+            if a.char_id in family_ids:
+                if a.stage_idx is not None:
+                    target_stages.add(a.stage_idx)
+                if a.source == "participant":
+                    tml = a.spoke_lines or 0
+                    if target_participant_max_lines is None or tml > target_participant_max_lines:
+                        target_participant_max_lines = tml
+        if not target_stages:
+            continue
+        if (
+            target_participant_max_lines is not None
+            and target_participant_max_lines < ENTITY_DIFF_CAMEO_TARGET_LINES
+        ):
+            continue
+
+        for sidx in target_stages:
+            for a in by_stage.get(sidx, []):
+                if a.char_id in family_ids:
+                    continue
+                mf = kb.char_manifests.get(a.char_id)
+                if mf is None:
+                    continue
+                display = mf.get("name") or a.char_id
+                if display and _name_mentioned(display, wiki.haystack):
+                    continue
+                key = (a.char_id, eid)
+                lines = a.spoke_lines or 0
+                prev = seen.get(key)
+                if prev is None or lines > prev[0]:
+                    seen[key] = (lines, display, ev_name)
 
     for (cid, eid), (lines, display, ev_name) in sorted(
         seen.items(), key=lambda kv: (-kv[1][0], kv[0])
     ):
+        if lines >= ENTITY_DIFF_MIN_LINES_WARN:
+            severity: Severity = "warn"
+        elif lines >= ENTITY_DIFF_MIN_LINES_INFO:
+            severity = "info"
+        else:
+            continue
         findings.append(Finding(
-            pass_name="entity_diff", severity="warn",
+            pass_name="entity_diff", severity=severity,
             code="page_omits_source_speaker",
             message=(
                 f"`{display}` is a speaker (≥{lines} lines) in {eid} "
@@ -451,21 +655,62 @@ def pass_relation_navigation(wiki: ParsedWiki, kb: KB) -> list[Finding]:
     findings: list[Finding] = []
     if not wiki.char_id:
         return findings
-    page_names: set[str] = {
-        line.split("：", 1)[0].split(":", 1)[0].strip()
-        for line in wiki.bulleted.get("相关角色", [])
-    }
+    page_names: set[str] = set()
+    for line in wiki.bulleted.get("相关角色", []):
+        for name in _split_related_names(line):
+            page_names.add(name)
     page_names.discard("")
+
+    # NPC pages (`extended_char_*`) have no relation bake — every
+    # `<相关角色>` entry would surface as `bake_missing`. Emit one
+    # synthetic info instead of flooding.
+    if wiki.char_id.startswith("extended_char_"):
+        findings.append(Finding(
+            pass_name="relation_navigation", severity="info",
+            code="no_relation_bake_for_npc",
+            message="NPC page; relation bake is not populated for non-playable chars",
+            detail={"char_id": wiki.char_id},
+        ))
+        return findings
+
+    # Pick the "other" endpoint of each edge: reverse-direction rows
+    # where the page's char_id is `tail` would otherwise expose the
+    # page's own display name as a missing edge. Known aliases are
+    # also filtered (Kal'tsit's historical `AMa-10` handle would
+    # otherwise self-leak).
+    self_mf = kb.char_manifests.get(wiki.char_id) or {}
+    self_display = (self_mf.get("name") or "").strip()
+    self_aliases = {a for a in (self_mf.get("aliases") or []) if a}
+    self_aliases.add(self_display)
+    self_aliases.discard("")
 
     bake_rows = relations_for_entity(kb, wiki.char_id)
     bake_tail_names: set[str] = set()
     for r in bake_rows:
-        n = r.get("tail_name")
-        if n:
-            bake_tail_names.add(n)
+        if r.get("tail") == wiki.char_id:
+            # reverse-direction row — the "other" endpoint is the head.
+            other_id = r.get("head") or ""
+            other_name = (kb.char_manifests.get(other_id) or {}).get("name")
+        else:
+            other_id = r.get("tail") or ""
+            other_name = r.get("tail_name")
+        if not other_name:
+            continue
+        if other_name in self_aliases:
+            continue
+        # Only surface page_missing leads when the bake's other endpoint
+        # is a playable operator (`char_*`). Entity-layer tails
+        # (`ent_*`) include factions / titles / groups like `整合运动`,
+        # `雪怪小队`, `魔王` — the wiki's `<相关角色>` section is
+        # explicitly for *characters*, so flagging missing factions as
+        # `page_missing` is noise. Real NPC speakers still get caught
+        # by entity_diff's speaker-line gate.
+        if not other_id.startswith("char_"):
+            continue
+        bake_tail_names.add(other_name)
 
     # bake_missing — page asserts relations the bake doesn't reflect
-    for name in sorted(page_names - bake_tail_names):
+    for name in sorted(page_names - bake_tail_names - self_aliases):
         findings.append(Finding(
             pass_name="relation_navigation", severity="info",
             code="bake_missing",

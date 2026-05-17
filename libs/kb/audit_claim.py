@@ -15,13 +15,25 @@ anything outside the pack, and the recheck enforces it.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from typing import Callable, Literal, Optional
 
 from libs.bases import extract_tagged_contents
 from libs.kb.citations import QUOTE_PAIRS as _CITATION_QUOTE_PAIRS
 from libs.kb.source_pack import SourcePack
 from libs.llm_clients import LLMClient, query_with_validated_tags
+
+
+# Fuzzy-match threshold for the post-LLM evidence recheck. The exact
+# (normalised) substring match fires first; this fallback catches the
+# whitespace / punctuation / ellipsis drift the LLM commonly introduces
+# when re-quoting CJK prose.
+QUOTE_FUZZY_RATIO = 0.85
+# Below this length the fuzzy fallback is disabled — short fragments
+# match too readily under SequenceMatcher and would false-positive.
+QUOTE_FUZZY_MIN_LEN = 8
 
 
 # --- public types -----------------------------------------------------
@@ -167,29 +179,54 @@ def build_audit_prompt(pack: SourcePack) -> tuple[str, str]:
 # --- verdict parsing -------------------------------------------------
 
 
-_VERDICT_NORMALIZE = {
-    "有依据": "有依据",
-    "有": "有依据",
-    "支持": "有依据",
-    "无依据": "无依据",
-    "无": "无依据",
-    "不支持": "无依据",
-    "不确定": "不确定",
-    "待定": "不确定",
-    "未知": "不确定",
-}
+# Substring tokens, scanned in order. Uncertain wins first because
+# `不确定` would otherwise overlap with `不` → negation path. Negative
+# tokens are scanned next so `没有依据` / `不支持` map correctly before
+# `有依据` or `支持` can grab them.
+_UNCERTAIN_TOKENS = ("不确定", "待定", "未知", "无法判断", "不能判断")
+_NEGATIVE_TOKENS = (
+    "没有依据", "不具有依据", "不是有依据", "没依据", "无依据",
+    "不支持", "未支持",
+)
+_POSITIVE_TOKENS = ("有依据", "支持")
+# Any of these chars, paired with `依据` or `支持` later in the string,
+# flips a would-be positive verdict to negative — covers LLM phrasings
+# like `这条描述并不是有依据的` or `没有任何依据` where the negation and
+# the keyword are interleaved with prose.
+_NEGATION_CHARS = frozenset("没不未非绝")
 
 
 def _normalize_verdict(raw: str) -> Verdict:
     """Tolerate minor LLM drift on the verdict word — strip whitespace
-    + punctuation, then map. An unrecognized verdict surfaces as
-    `malformed` so the auditor knows the LLM didn't follow protocol."""
+    + punctuation, then scan token tables. Uncertain wins first; then
+    negative tokens (so `没有依据` doesn't fall into the `有依据` arm);
+    then positive tokens. A negation char anywhere preceding `依据` or
+    `支持` re-routes a positive hit to negative."""
     s = re.sub(r"[\s。,，.!！?？：:、；;]+", "", raw).strip()
-    if s in _VERDICT_NORMALIZE:
-        return _VERDICT_NORMALIZE[s]
-    for key, mapped in _VERDICT_NORMALIZE.items():
-        if s.startswith(key) or key in s:
-            return mapped
+    if not s:
+        return "malformed"
+    if any(tok in s for tok in _UNCERTAIN_TOKENS):
+        return "不确定"
+    if any(tok in s for tok in _NEGATIVE_TOKENS):
+        return "无依据"
+    has_negation = any(c in _NEGATION_CHARS for c in s)
+    for tok in _POSITIVE_TOKENS:
+        idx = s.find(tok)
+        if idx >= 0:
+            if any(c in _NEGATION_CHARS for c in s[:idx]):
+                return "无依据"
+            return "有依据"
+    if "依据" in s or "支持" in s:
+        # Bare 依据/支持 with a negation char anywhere is the LLM
+        # phrasing `…没有任何依据`, `没什么支持` — keyword without the
+        # canonical `有依据` form. Trust the negation.
+        if has_negation:
+            return "无依据"
+        return "有依据"
+    if "无" in s:
+        return "无依据"
+    if "有" in s and not has_negation:
+        return "有依据"
     return "malformed"
 
 
@@ -243,15 +280,98 @@ def _clean_quote(raw: str) -> Optional[str]:
     return s or None
 
 
+# Longest-key-first so `……` collapses to a single `...` before the
+# single-char `…` rule ever runs (otherwise `……` becomes `......` and
+# the LLM's `...` no longer substring-matches).
+_PUNCT_NORMALIZE: tuple[tuple[str, str], ...] = (
+    ("……", "..."),
+    ("──", "-"),
+    ("…", "..."),
+    ("，", ","), ("。", "."), ("：", ":"), ("；", ";"),
+    ("？", "?"), ("！", "!"),
+    ("（", "("), ("）", ")"),
+    ("「", '"'), ("」", '"'),
+    ("『", '"'), ("』", '"'),
+    ("‘", "'"), ("’", "'"), ("“", '"'), ("”", '"'),
+    ("—", "-"), ("–", "-"),
+    ("·", ""),
+    ("　", " "),
+    ("\xa0", " "),
+)
+
+# One regex disjunction across every key — `_PUNCT_RE.sub(...)` scans
+# the string once instead of running ~20 sequential `replace()` calls
+# (each a full-string scan). Longest first via the sort so `……` wins
+# over `…` regardless of dict ordering.
+_PUNCT_MAP: dict[str, str] = dict(_PUNCT_NORMALIZE)
+_PUNCT_RE: re.Pattern = re.compile(
+    "|".join(re.escape(k) for k in sorted(_PUNCT_MAP, key=len, reverse=True))
+)
+_DOT_RUN_RE: re.Pattern = re.compile(r"\.{3,}")
+_WHITESPACE_RE: re.Pattern = re.compile(r"\s+")
+
+
+def _normalize_for_match(text: str) -> str:
+    """Map full-width punctuation to half-width, drop all whitespace,
+    Unicode NFKC. Whitespace is removed rather than collapsed because
+    the LLM frequently inserts a space after Chinese punctuation that
+    the pack doesn't have.
+
+    NFKC runs *after* our explicit replacements because NFKC expands
+    `…` (U+2026) to three half-width dots — `……` would NFKC to
+    `......` (six dots) and no longer match the LLM's `...`. Collapsing
+    `……` → `...` first, then NFKC, keeps both sides aligned."""
+    if not text:
+        return ""
+    s = _PUNCT_RE.sub(lambda m: _PUNCT_MAP[m.group(0)], text)
+    s = unicodedata.normalize("NFKC", s)
+    s = _DOT_RUN_RE.sub("...", s)
+    s = _WHITESPACE_RE.sub("", s)
+    return s
+
+
+@dataclass(frozen=True)
+class _NormalizedBody:
+    """Per-body normalisation cached once per `_find_grounding` call.
+    The LLM verdict-recheck is the hot path; without this, every body
+    line is re-normalised three times (exact-line, whole-body, fuzzy
+    passes) per quote."""
+
+    raw_lines: tuple[str, ...]
+    norm_lines: tuple[str, ...]
+    norm_body: str
+
+
+def _prepare_body(text: str) -> _NormalizedBody:
+    raw_lines = tuple(text.splitlines())
+    norm_lines = tuple(_normalize_for_match(line) for line in raw_lines)
+    norm_body = _normalize_for_match(text)
+    return _NormalizedBody(raw_lines=raw_lines, norm_lines=norm_lines, norm_body=norm_body)
+
+
 def _find_grounding(pack: SourcePack, quote: str) -> Optional[GroundingCite]:
-    """Substring-search every pack body. The recheck is *exact* in CJK
-    (most claims are CJK-only); ASCII match is case-insensitive. The
-    returned `line_no` is the 1-indexed line in the chunk's `text` that
-    actually contains the quote — multi-line quotes pin to the first
-    line that overlaps."""
-    needle_lower = quote.lower() if any(c.isascii() and c.isalpha() for c in quote) else None
+    """Search every pack body for `quote`. Order per body: (1) normalised
+    exact substring on each line, (2) normalised exact substring on the
+    whole body (handles LLM-wrapped multi-line quotes), (3) fuzzy line
+    match (`SequenceMatcher >= QUOTE_FUZZY_RATIO`) when the quote is
+    long enough that fuzz won't false-positive. The returned `line_no`
+    is the 1-indexed line in the chunk's `text` that actually contains
+    the match."""
+    if not quote:
+        return None
+    norm_q = _normalize_for_match(quote)
+    needle = norm_q.lower() if any(c.isascii() and c.isalpha() for c in norm_q) else norm_q
+    needle_is_lower = needle != norm_q
+    if not needle:
+        return None
+    # Hoisted once per quote — `set_seq1` per body line reuses the
+    # quote's index instead of rebuilding it.
+    matcher = SequenceMatcher(autojunk=False, b=needle)
+
     for s in pack.candidate_stages:
-        hit = _line_containing(s.text, quote, needle_lower)
+        hit = _line_containing_normalized(
+            _prepare_body(s.text), needle, needle_is_lower, matcher,
+        )
         if hit is not None:
             line_no, line_text = hit
             return GroundingCite(
@@ -263,7 +383,9 @@ def _find_grounding(pack: SourcePack, quote: str) -> Optional[GroundingCite]:
                 line_text=line_text,
             )
     for h in pack.handbook:
-        hit = _line_containing(h.text, quote, needle_lower)
+        hit = _line_containing_normalized(
+            _prepare_body(h.text), needle, needle_is_lower, matcher,
+        )
         if hit is not None:
             line_no, line_text = hit
             return GroundingCite(
@@ -276,29 +398,47 @@ def _find_grounding(pack: SourcePack, quote: str) -> Optional[GroundingCite]:
     return None
 
 
-def _line_containing(
-    body: str, quote: str, needle_lower: Optional[str]
+def _line_containing_normalized(
+    body: _NormalizedBody,
+    needle: str,
+    needle_is_lower: bool,
+    matcher: SequenceMatcher,
 ) -> Optional[tuple[int, str]]:
-    """Linear scan: the first line of `body` that contains `quote`
-    (exact for CJK, case-insensitive lower for ASCII-bearing quotes)."""
-    if not quote:
-        return None
-    for i, line in enumerate(body.splitlines(), start=1):
-        haystack = line.lower() if needle_lower else line
-        needle = needle_lower or quote
+    """Scan a pre-normalised body for `needle`. Per-line exact match →
+    whole-body exact match → per-line fuzzy match. Returns
+    `(line_no, raw_line_text)` so the report shows the verbatim line."""
+    for i, norm_line in enumerate(body.norm_lines, start=1):
+        haystack = norm_line.lower() if needle_is_lower else norm_line
         if needle in haystack:
-            return i, line
-    # Fallback: the LLM may have wrapped a single line into a multi-line
-    # quote (or trimmed a leading `「`). Try the whole body as one string
-    # before declaring no-match.
-    body_h = body.lower() if needle_lower else body
-    needle_b = needle_lower or quote
-    if needle_b in body_h:
-        # Return the line where the match starts.
-        offset = body_h.index(needle_b)
-        line_no = body[:offset].count("\n") + 1
-        line_text = body.splitlines()[line_no - 1] if body else ""
-        return line_no, line_text
+            return i, body.raw_lines[i - 1]
+    norm_body = body.norm_body
+    body_hay = norm_body.lower() if needle_is_lower else norm_body
+    if needle in body_hay:
+        # The LLM wrapped a single source line into multi-line quoted
+        # form — pin to the first body line whose normalised form is
+        # a substring of the needle (or line 1 if we can't locate it).
+        for i, norm_line in enumerate(body.norm_lines, start=1):
+            haystack = norm_line.lower() if needle_is_lower else norm_line
+            if haystack and haystack in needle:
+                return i, body.raw_lines[i - 1]
+        return 1, (body.raw_lines[0] if body.raw_lines else "")
+    if len(needle) < QUOTE_FUZZY_MIN_LEN:
+        return None
+    best_ratio = 0.0
+    best_idx = -1
+    needle_len = len(needle)
+    len_ceiling = max(needle_len, 1) * 0.6
+    for i, norm_line in enumerate(body.norm_lines, start=1):
+        if not norm_line or abs(len(norm_line) - needle_len) > len_ceiling:
+            continue
+        a = norm_line.lower() if needle_is_lower else norm_line
+        matcher.set_seq1(a)
+        ratio = matcher.ratio()
+        if ratio > best_ratio:
+            best_ratio = ratio
+            best_idx = i
+    if best_ratio >= QUOTE_FUZZY_RATIO and best_idx >= 0:
+        return best_idx, body.raw_lines[best_idx - 1]
     return None
 
 

@@ -211,6 +211,24 @@ def test_parse_response_verdict_word_normalization() -> None:
     assert v.verdict == "有依据"
 
 
+def test_normalize_verdict_negative_phrasings() -> None:
+    """The LLM frequently writes `没有依据` / `不是有依据` / `没有任何依据`
+    instead of the canonical `无依据`. An earlier substring-scan
+    implementation inverted these to `有依据`."""
+    f = audit_claim._normalize_verdict
+    assert f("没有依据") == "无依据"
+    assert f("不是有依据") == "无依据"
+    assert f("不具有依据") == "无依据"
+    assert f("没有任何依据") == "无依据"
+    assert f("这条描述并不是有依据的") == "无依据"
+    assert f("片段中没有任何对此的描述，因此无依据。") == "无依据"
+    assert f("未支持") == "无依据"
+    # Make sure the negation guard doesn't over-trigger on positive
+    # forms where the negation char is unrelated (`充` ≠ negation).
+    assert f("该描述有充分依据") == "有依据"
+    assert f("无法判断") == "不确定"
+
+
 def test_parse_response_malformed_verdict() -> None:
     pack = _make_pack()
     body = """<判断>
@@ -251,6 +269,55 @@ def test_parse_response_strips_curly_quotes() -> None:
     v = audit_claim.parse_response(pack, body)
     assert v.evidence_quote == "陈：恩怨两消。"
     assert v.quote_in_pack is True
+
+
+def test_grounding_normalises_full_width_punctuation() -> None:
+    """P2-5: pack has full-width punctuation; LLM re-quotes with the
+    half-width equivalent. The recheck normalises both sides so the
+    quote still grounds. Plan D shu had 9/10 verdicts misfire on this
+    class — see `tmp/audit/_fix_plan.md`."""
+    pack = _make_pack(stages=[(
+        "act99side", 0, "ch01",
+        "陈说道：「我已经没必要再瞒下去了。今天起，我们恩怨两消。」",
+    )])
+    body = """<判断>
+有依据
+</判断>
+
+<证据>
+"我已经没必要再瞒下去了."
+</证据>
+
+<说明>
+原文有此句。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.quote_in_pack is True
+    assert "quote_not_in_pack" not in v.parse_warnings
+
+
+def test_grounding_fuzzy_matches_minor_ellipsis_drift() -> None:
+    """P2-5: LLM re-renders `……` as `...` and pads a space — the exact
+    substring match would fail, but the fuzzy fallback locates the
+    legitimate quote and grounds it."""
+    pack = _make_pack(stages=[(
+        "act99side", 0, "ch01",
+        "他低声道：你给我看好了……死胖子，这些火不再听你的话乱来。",
+    )])
+    body = """<判断>
+有依据
+</判断>
+
+<证据>
+你给我看好了... 死胖子, 这些火不再听你的话乱来
+</证据>
+
+<说明>
+原文有此句。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.quote_in_pack is True
+    assert "quote_not_in_pack" not in v.parse_warnings
 
 
 def test_grounding_finds_quote_across_line_boundary() -> None:

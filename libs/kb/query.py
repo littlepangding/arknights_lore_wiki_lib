@@ -465,7 +465,7 @@ def _operator_slug_root(char_id: str) -> str | None:
     `char_<digits>_<slug>` shape (curated NPCs and `extended_char_<sha>`
     placeholders don't have an operator family)."""
     parts = char_id.split("_", 2)
-    if len(parts) < 3 or parts[0] != "char":
+    if len(parts) < 3 or parts[0] != "char" or not parts[1].isdigit():
         return None
     return _CHAR_ID_ALTER_SUFFIX.sub("", parts[2])
 

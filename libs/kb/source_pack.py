@@ -66,6 +66,13 @@ from libs.kb.query import (
 DEFAULT_MAX_STAGES = 3
 DEFAULT_MAX_STAGE_CHARS = 8000
 
+# Sections the source-pack bundles for grounding. Superset of
+# `paths.HANDBOOK_SECTIONS` (which the relation bake's source-hash keys
+# on, and must stay stable). Module text lives in its own section file;
+# excluding it would force `无依据` verdicts on module-resident claims
+# (chen3 `赤霄乃意志之剑`, surtr `钦天司时`, etc.).
+PACK_HANDBOOK_SECTIONS: tuple[str, ...] = paths.HANDBOOK_SECTIONS + ("modules",)
+
 
 # --- dataclasses (JSON-serializable via `to_json_dict`) ------------------
 
@@ -409,7 +416,23 @@ _KIND_SURFACE_TO_SECTION: dict[str, str] = {
     "干员语音": "voice",
     "干员资料": "profile",
     "干员招聘文本": "profile",
+    "干员模组": "modules",
+    "模组": "modules",
 }
+
+
+@dataclass(frozen=True)
+class CitationStageRef:
+    """One stage the citation resolution points at. `anchored=True` means
+    the cite named this exact stage (`event/stage_name`) and the selector
+    must include it regardless of overlap. `anchored=False` means the
+    cite resolved only to the parent event and this is one of its stages
+    — the selector overlap-ranks the coarse pool to pick which stages
+    survive instead of taking the first few in event order."""
+
+    event_id: str
+    stage_idx: int
+    anchored: bool
 
 
 def _resolve_citation(
@@ -418,14 +441,17 @@ def _resolve_citation(
     char_id: Optional[str],
     char_family: tuple[str, ...],
     unresolved: list[UnresolvedRef],
-) -> tuple[Optional[ClaimedSourceParse], list[tuple[str, int]], set[str]]:
+) -> tuple[Optional[ClaimedSourceParse], list[CitationStageRef], set[str]]:
     """Parse the wiki cite, resolve each hint to a concrete artifact.
 
     Returns `(claimed_source, citation_stages, citation_handbook_chars)`:
 
       * `claimed_source` carries every hint with its resolution status.
-      * `citation_stages` is a list of `(event_id, stage_idx)` pairs the
-        downstream stage selector should prioritize (Priority A).
+      * `citation_stages` is a list of `CitationStageRef`. Anchored refs
+        name a specific `(event_id, stage_idx)` and are always selected;
+        un-anchored refs come from coarse `（出自：活动剧情/X）` citations
+        that resolve to the whole event — the selector overlap-ranks
+        those before filling the remaining budget.
       * `citation_handbook_chars` is char_ids whose handbook the pack
         should include because the cite pointed at one.
     """
@@ -437,7 +463,7 @@ def _resolve_citation(
         return ClaimedSourceParse(raw=citation, hints=()), [], set()
 
     resolved_hints: list[ResolvedHint] = []
-    citation_stages: list[tuple[str, int]] = []
+    citation_stages: list[CitationStageRef] = []
     citation_handbook_chars: set[str] = set()
 
     for h in hints:
@@ -451,12 +477,20 @@ def _resolve_citation(
             )
             continue
         if "event_id" in resolution and "stage_idx" in resolution:
-            citation_stages.append((resolution["event_id"], resolution["stage_idx"]))
+            citation_stages.append(CitationStageRef(
+                event_id=resolution["event_id"],
+                stage_idx=resolution["stage_idx"],
+                anchored=True,
+            ))
         elif "event_id" in resolution:
             ev = kb.event_manifests.get(resolution["event_id"])
             if ev:
                 for s in ev["stages"]:
-                    citation_stages.append((resolution["event_id"], s["idx"]))
+                    citation_stages.append(CitationStageRef(
+                        event_id=resolution["event_id"],
+                        stage_idx=s["idx"],
+                        anchored=False,
+                    ))
         if "char_id" in resolution:
             citation_handbook_chars.add(resolution["char_id"])
 
@@ -498,13 +532,29 @@ def _resolve_one_hint(
             if section:
                 row["section"] = section
             return row, None
+        # P2-1: a kind-only cite like `（出自：干员档案）` carries no
+        # explicit `name`, but when the pack already has a `char_id` in
+        # context the section *is* unambiguous — anchor to that char's
+        # bundle so the pack pulls the right handbook section instead of
+        # falling through to `char_section_no_anchor`.
+        if section and char_id:
+            return {"char_id": char_id, "section": section}, None
         return None, "char_section_no_anchor"
 
     if h.kind == "module":
         anchor = _pick_handbook_anchor(kb, char_id, char_family, h.name)
         if anchor:
-            return {"char_id": anchor, "kind": "module", "module_name": h.name}, None
-        return {"kind": "module", "module_name": h.name}, "no_char_anchor"
+            return {
+                "char_id": anchor,
+                "kind": "module",
+                "section": "modules",
+                "module_name": h.name,
+            }, None
+        return {
+            "kind": "module",
+            "section": "modules",
+            "module_name": h.name,
+        }, "no_char_anchor"
 
     if h.name:
         res = resolve_event(kb, h.name)
@@ -637,85 +687,152 @@ def _select_candidate_stages(
     kb: KB,
     claim: str,
     *,
-    citation_stages: list[tuple[str, int]],
+    citation_stages: list[CitationStageRef],
     char_id: Optional[str],
     char_family: tuple[str, ...],
     max_stages: int,
     max_stage_chars: int,
 ) -> tuple[StageRef, ...]:
-    """Two-pass selection:
+    """Three-pass selection:
 
-    Pass 1 (citation_stages, in order)
-        — every stage explicitly reached by the wiki cite, regardless
-          of literal overlap. The cite is the wiki author's claim about
-          source; we surface it even when overlap is zero so the LLM
-          can confirm or refute.
+    Pass 1 (anchored citation stages, in citation order)
+        — the cite resolved to a specific `(event_id, stage_idx)`. The
+          wiki author named this exact stage as the source; surface it
+          regardless of overlap so the LLM can confirm or refute.
 
-    Pass 2 (safe_appearances stages, by overlap)
-        — every stage where `char_id` / an alter is at speaker / storyset
-          / summary tier; sorted by literal-overlap score (descending).
-          Fills the remaining slots up to `max_stages`.
+    Pass 2 (coarse citation stages)
+        — the cite resolved to an event without an in-event anchor. If
+          the cited event has ≤ remaining budget stages we keep them
+          all; when there are more than fit, overlap-rank within the
+          cited event(s) and take top-K — first-N-in-event-order
+          truncation would drop late-chapter evidence (a multi-stage
+          event whose grounding stage is past stage 3).
+
+    Pass 3 (safe_appearances stages, overlap-ranked)
+        — fills the remaining slots with stages where `char_id` / an
+          alter is at speaker / storyset / summary tier, ranked by
+          literal overlap. Skips zero-overlap stages once we already
+          have grounding (those are navigation noise).
 
     A stage shows up at most once; `selected_via` carries every reason
-    it qualified ("claimed_source" + "safe_appearances" + … ). Final
-    sort order: citation rows first (regardless of overlap), then
-    higher-overlap rows — keeps the wiki author's stated source visible
-    even when a peripheral stage scored higher.
+    it qualified.
     """
     tokens = _claim_tokens(claim)
     pattern = _compile_token_pattern(tokens)
 
     selected: dict[tuple[str, int], StageRef] = {}
+    deterministic_keys = _deterministic_stage_keys(kb, char_id, char_family)
 
-    for eid, sidx in citation_stages:
-        if (eid, sidx) in selected:
-            ref = selected[(eid, sidx)]
-            selected[(eid, sidx)] = _with_selected_via(ref, "claimed_source")
+    anchored = [r for r in citation_stages if r.anchored]
+    coarse = [r for r in citation_stages if not r.anchored]
+
+    for ref_row in anchored:
+        key = (ref_row.event_id, ref_row.stage_idx)
+        if key in selected:
+            selected[key] = _with_selected_via(selected[key], "citation_anchored")
             continue
         ref = _materialize_stage(
-            kb, eid, sidx, pattern, max_stage_chars, ("claimed_source",)
+            kb, ref_row.event_id, ref_row.stage_idx, pattern, max_stage_chars,
+            ("citation_anchored",),
         )
         if ref is not None:
-            selected[(eid, sidx)] = ref
+            selected[key] = ref
         if len(selected) >= max_stages:
             break
 
-    if len(selected) < max_stages:
-        pool: list[tuple[int, str, int]] = []
-        for eid, sidx in _safe_appearance_stages(kb, char_id, char_family):
-            if (eid, sidx) in selected:
-                continue
+    def _tags(root: str, key: tuple[str, int]) -> tuple[str, ...]:
+        return (root, "deterministic_edge") if key in deterministic_keys else (root,)
+
+    def _score_pool(keys: list[tuple[str, int]]) -> list[tuple[int, int, str, int]]:
+        out: list[tuple[int, int, str, int]] = []
+        for eid, sidx in keys:
             text = get_stage_text(kb, eid, sidx)
             if text is None:
                 continue
             score = _overlap_score(text, pattern)
-            pool.append((score, eid, sidx))
-        pool.sort(key=lambda r: (-r[0], r[1], r[2]))
-        for score, eid, sidx in pool:
+            det_bonus = 1 if (eid, sidx) in deterministic_keys else 0
+            out.append((score, det_bonus, eid, sidx))
+        out.sort(key=lambda r: (-r[0], -r[1], r[2], r[3]))
+        return out
+
+    if coarse and len(selected) < max_stages:
+        remaining = max_stages - len(selected)
+        coarse_keys: list[tuple[str, int]] = []
+        seen_coarse: set[tuple[str, int]] = set()
+        for r in coarse:
+            key = (r.event_id, r.stage_idx)
+            if key in selected or key in seen_coarse:
+                continue
+            seen_coarse.add(key)
+            coarse_keys.append(key)
+        # When all cited stages fit, keep them all — preserves legacy
+        # behaviour for short events. When they don't, overlap-rank so
+        # late-chapter evidence isn't lost to event-order truncation.
+        if len(coarse_keys) > remaining:
+            ranked = _score_pool(coarse_keys)
+            coarse_keys = [(eid, sidx) for _s, _d, eid, sidx in ranked[:remaining]]
+        for key in coarse_keys:
+            ref = _materialize_stage(
+                kb, key[0], key[1], pattern, max_stage_chars, _tags("citation_event", key),
+            )
+            if ref is not None:
+                selected[key] = ref
+            if len(selected) >= max_stages:
+                break
+
+    if len(selected) < max_stages:
+        appear_keys = [
+            k for k in _safe_appearance_stages(kb, char_id, char_family)
+            if k not in selected
+        ]
+        for score, _det, eid, sidx in _score_pool(appear_keys):
             if len(selected) >= max_stages:
                 break
             if score == 0 and len(selected) > 0:
-                # Don't fill with zero-overlap stages once we already have
-                # one — they're navigation noise. (If the citation alone
-                # gave us nothing, we'd still want one fallback; the
-                # initial-empty guard above covers that.)
                 break
+            key = (eid, sidx)
             ref = _materialize_stage(
-                kb, eid, sidx, pattern, max_stage_chars, ("safe_appearances",)
+                kb, eid, sidx, pattern, max_stage_chars, _tags("safe_appearances", key),
             )
             if ref is not None:
-                selected[(eid, sidx)] = ref
+                selected[key] = ref
 
     out = list(selected.values())
     out.sort(key=lambda s: (
-        # Citation stages first, even at zero overlap — they're what the
-        # wiki author claimed as source.
-        "claimed_source" not in s.selected_via,
+        # Anchored citation stages first, even at zero overlap.
+        "citation_anchored" not in s.selected_via,
+        # Then coarse-citation stages.
+        "citation_event" not in s.selected_via,
         -s.overlap_score,
         s.event_id,
         s.stage_idx,
     ))
     return tuple(out)
+
+
+def _deterministic_stage_keys(
+    kb: KB,
+    char_id: Optional[str],
+    char_family: tuple[str, ...],
+) -> set[tuple[str, int]]:
+    """Stages reached by deterministic edges (storyset participation)
+    for the target char or any family alter. Used as a tiebreak prior
+    when overlap ranks coarse-citation stages — KB-known appearances
+    rank above incidental literal matches when both score equal.
+    Empty set if no `char_id` is set."""
+    ids = list(char_family) or ([char_id] if char_id else [])
+    out: set[tuple[str, int]] = set()
+    for cid in ids:
+        for r in kb.char_to_events_deterministic.get(cid, []):
+            sidx = r.get("stage_idx")
+            if sidx is None:
+                ev = kb.event_manifests.get(r["event_id"])
+                if ev:
+                    for s in ev["stages"]:
+                        out.add((r["event_id"], s["idx"]))
+            else:
+                out.add((r["event_id"], sidx))
+    return out
 
 
 def _with_selected_via(ref: StageRef, extra: str) -> StageRef:
@@ -831,7 +948,7 @@ def _collect_handbook(
         if mf is None:
             continue
         name = mf.get("name") or cid
-        for sec in paths.HANDBOOK_SECTIONS:
+        for sec in PACK_HANDBOOK_SECTIONS:
             text = read_char_section_cached(kb, cid, sec)
             if not text or not text.strip():
                 continue

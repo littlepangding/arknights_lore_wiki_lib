@@ -31,6 +31,7 @@ from typing import Iterable, Optional
 from libs.bases import try_get_value
 from libs.kb import consistency, paths, query
 from libs.kb._io import serialize_for_json
+from libs.kb.query import _operator_slug_root
 
 
 def _resolve_char_v3_root(arg: Optional[str]) -> Path:
@@ -165,17 +166,33 @@ def main() -> int:
 
     head_pages: Optional[list[str]] = None
     head_char_ids: Optional[list[str]] = None
+    degraded_seeds: dict[str, str] = {}
     if head_set is not None:
         head_pages = [p for p in pages if Path(p).stem in head_set]
-        # Stems and char_ids match for playable operators; warn loudly
-        # when a --head value doesn't look like one so the user doesn't
-        # silently get a no-op on seeds 2/3.
-        for stem in sorted(head_set):
-            if not stem.startswith("char_"):
+        # Stems and char_ids match for playable operators; degraded
+        # when a --head value doesn't look like one (NPC stems are
+        # `extended_char_*` and don't match `char_*` relation keys).
+        # `char_<digits>_<slug>` stems have a row in `kb.relations`;
+        # `extended_char_*` NPC stems do not and produce silent no-ops
+        # for the relation-scoped seeds.
+        non_char_id_heads = sorted(
+            stem for stem in head_set if _operator_slug_root(stem) is None
+        )
+        if non_char_id_heads:
+            reason = (
+                f"--head includes non-char_id stems "
+                f"({', '.join(non_char_id_heads)}); these have no "
+                f"relation-bake row to filter on"
+            )
+            # Explicit per-seed degradation messaging so 0 findings on
+            # seeds 2/3 are distinguishable from "the probe ran and
+            # found nothing." Otherwise an NPC `--head` silently
+            # produces a clean-looking 0-finding report.
+            for seed_name in ("hinted_relation_over_id", "sibling_card_conflict"):
+                degraded_seeds[seed_name] = reason
                 print(
-                    f"kb_consistency: warning: --head {stem!r} doesn't look "
-                    f"like a char_id; seeds 2/3 (relation-scoped) may "
-                    f"return no findings.",
+                    f"kb_consistency: seed={seed_name}: skipped "
+                    f"(requires char_id-shape stem) — {reason}",
                     file=sys.stderr,
                 )
         head_char_ids = sorted(head_set)
@@ -199,6 +216,7 @@ def main() -> int:
         "char_v3_root": str(char_v3_root),
         "pages_walked": len(pages),
         "summary": consistency.summarize_report(report),
+        "degraded_seeds": degraded_seeds,
         **{
             seed_name: [serialize_for_json(q) for q in report.by_seed.get(seed_name, [])]
             for seed_name in consistency.SEEDS

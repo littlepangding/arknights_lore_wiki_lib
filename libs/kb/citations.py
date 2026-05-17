@@ -229,7 +229,11 @@ def parse_one(segment: str, raw: Optional[str] = None) -> CitationHints:
         if seg.startswith(surface):
             kind = k
             kind_surface = surface
-            seg = re.sub(r"^[/·\s\-]+", "", seg[len(surface):])
+            # Strip any of the wiki's kind-name separators after the
+            # marker: `/`, `·`, ` - `, plus full/half-width colons.
+            # `（出自活动：苦难摇篮）` would otherwise carry the colon
+            # into the name slot and the resolver would miss the event.
+            seg = re.sub(r"^[/·:：\s\-]+", "", seg[len(surface):])
             break
 
     if kind is None and suffix_kind is not None:

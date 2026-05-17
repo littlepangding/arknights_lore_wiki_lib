@@ -57,9 +57,38 @@ from libs.llm_clients import add_llm_args, build_client_from_args
 AUDIT_OUTPUT_ROOT = Path("tmp/audit")
 MANIFEST_NAME = "manifest.json"
 
+# Bumped when source_pack, audit_wiki, or audit_claim ship a behavioural
+# change that should invalidate prior cache entries. The hash is part of
+# the cache key, so re-runs after a code change re-evaluate from scratch
+# without needing `--force`.
+PACK_LAYER_VERSION = 2
+
 
 def _hash_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _run_signature(args) -> str:
+    """The combined run identity that the cache keys on. Same source +
+    same flags + same code version → cache hit; otherwise invalidate.
+    Order-stable string so a manifest written by the same binary
+    matches a re-run.
+
+    The signature deliberately uses the *explicit args* the user passed
+    rather than the resolved backend/model defaults — that way the same
+    command line always produces the same signature regardless of which
+    binary first wrote the entry. A code-level default change is the
+    job of `PACK_LAYER_VERSION`."""
+    parts = [
+        f"pack_layer={PACK_LAYER_VERSION}",
+        f"mode={'dry-run' if args.dry_run else ('no-llm' if args.no_llm else 'llm')}",
+        f"llm={args.llm or ''}",
+        f"model={args.model or ''}",
+        f"max_claims={args.max_claims}",
+        f"max_stages={args.max_stages}",
+        f"max_stage_chars={args.max_stage_chars}",
+    ]
+    return "|".join(parts)
 
 
 def _now_stamp() -> str:
@@ -116,14 +145,40 @@ def main() -> int:
     page_key = target_path.name
     cached = pages.get(page_key, {})
 
-    if not args.force and cached.get("source_hash") == source_hash and not args.dry_run:
+    # The signature folds source_hash + mode/backend/model/limits + a
+    # code-layer version into the cache key so a `--dry-run` entry
+    # doesn't satisfy a follow-up `--llm` invocation (the old shape
+    # hashed wiki content only and silently cache-hit, skipping the
+    # LLM call).
+    current_signature = _run_signature(args)
+    if (
+        not args.force
+        and not args.dry_run
+        and cached.get("source_hash") == source_hash
+        and cached.get("signature") == current_signature
+        and cached.get("claims_audited", -1) >= cached.get("claims_total", 0)
+    ):
         print(
-            f"kb_audit_wiki: {page_key} cached (hash matches {cached.get('last_run')}) — "
+            f"kb_audit_wiki: {page_key} cached (hash matches {cached.get('last_run')}, "
+            f"signature matches, "
+            f"{cached.get('claims_audited')}/{cached.get('claims_total')} verdicts) — "
             f"re-run with --force to override.",
             file=sys.stderr,
         )
         print(f"  report: {cached.get('report_path', '?')}", file=sys.stderr)
         return 0
+    if (
+        not args.force
+        and not args.dry_run
+        and cached.get("source_hash") == source_hash
+        and cached.get("signature") != current_signature
+        and cached.get("signature")
+    ):
+        print(
+            f"kb_audit_wiki: {page_key} cached run had a different signature; "
+            f"re-running with current flags.",
+            file=sys.stderr,
+        )
 
     kb_root = Path(args.kb_root) if args.kb_root else paths.default_kb_root()
     if not kb_root.is_dir():
@@ -229,19 +284,60 @@ def main() -> int:
     report_path = output_root / report_name
     atomic_write_text(report_path, md)
 
+    claims_audited = sum(1 for r in verdict_rows if r.get("verdict") is not None)
+    verdict_breakdown: dict[str, int] = {}
+    llm_errors = 0
+    for r in verdict_rows:
+        v = r.get("verdict")
+        if v is None:
+            if (r.get("skipped_reason") or "").startswith("llm_error"):
+                llm_errors += 1
+            continue
+        verdict_breakdown[v["verdict"]] = verdict_breakdown.get(v["verdict"], 0) + 1
+
     if not args.dry_run:
         pages[page_key] = {
             "source_hash": source_hash,
+            "signature": current_signature,
             "last_run": timestamp_disp,
             "report_path": str(report_path),
             "deterministic": summary,
-            "claims_audited": sum(1 for r in verdict_rows if r.get("verdict") is not None),
             "claims_total": len(claims),
+            "claims_audited": claims_audited,
+            "verdict_breakdown": verdict_breakdown,
+            "llm_errors": llm_errors,
             "backend": backend_label,
             "model": model_label,
         }
         _save_manifest(output_root, manifest)
 
+    # Loud summary so the user can tell at a glance whether the LLM
+    # pass actually ran — `claims_parsed=0` with `--llm` set used to
+    # exit 0 silently (a no-op audit masquerading as a clean report).
+    llm_requested = not (args.no_llm or args.dry_run)
+    if llm_requested and len(claims) == 0:
+        print(
+            "kb_audit_wiki: WARNING: 0 claims parsed; LLM grounding pass skipped. "
+            "The wiki page's <剧情高光>/<战斗表现>/<trivia> sections may use a "
+            "format `parse_claims` doesn't recognise. Inspect the page and add "
+            "a fixture to tests/test_audit_wiki.py.",
+            file=sys.stderr,
+        )
+    if llm_requested and len(claims) > 0 and claims_audited == 0:
+        print(
+            "kb_audit_wiki: WARNING: claims parsed but the LLM grounding pass "
+            "produced zero verdicts (likely all LLM errors or budget=0). "
+            f"llm_errors={llm_errors}.",
+            file=sys.stderr,
+        )
+    breakdown_str = (
+        ", ".join(f"{k}={v}" for k, v in sorted(verdict_breakdown.items()))
+        or "-"
+    )
+    print(
+        f"  summary: claims_parsed={len(claims)} claims_audited={claims_audited} "
+        f"verdicts={{{breakdown_str}}} llm_errors={llm_errors}"
+    )
     print(f"  report → {report_path}")
     return 0
 

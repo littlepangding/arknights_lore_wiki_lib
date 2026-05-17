@@ -194,7 +194,13 @@ def cmd_char_alters(args: argparse.Namespace) -> int:
     char_id = _resolve_char_id_or_name(kb, args.char_id)
     if char_id is None:
         return 1
-    _print_json(query.char_alters(kb, char_id))
+    # `char_alters` returns the whole family (base + alters) for the
+    # internal source-pack flow; the CLI's natural reading is "what are
+    # the alters of X?" — exclude X itself so the printed list isn't a
+    # self-loop. Empty list = no alters; the caller can still infer
+    # solo-operator status from that.
+    alters = [c for c in query.char_alters(kb, char_id) if c.char_id != char_id]
+    _print_json(alters)
     return 0
 
 

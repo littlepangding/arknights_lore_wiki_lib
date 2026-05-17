@@ -357,7 +357,11 @@ def find_hinted_relation_over_id(
 # Order matters for the report — `nationId` is on the row itself so
 # we keep it leading; the rest come from `basic_info`. Adding a field
 # here automatically extends the diff.
-SIBLING_DIFF_FIELDS: tuple[str, ...] = ("nationId", "种族", "出身地", "生日")
+#
+# `生日` is deliberately excluded: themed-birthday families (the 岁家
+# group on 1/1, 2/2, 3/3, … by design) would produce structural false
+# positives.
+SIBLING_DIFF_FIELDS: tuple[str, ...] = ("nationId", "种族", "出身地")
 
 # Notes substrings that identify a `family_of` edge as a sibling-shape
 # relation, narrowing seed 3 to where card disagreements are actually

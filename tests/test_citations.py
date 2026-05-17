@@ -43,6 +43,21 @@ def test_event_stage_with_kind_and_sub_via_middle_dot():
     assert h.sub == "夕"
 
 
+def test_event_stage_with_colon_after_kind():
+    """Wild-form citation: `出自活动：X/Y`. The colon after the kind
+    marker is a separator (matches the `出自:` lead form), not part of
+    the event name. Pre-fix this parsed as `name=':X'` and the resolver
+    silently missed the event."""
+    h = _only("（出自活动：十字路口/生意经）")
+    assert h.kind == "event_stage"
+    assert h.kind_surface == "活动"
+    assert h.name == "十字路口"
+    assert h.sub == "生意经"
+    # Half-width colon variant.
+    h2 = _only("（出自活动:十字路口/生意经）")
+    assert (h2.name, h2.sub) == ("十字路口", "生意经")
+
+
 def test_event_with_quoted_name():
     h = _only("（出自活动《怀黍离》）")
     assert h.kind == "event_stage"

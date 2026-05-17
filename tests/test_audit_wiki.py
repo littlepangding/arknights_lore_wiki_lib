@@ -194,6 +194,118 @@ def test_parse_claims_full_width_paren() -> None:
     assert claims[0].citation == "（出自：活动剧情/苦难摇篮）"
 
 
+def test_parse_claims_bold_heading_no_marker_amiya_style() -> None:
+    """Live amiya / kalts wiki style: `**title (出自《X》)：**` followed
+    by a body paragraph, no numbered/bullet wrapper. Production audit
+    found 8/10 pages returning 0 claims because this format wasn't
+    recognised."""
+    claims = parse_claims(
+        """**面对萨卡兹众魂，挑战被预言的命运（出自《恶兆湍流》·《幻境迁流》）：**
+在昏迷的梦境中，阿米娅直面萨卡兹众魂与预言中"毁灭大地的魔王"的幻象。
+
+**特蕾西娅传承王冠，阿米娅成为魔王（出自《慈悲灯塔》·《万千愿景》）：**
+在内化宇宙的巴别塔顶端，阿米娅继承特蕾西娅的全部意志。""",
+        section="剧情高光",
+    )
+    assert len(claims) == 2
+    assert claims[0].title == "面对萨卡兹众魂，挑战被预言的命运"
+    assert "《恶兆湍流》" in (claims[0].citation or "")
+    assert "在昏迷的梦境中" in claims[0].prose
+    assert claims[1].title == "特蕾西娅传承王冠，阿米娅成为魔王"
+    assert "《慈悲灯塔》" in (claims[1].citation or "")
+
+
+def test_parse_claims_indented_asterisk_bullets_surtr_style() -> None:
+    """Live surtr/theresa/ifrit style: `    *   **label**：` with leading
+    indentation + multi-space padding after the bullet glyph."""
+    claims = parse_claims(
+        '    *   **目标明确**："这次任务地点有我想去确认的东西。"\n'
+        '    *   **记忆涌现**："这条路，我好像有印象。"\n'
+        '    *   **强行突破**："你们都先让开！"',
+        section="剧情高光",
+    )
+    assert len(claims) == 3
+    assert claims[0].title == "目标明确"
+    assert "这次任务地点" in claims[0].prose
+    assert claims[2].title == "强行突破"
+
+
+def test_parse_claims_dash_bullets_with_inside_colon_chen_xiu_qing_style() -> None:
+    """`-   **title：** body` — colon inside bold, padded bullet."""
+    claims = parse_claims(
+        """-   **初识云青萍时的震惊与羞愧：** "画旁的注解尖锐地指出了他应对那一记阴招的失策。"
+-   **执意拜师的坚定：** 在云青萍解释自己并非剑客后，陈锈清仍两次行大礼。""",
+        section="剧情高光",
+    )
+    assert len(claims) == 2
+    assert claims[0].title == "初识云青萍时的震惊与羞愧"
+    assert "画旁的注解" in claims[0].prose
+    assert claims[1].title == "执意拜师的坚定"
+
+
+def test_parse_claims_bold_heading_with_body_on_next_line_theresa_style() -> None:
+    """Live theresa style: `*   **title**\\n    body... (出自X)`. Title
+    has no trailing colon on the heading line; body paragraph follows
+    on the next indented line."""
+    claims = parse_claims(
+        """*   **巴别塔的宏伟愿景**
+    在疤痕商场，特蕾西娅向特雷西斯描绘了她心中巴别塔的理想。 (出自《巴别塔》/《宏伟愿景》)
+
+*   **临终前对感染者的慰藉**
+    特蕾西娅亲自跪在垂死的感染者身边。 (出自《巴别塔》/《灯火闪烁不定》)""",
+        section="剧情高光",
+    )
+    assert len(claims) == 2
+    assert claims[0].title == "巴别塔的宏伟愿景"
+    assert "在疤痕商场" in claims[0].prose
+    assert "《巴别塔》/《宏伟愿景》" in (claims[0].citation or "")
+
+
+def test_parse_claims_no_markers_falls_back_to_line_split_ifrit_style() -> None:
+    """Live ifrit / NPC style: no markers at all, one claim per line."""
+    claims = parse_claims(
+        """伊芙利特在梦中被纯白的环境环绕。(战地秘闻)
+她在罗德岛据点遇袭时主动请战："交给我！"(孤星)
+她及时阻止了军方特工引爆炸弹。(孤星)""",
+        section="剧情高光",
+    )
+    assert len(claims) == 3
+    assert "伊芙利特在梦中" in claims[0].prose
+    assert "罗德岛据点" in claims[1].prose
+    assert claims[2].idx == 3
+
+
+def test_parse_claims_no_markers_blank_line_split() -> None:
+    """No markers, but blank-line-separated paragraphs — each paragraph
+    is one claim, multi-line bodies preserved."""
+    claims = parse_claims(
+        """第一段第一行。
+第一段第二行。
+
+第二段第一行。
+第二段第二行。""",
+        section="trivia",
+    )
+    assert len(claims) == 2
+    assert "第一段第二行" in claims[0].prose
+    assert "第二段第一行" in claims[1].prose
+
+
+def test_parse_claims_bullets_in_jq_section() -> None:
+    """Production fix: `-`/`*` bullets must now split claims in 剧情高光
+    too (the live texas wiki uses dashes as the only marker)."""
+    claims = parse_claims(
+        """- 在《使命必达》中，面对黑帮成员，德克萨斯冷静回应。
+对话节选见原文。
+- 在《使命必达》中，向恩里科建议如何在龙门生存。
+对话节选见原文。""",
+        section="剧情高光",
+    )
+    assert len(claims) == 2
+    assert "黑帮成员" in claims[0].prose
+    assert "恩里科" in claims[1].prose
+
+
 def test_all_claims_runs_every_section() -> None:
     wiki = parse_wiki(Path("/x/char_010_chen.txt"), SAMPLE_WIKI)
     all_c = audit_wiki.all_claims(wiki)
@@ -279,6 +391,97 @@ def test_pass_xref_flags_unresolved_char_and_event(small_kb: query.KB) -> None:
     assert "不存在的事件" in event_misses
 
 
+def test_pass_xref_splits_composite_related_activity(small_kb: query.KB) -> None:
+    """Wiki sometimes packs several events into one `<相关活动>` bullet
+    (`A/B/C：shared description`). Each name must resolve independently;
+    a literal `A/B/C` join was producing one spurious unresolved_event."""
+    wiki_text = """<ID>char_010_chen</ID>
+<名称>陈</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>无</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>
+苦难摇篮/此地之外：两个事件被合并成一行。
+</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_010_chen.txt"), wiki_text)
+    findings = pass_xref(wiki, small_kb)
+    event_misses = {f.detail["name"] for f in findings if f.code == "unresolved_event"}
+    # Pre-fix the resolver saw `苦难摇篮/此地之外` as one name and emitted
+    # one unresolved-event finding. After the split, both names go to
+    # the resolver — `苦难摇篮` exists in the fixture; the other does
+    # not, so only the truly unknown event surfaces.
+    assert "苦难摇篮/此地之外" not in event_misses
+    assert "苦难摇篮" not in event_misses
+
+
+def test_pass_xref_allowlists_doctor(small_kb: query.KB) -> None:
+    """P1-5: `博士` is the player character — never an operator, never
+    in the entity layer — but appears on every wiki page. The allowlist
+    keeps it from producing a per-page `unresolved_char` finding."""
+    wiki_text = """<ID>char_010_chen</ID>
+<名称>陈</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>
+博士：旧友。
+</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>无</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_010_chen.txt"), wiki_text)
+    findings = pass_xref(wiki, small_kb)
+    names_unresolved = {f.detail["name"] for f in findings if f.code == "unresolved_char"}
+    assert "博士" not in names_unresolved
+
+
+def test_pass_xref_resolves_via_entity_layer(tmp_path: Path) -> None:
+    """P1-5: a name that's not an operator (no row in `character_table`)
+    should still resolve when it's a curated entity — `特蕾西娅` /
+    `塔露拉` / `霜星` etc. were producing per-page false `unresolved_char`
+    findings before the entity layer joined the resolver chain."""
+    import json
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act1", "X", [("ch01", "x")])
+    _write_char(kb_root, "char_010_chen", "陈", {})
+    _write_indexes(kb_root)
+    # Seed the entity layer with 特蕾西娅 as an NPC.
+    (kb_root / "entities.jsonl").write_text(
+        json.dumps({
+            "id": "ent_teresia",
+            "entity_type": "npc",
+            "canonical_name": "特蕾西娅",
+            "aliases": ["特蕾西娅"],
+        }, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    kb = query.load_kb(kb_root)
+    wiki_text = """<ID>char_010_chen</ID>
+<名称>陈</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>
+特蕾西娅：旧主。
+</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>无</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_010_chen.txt"), wiki_text)
+    findings = pass_xref(wiki, kb)
+    names_unresolved = {f.detail["name"] for f in findings if f.code == "unresolved_char"}
+    assert "特蕾西娅" not in names_unresolved
+
+
 # --- pass_entity_diff -----------------------------------------
 
 
@@ -306,7 +509,153 @@ def test_pass_entity_diff_flags_omitted_speaker(small_kb: query.KB) -> None:
     assert "魏彦吾" in omitted
 
 
+def test_pass_entity_diff_single_char_name_collision(tmp_path: Path) -> None:
+    """A single-CJK-char display name (`年`) was being suppressed via
+    raw substring against words like `今年` / `年轻` in the haystack,
+    hiding real omissions. The boundary-aware mention check requires a
+    non-CJK boundary so the suppression only fires on standalone-name
+    mentions."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act31side", "苦难摇篮", [("ch01", "陈：text")])
+    _write_char(kb_root, "char_010_chen", "陈", {})
+    _write_char(kb_root, "char_2014_nian", "年", {})
+    _write_indexes(
+        kb_root,
+        deterministic={
+            "char_010_chen": [{"event_id": "act31side", "stage_idx": 0,
+                               "source": "deterministic", "story_set_name": "苦难摇篮"}],
+            "char_2014_nian": [{"event_id": "act31side", "stage_idx": 0,
+                                "source": "deterministic", "story_set_name": "苦难摇篮"}],
+        },
+        event_to_chars={
+            "act31side": [
+                {"char_id": "char_010_chen", "stage_idx": 0,
+                 "source": "deterministic", "story_set_name": "苦难摇篮"},
+                {"char_id": "char_2014_nian", "stage_idx": 0, "source": "participant",
+                 "tier": "speaker", "spoke_lines": 18, "matched_aliases": ["年"]},
+            ],
+        },
+        alias_to_char_ids={"陈": ["char_010_chen"], "年": ["char_2014_nian"]},
+    )
+    kb = query.load_kb(kb_root)
+    # `今年` and `年龄` appear in body prose but the name `年` is never
+    # named as a related char. Pre-fix the substring check matched `年`
+    # inside `今年` and suppressed the finding.
+    wiki_text = """<ID>char_010_chen</ID>
+<名称>陈</名称>
+<其他名称>无</其他名称>
+<简要介绍>陈今年三十岁，年龄不大。</简要介绍>
+<相关角色>无</相关角色>
+<详细介绍>陈很年轻。</详细介绍>
+<剧情高光>1. **A**：B</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>苦难摇篮：陈在场。</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_010_chen.txt"), wiki_text)
+    findings = pass_entity_diff(wiki, kb)
+    omitted = {f.detail["missing_display"] for f in findings
+               if f.code == "page_omits_source_speaker"}
+    assert "年" in omitted
+
+
 # --- pass_card_check ----------------------------------------
+
+
+def test_pass_entity_diff_suppresses_low_line_speakers(tmp_path: Path) -> None:
+    """P1-3: a co-speaker with <3 lines should not be flagged at all,
+    and 3-9 lines should downgrade to `info` (not `warn`). 70-85% of
+    Plan D findings on every page were low-line speakers — the dominant
+    noise source."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act31side", "苦难摇篮", [("ch01", "陈：text")])
+    _write_char(kb_root, "char_010_chen", "陈", {})
+    _write_char(kb_root, "char_a", "重要角色", {})  # 12 lines
+    _write_char(kb_root, "char_b", "客串角色", {})  # 6 lines
+    _write_char(kb_root, "char_c", "微不足道", {})  # 1 line
+    _write_indexes(
+        kb_root,
+        deterministic={
+            "char_010_chen": [{"event_id": "act31side", "stage_idx": 0,
+                               "source": "deterministic", "story_set_name": "苦难摇篮"}],
+        },
+        event_to_chars={
+            "act31side": [
+                {"char_id": "char_010_chen", "stage_idx": 0,
+                 "source": "deterministic", "story_set_name": "苦难摇篮"},
+                {"char_id": "char_a", "stage_idx": 0, "source": "participant",
+                 "tier": "speaker", "spoke_lines": 12, "matched_aliases": ["重要角色"]},
+                {"char_id": "char_b", "stage_idx": 0, "source": "participant",
+                 "tier": "speaker", "spoke_lines": 6, "matched_aliases": ["客串角色"]},
+                {"char_id": "char_c", "stage_idx": 0, "source": "participant",
+                 "tier": "speaker", "spoke_lines": 1, "matched_aliases": ["微不足道"]},
+            ],
+        },
+        alias_to_char_ids={"陈": ["char_010_chen"]},
+    )
+    kb = query.load_kb(kb_root)
+    wiki_text = """<ID>char_010_chen</ID>
+<名称>陈</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>无</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. **A**：B</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>苦难摇篮：陈在场。</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_010_chen.txt"), wiki_text)
+    findings = pass_entity_diff(wiki, kb)
+    by_display = {f.detail["missing_display"]: f for f in findings
+                  if f.code == "page_omits_source_speaker"}
+    # 12 lines → warn; 6 lines → info; 1 line → suppressed.
+    assert by_display["重要角色"].severity == "warn"
+    assert by_display["客串角色"].severity == "info"
+    assert "微不足道" not in by_display
+
+
+def test_pass_entity_diff_dedups_alters_of_target(tmp_path: Path) -> None:
+    """P1-3: an alter of the target (chen → chen2 → chen3) should not
+    be reported as a missing co-speaker."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act31side", "苦难摇篮", [("ch01", "X")])
+    _write_char(kb_root, "char_010_chen", "陈", {})
+    _write_char(kb_root, "char_1013_chen2", "假日威龙陈", {})
+    _write_indexes(
+        kb_root,
+        deterministic={
+            "char_010_chen": [{"event_id": "act31side", "stage_idx": 0,
+                               "source": "deterministic", "story_set_name": "苦难摇篮"}],
+        },
+        event_to_chars={
+            "act31side": [
+                {"char_id": "char_010_chen", "stage_idx": 0,
+                 "source": "deterministic", "story_set_name": "苦难摇篮"},
+                {"char_id": "char_1013_chen2", "stage_idx": 0, "source": "participant",
+                 "tier": "speaker", "spoke_lines": 15,
+                 "matched_aliases": ["假日威龙陈"]},
+            ],
+        },
+        alias_to_char_ids={"陈": ["char_010_chen"]},
+    )
+    kb = query.load_kb(kb_root)
+    wiki_text = """<ID>char_010_chen</ID>
+<名称>陈</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>无</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>苦难摇篮：陈在场。</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_010_chen.txt"), wiki_text)
+    findings = pass_entity_diff(wiki, kb)
+    missing = {f.detail["missing_display"] for f in findings
+               if f.code == "page_omits_source_speaker"}
+    assert "假日威龙陈" not in missing  # alter is part of the family
 
 
 def test_pass_card_check_surfaces_card(small_kb: query.KB) -> None:
@@ -337,6 +686,121 @@ def test_pass_relation_navigation_bake_empty(small_kb: query.KB) -> None:
     findings = pass_relation_navigation(wiki, small_kb)
     codes = {f.code for f in findings}
     assert codes == {"bake_missing"}
+
+
+def test_pass_relation_navigation_npc_emits_single_info(tmp_path: Path) -> None:
+    """P1-6: NPC pages (`extended_char_*`) have no relation bake; the
+    pass emits one synthetic info instead of flooding every
+    `<相关角色>` entry as `bake_missing`. Plan D found 14-16 spurious
+    `bake_missing` findings per NPC page."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act1", "X", [("ch01", "x")])
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    wiki_text = """<ID>extended_char_te_lei_xi_ya</ID>
+<名称>特蕾西娅</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>
+凯尔希：医生。
+阿米娅：传承人。
+博士：旧友。
+</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>无</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/extended_char_te_lei_xi_ya.txt"), wiki_text)
+    findings = pass_relation_navigation(wiki, kb)
+    codes = {f.code for f in findings}
+    assert codes == {"no_relation_bake_for_npc"}
+    assert len(findings) == 1
+
+
+def test_pass_relation_navigation_reverse_direction_drops_self_edge(tmp_path: Path) -> None:
+    """P1-4: a relation row whose `tail` is the page char must use the
+    `head` display name as the other endpoint — not `tail_name` (which
+    is the page's own name). The earlier code surfaced the page char as
+    `page_missing` against itself."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act1", "X", [("ch01", "x")])
+    _write_char(kb_root, "char_002_amiya", "阿米娅", {}, card=None)
+    _write_char(kb_root, "char_003_kalts", "凯尔希", {}, card=None)
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    # Inject a reverse-direction relation row: amiya's name is mentioned
+    # as tail_name on a row whose head is kalts and tail is amiya. From
+    # amiya's perspective the edge is to kalts, not amiya.
+    kb.relations = [{
+        "head": "char_003_kalts",
+        "type": "mentor",
+        "tail": "char_002_amiya",
+        "tail_name": "阿米娅",
+        "notes": "",
+    }]
+    wiki_text = """<ID>char_002_amiya</ID>
+<名称>阿米娅</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>
+凯尔希：医生。
+</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>无</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_002_amiya.txt"), wiki_text)
+    findings = pass_relation_navigation(wiki, kb)
+    # Should NOT flag amiya as a missing edge on amiya's own page.
+    missing = {f.detail.get("name") for f in findings}
+    assert "阿米娅" not in missing
+
+
+def test_pass_relation_navigation_skips_non_char_tails(tmp_path: Path) -> None:
+    """Bake rows can point to entity-layer tails (`ent_*` for factions /
+    titles / groups like `整合运动`, `雪怪小队`, `魔王`). The wiki's
+    `<相关角色>` section is for *characters*, so flagging missing factions
+    as `page_missing` was producing noise findings the curator can't
+    act on. Only `char_*` (playable operator) tails should drive
+    page_missing."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act1", "X", [("ch01", "x")])
+    _write_char(kb_root, "char_002_amiya", "阿米娅", {}, card=None)
+    _write_char(kb_root, "char_003_kalts", "凯尔希", {}, card=None)
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    # Mix one playable-operator tail with two entity-layer tails (one
+    # faction, one title). The faction + title should NOT drive
+    # page_missing; the operator should.
+    kb.relations = [
+        {"head": "char_002_amiya", "type": "ally_of",
+         "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": ""},
+        {"head": "char_002_amiya", "type": "rival_of",
+         "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": ""},
+        {"head": "char_002_amiya", "type": "identifies_as",
+         "tail": "ent_xxxxxx", "tail_name": "魔王", "notes": ""},
+    ]
+    wiki_text = """<ID>char_002_amiya</ID>
+<名称>阿米娅</名称>
+<其他名称>无</其他名称>
+<简要介绍>S</简要介绍>
+<相关角色>无</相关角色>
+<详细介绍>D</详细介绍>
+<剧情高光>1. A</剧情高光>
+<战斗表现>C</战斗表现>
+<相关活动>无</相关活动>
+<trivia>1. T</trivia>
+<角色点评>P</角色点评>"""
+    wiki = parse_wiki(Path("/x/char_002_amiya.txt"), wiki_text)
+    findings = pass_relation_navigation(wiki, kb)
+    missing = {f.detail.get("name") for f in findings if f.code == "page_missing"}
+    assert "整合运动" not in missing
+    assert "魔王" not in missing
+    assert "凯尔希" in missing
 
 
 # --- render_report --------------------------------------

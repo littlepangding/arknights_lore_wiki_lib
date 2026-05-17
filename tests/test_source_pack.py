@@ -194,7 +194,10 @@ def test_event_plus_sub_narrows_to_one_stage(chen_kb: query.KB) -> None:
     assert pack.claimed_source is not None
     [hint] = pack.claimed_source.hints
     assert hint.resolution == {"event_id": "act31side", "stage_idx": 0, "stage_name": "ch01"}
-    selected = [s for s in pack.candidate_stages if "claimed_source" in s.selected_via]
+    selected = [
+        s for s in pack.candidate_stages
+        if "citation_anchored" in s.selected_via or "citation_event" in s.selected_via
+    ]
     assert {(s.event_id, s.stage_idx) for s in selected} == {("act31side", 0)}
 
 
@@ -240,6 +243,52 @@ def test_literal_overlap_ranking(chen_kb: query.KB) -> None:
     assert top.overlap_score > 0
 
 
+def test_coarse_citation_overlap_ranks_when_over_budget(tmp_path: Path) -> None:
+    """P1-1: when a `（出自：活动剧情/X）` cite expands to more stages
+    than `max_stages`, the selector overlap-ranks within the cited
+    event instead of taking the first N stages in event order. Chen's
+    `阿发`/main_5 ch 05 + 水上跳板/act47side ch 03+ failures all fall
+    here — the supporting stage was past index 3 and got truncated."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "main_5", "本能", [
+        ("ch00", "陈与无关人物对话。"),
+        ("ch01", "更多无关情节。"),
+        ("ch02", "另一段无关情节。"),
+        ("ch03", "无关角色出现。"),
+        ("ch04", "继续无关情节。"),
+        ("ch05", "阿发对陈说：你来啦。陈点头。"),
+    ])
+    _write_char(kb_root, "char_010_chen", "陈", {"profile": "x"})
+    _write_indexes(
+        kb_root,
+        deterministic={
+            "char_010_chen": [
+                {"event_id": "main_5", "stage_idx": i, "source": "deterministic",
+                 "story_set_name": "本能"} for i in range(6)
+            ],
+        },
+        event_to_chars={
+            "main_5": [
+                {"char_id": "char_010_chen", "stage_idx": i, "source": "deterministic",
+                 "story_set_name": "本能"} for i in range(6)
+            ],
+        },
+        alias_to_char_ids={"陈": ["char_010_chen"]},
+    )
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(
+        kb,
+        claim="阿发对陈说了那句话",
+        char_id="char_010_chen",
+        citation="（出自：活动剧情/本能）",
+        max_stages=2,
+    )
+    selected = {(s.event_id, s.stage_idx) for s in pack.candidate_stages}
+    # ch05 must land — overlap-ranked into the top-2 — instead of being
+    # truncated by the legacy first-N-in-event-order behaviour.
+    assert ("main_5", 5) in selected
+
+
 def test_max_stages_caps_output(chen_kb: query.KB) -> None:
     pack = build_source_pack(
         chen_kb,
@@ -280,6 +329,45 @@ def test_handbook_includes_alters(chen_kb: query.KB) -> None:
     assert ("char_010_chen", "voice") in sections
     assert ("char_1013_chen2", "archive") in sections
     assert ("char_1050_chen3", "archive") in sections
+
+
+def test_kind_only_citation_resolves_against_char_id(chen_kb: query.KB) -> None:
+    """P2-1: `（出自：干员档案）` without an explicit name should resolve
+    to the in-context char_id's bundle instead of `char_section_no_anchor`."""
+    pack = build_source_pack(
+        chen_kb,
+        claim="陈出身陈氏家族。",
+        char_id="char_010_chen",
+        citation="（出自：干员档案）",
+    )
+    assert pack.claimed_source is not None
+    [hint] = pack.claimed_source.hints
+    assert hint.resolution is not None
+    assert hint.resolution.get("char_id") == "char_010_chen"
+    assert hint.resolution.get("section") == "archive"
+
+
+def test_handbook_includes_modules(tmp_path: Path) -> None:
+    """P1-2: claims about an operator's module text (chen3 `赤霄乃意志
+    之剑`, surtr `钦天司时`) live in `modules.txt` — they must be in
+    the handbook bundle or the LLM returns `无依据` for an actually
+    supported claim."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act1", "X", [("ch01", "x")])
+    _write_char(kb_root, "char_010_chen", "陈", {
+        "archive": "陈出身陈氏家族。",
+        "modules": "<干员模组>陈证章。模组描述：赤霄之剑。",
+    })
+    _write_indexes(
+        kb_root,
+        deterministic={},
+        event_to_chars={},
+        alias_to_char_ids={"陈": ["char_010_chen"]},
+    )
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(kb, claim="赤霄之剑", char_id="char_010_chen")
+    sections = {(h.char_id, h.section) for h in pack.handbook}
+    assert ("char_010_chen", "modules") in sections
 
 
 def test_handbook_omits_missing_sections(chen_kb: query.KB) -> None:

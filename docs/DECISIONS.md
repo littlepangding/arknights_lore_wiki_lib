@@ -3,6 +3,54 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-16 — Audit harness fix pass v2 (external review)
+
+**User intent:** External reviewer surfaced nine findings against the prior fix-pass. Most were already addressed by the v1 work; five remained as real correctness bugs in the current code.
+
+**Outcome:** Five targeted fixes + tests. Test suite: 485 → 490 passing.
+
+- **Verdict normalizer inverted negative LLM answers** (`libs/kb/audit_claim.py`). `_normalize_verdict("没有依据")` was returning `有依据` because the substring scan hit `有依据` before any negation token. Rewrote the scanner: uncertain → negative → positive token tables, scanned in priority order; a leading negation char (`没`/`不`/`未`/`非`/`绝`) before `有依据`/`支持` re-routes to `无依据`. Covers `没有依据`, `不是有依据`, `不具有依据`, `没有任何依据`, `不支持`, `未支持`, `这条描述并不是有依据的`.
+- **Citation parser ate colon after kind marker** (`libs/kb/citations.py`). `（出自活动：十字路口/生意经）` parsed as `name=':十字路口'` (the colon survived as a literal) → resolver missed the event. Separator class after the kind marker now includes `:` / `：` alongside `/`, `·`, ` - `. Quoted-name colons (`《墟：遗祸》`) unaffected.
+- **Composite `<相关活动>` / `<相关角色>` slash-bundles** (`libs/kb/audit_wiki.py`). New `_split_related_names` splits `A/B/C/D：description` into separate names (bracket-aware so `《墟：遗祸》` keeps its inner colon). Used in `pass_xref` and `pass_entity_diff` for events and in `pass_xref` / `pass_relation_navigation` for chars.
+- **entity_diff single-char name collisions** (`libs/kb/audit_wiki.py`). `display in wiki.haystack` was substring-matching single-CJK-char names against common words (`年` → `今年`, `年轻`, `年龄`), suppressing real omissions. New `_name_mentioned` requires non-CJK boundary for single-CJK-char names; multi-char names keep raw substring (collisions vanishingly rare for 2+ chars).
+- **relation_navigation tail-type filter** (`libs/kb/audit_wiki.py`). `page_missing` was emitting findings for entity-layer tails like `整合运动` (faction), `魔王` (title), `雪怪小队` (group). `<相关角色>` is for *characters*; restricted `page_missing` to `char_*` tails (playable operators). Real NPC speakers still surface via `entity_diff`'s line-count gate.
+
+**Confirmed-not-bugs / deferred:**
+- NPC `(何须剑/何须剑)` bare-citation extraction + `extended_char_*` source_pack expansion (#2): real, but the v2 entity layer is the prerequisite — deferred.
+- `<详细介绍>` not in `CLAIM_SECTIONS` (#6): prose-section audit needs a separate parse strategy (no inline citations); design change rather than spot fix.
+- Skin sources (#4): fewer than ten live pages cite skin material today; not load-bearing for the current sweep.
+- Shu false-positive source conclusion (#5): content-specific, requires running the auditor with the v1 stage-selection fixes to verify.
+
+### 2026-05-16 — Audit harness fix pass (Plan D follow-up)
+
+**User intent:** "Go and improve the current implementation" against `tmp/audit/_fix_plan.md` — the unified P0/P1/P2 list compiled from the Plan D production 10-page sweep + an external code review. Every P0 entry was a correctness blocker (the LLM grounding pass had effectively never produced useful verdicts in production), and the P1 entries were the dominant signal-to-noise sources (`entity_diff` flooding, NPC `bake_missing` flood, false `unresolved_char` on `博士`, reverse-direction self-edges).
+
+**Outcome:** All 14 targeted items implemented on branch `kb-audit-skill`. Test suite: 467 → 485 passing (+18 fixture tests covering each fix).
+
+**P0 — blockers (LLM pass was a silent no-op):**
+- **P0-1 `parse_claims` regex generalization** (`libs/kb/audit_wiki.py`). Recognises numbered, bullet (any section, padded), and `**bold-heading**` block markers; falls back to blank-line / per-line split when no markers fire (ifrit / NPC formats). Spot-check on the Plan D slate: all 10 pages now parse 13-34 claims (was 0-on-8/10 before).
+- **P0-2 cache key includes LLM flags** (`scripts/kb_audit_wiki.py`). Manifest entry carries a `signature` keyed on `pack_layer + mode + llm + model + max_*`; a follow-up `--llm claude` run after a prior `--dry-run` no longer cache-hits silently. A bumpable `PACK_LAYER_VERSION` constant invalidates the entry on behavioural changes to source_pack / audit_wiki.
+- **P0-3 loud warning on 0-claim LLM no-op** (`scripts/kb_audit_wiki.py`). Stderr warning when `--llm` was set but `claims_parsed == 0`; stdout summary line now carries `claims_parsed / claims_audited / verdicts={…} / llm_errors`.
+
+**P1 — signal-to-noise + grounding-pack correctness:**
+- **P1-1 source_pack coarse-citation overlap ranking** (`libs/kb/source_pack.py`). Coarse `（出自：活动剧情/X）` cites previously expanded to every stage and took the first `max_stages` in event order — chen's `阿发/main_5 ch 05` + 水上跳板 verdicts came back `不确定` because the stage that actually grounded the claim was past stage index 3. The selector now overlap-ranks within the cited event when there are more stages than budget; new `CitationStageRef` discriminates anchored vs coarse.
+- **P1-2 modules.txt joins the handbook** (`libs/kb/source_pack.py`). `PACK_HANDBOOK_SECTIONS = HANDBOOK_SECTIONS + ("modules",)` (kept separate from `paths.HANDBOOK_SECTIONS` so the relation-bake source-hash isn't invalidated). `_KIND_SURFACE_TO_SECTION` also maps `干员模组` → `modules`. Closes the false `无依据` class on module-only claims (chen3 `意志之剑`, surtr 钦天司时).
+- **P1-3 `entity_diff` thresholds + scoping + alter dedup + role gating** (`libs/kb/audit_wiki.py`). Three thresholds: `MIN_LINES_WARN=10`, `MIN_LINES_INFO=3` (below → suppressed), `CAMEO_TARGET_LINES=5` (target speaks <5 lines in *every* stage of the event → entire event suppressed). Speaker pool restricted to stages where the target (or any alter) actually speaks (`stage_chars`), so anthology events stop flooding. Operator-family alters dedup'd via `char_alters`. Surtr: 21 findings → 3.
+- **P1-4 `relation_navigation` self-edge / reverse-direction fix** (`libs/kb/audit_wiki.py`). On reverse-direction rows the "other" endpoint is the *head*'s display name, not `tail_name`; known aliases also filtered. amiya / AMa-10 / shu's own name no longer self-flag.
+- **P1-5 `pass_xref` resolver chain** (`libs/kb/audit_wiki.py`). New `_xref_resolve_char`: operator → entity → allowlist (`博士`/`Doctor`). The entity layer catches curated NPCs (`特蕾西娅`, `塔露拉`, `霜星`) that aren't in `character_table`; the allowlist catches the PC.
+- **P1-6 NPC `bake_missing` suppression** (`libs/kb/audit_wiki.py`). `extended_char_*` page → single synthetic `no_relation_bake_for_npc` info instead of 14-16 spurious `bake_missing` rows per page. Theresa: 16 → 1.
+
+**P2 — polish:**
+- **P2-1** kind-only citation resolves against in-context char_id (chen + `（出自：干员档案）` now lands `archive` cleanly).
+- **P2-2** `kb_consistency --head` emits explicit per-seed `skipped (requires char_id-shape stem)` lines + `degraded_seeds` field in JSON.
+- **P2-3** CLI `kb_query char alters X` excludes X from the output (internal `char_alters` keeps family-inclusive semantics for source_pack).
+- **P2-5** post-LLM quote recheck normalises full-width punctuation, drops whitespace, collapses ellipsis runs; fuzzy fallback (`SequenceMatcher >= 0.85`, min 8-char needle) catches LLM re-quote drift. shu 9/10 misfires expected to drop to ≤1.
+- **P2-7** `SIBLING_DIFF_FIELDS` drops `生日` — themed-family birthdays (Sui family 1/1, 2/2, 3/3, …) are intentional, not drift.
+
+**Skipped:** P1-7 `--pack-only` mode (workflow ergonomics; the new cache-key fix already restores the GATE 2 promise — `--no-llm` then `--llm` no longer cache-hits). P2-4 doc drift (only one real reference; fixed). P2-6 relations re-bake for kalts/chen (data work, not harness).
+
+**Live verification.** Smoke-tested deterministic passes on amiya, surtr, theresa (NPC). amiya 87 findings → 95 (warn went 69 → 27 with 18 → 68 info — same magnitude but tiered so the warn band is meaningful). Surtr 21 → 3. Theresa NPC 182 → 5. All 485 tests pass. Source: `tmp/audit/_fix_plan.md` + `tmp/audit/_meta_report.md` (the Plan D production sweep findings).
+
 ### 2026-05-16 — Plan C shipped: consistency probe + audit-wiki-page skill
 
 **User intent:** "Start Plan C, after you finished do /simplify" — close out Phase 6 / P-E per the rev-4 lore-accuracy-plan §7. With Plan B's `source_pack` / `audit_claim` / `audit_wiki` live, Plan C adds (i) the cross-page consistency probe `audit_wiki` can't see, and (ii) the gated skill that wraps both into the production audit workflow.
