@@ -14,10 +14,10 @@ report format the ``audit-wiki-page`` skill consumes.
 
 Examples:
 
-    .venv/bin/python -m scripts.kb_consistency                       # full corpus
-    .venv/bin/python -m scripts.kb_consistency --char char_2025_shu  # neighbourhood
-    .venv/bin/python -m scripts.kb_consistency --seed shared_named_entity_drift
-    .venv/bin/python -m scripts.kb_consistency --markdown            # human-readable
+    .venv/bin/python -m scripts.kb.consistency                       # full corpus
+    .venv/bin/python -m scripts.kb.consistency --char char_2025_shu  # neighbourhood
+    .venv/bin/python -m scripts.kb.consistency --seed shared_named_entity_drift
+    .venv/bin/python -m scripts.kb.consistency --markdown            # human-readable
 """
 
 from __future__ import annotations
@@ -145,7 +145,7 @@ def main() -> int:
     if not kb_root.is_dir():
         sys.exit(
             f"kb_consistency: kb root {kb_root} not found — "
-            "run `python -m scripts.kb_build` first"
+            "run `python -m scripts.kb.build` first"
         )
     kb = query.load_kb(kb_root)
 

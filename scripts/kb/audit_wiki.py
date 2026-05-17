@@ -19,17 +19,17 @@ is a no-op (re-run with `--force` to override).
 Examples:
 
     # full audit (LLM hits)
-    .venv/bin/python -m scripts.kb_audit_wiki \\
+    .venv/bin/python -m scripts.kb.audit_wiki \\
         --target ../arknights_lore_wiki/data/char_v3/char_010_chen.txt
 
     # what would I pay for?
-    .venv/bin/python -m scripts.kb_audit_wiki --target ... --dry-run
+    .venv/bin/python -m scripts.kb.audit_wiki --target ... --dry-run
 
     # deterministic only — skip LLM grounding entirely
-    .venv/bin/python -m scripts.kb_audit_wiki --target ... --no-llm
+    .venv/bin/python -m scripts.kb.audit_wiki --target ... --no-llm
 
     # cap LLM spend
-    .venv/bin/python -m scripts.kb_audit_wiki --target ... --max-claims 5
+    .venv/bin/python -m scripts.kb.audit_wiki --target ... --max-claims 5
 """
 
 from __future__ import annotations

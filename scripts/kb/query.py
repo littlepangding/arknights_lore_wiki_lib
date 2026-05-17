@@ -4,9 +4,9 @@ event`) to dump the raw chunk instead.
 
 Run from the lib repo root, e.g.:
 
-    .venv/bin/python -m scripts.kb_query event list --family activity
-    .venv/bin/python -m scripts.kb_query char resolve 阿米娅
-    .venv/bin/python -m scripts.kb_query grep 圣巡
+    .venv/bin/python -m scripts.kb.query event list --family activity
+    .venv/bin/python -m scripts.kb.query char resolve 阿米娅
+    .venv/bin/python -m scripts.kb.query grep 圣巡
 
 Designed to be called by an agent: every JSON output is one line per
 record-shaped command (or one object for "get"-shaped commands), and
@@ -43,7 +43,7 @@ def _load(args: argparse.Namespace) -> query.KB:
         summaries = None
     if not kb_root.is_dir():
         sys.exit(
-            f"kb_query: kb root {kb_root} not found — run `python -m scripts.kb_build` first"
+            f"kb_query: kb root {kb_root} not found — run `python -m scripts.kb.build` first"
         )
     return query.load_kb(kb_root, summaries)
 
@@ -248,7 +248,7 @@ def cmd_char_card(args: argparse.Namespace) -> int:
     if card is None:
         print(
             f"kb_query: no fact card for {char_id!r} "
-            "(rebuild with `python -m scripts.kb_build`)",
+            "(rebuild with `python -m scripts.kb.build`)",
             file=sys.stderr,
         )
         return 1

@@ -2,7 +2,7 @@
 
 Reads three manifests + a few JSONL counts and tells the agent (a) what's
 present, (b) what's missing, (c) what's stale (raw content has changed
-since the LLM bake recorded its hash). Consumed by `scripts/kb_health`
+since the LLM bake recorded its hash). Consumed by `scripts/kb/health`
 and — once Plan B lands — by `source_pack` to short-circuit when the
 artifacts the pack relies on aren't there.
 

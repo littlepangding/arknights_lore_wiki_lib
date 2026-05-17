@@ -6,8 +6,8 @@ counts, family distribution, and per-event/char staleness (raw hash
 vs the hash recorded in the bake manifest).
 
 Usage:
-    .venv/bin/python -m scripts.kb_health
-    .venv/bin/python -m scripts.kb_health --no-staleness   # skip hash recompute
+    .venv/bin/python -m scripts.kb.health
+    .venv/bin/python -m scripts.kb.health --no-staleness   # skip hash recompute
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def main() -> int:
     if not kb_root.is_dir():
         print(
             f"kb_health: kb root {kb_root} not found — "
-            "run `python -m scripts.kb_build` first",
+            "run `python -m scripts.kb.build` first",
             file=sys.stderr,
         )
         return 1

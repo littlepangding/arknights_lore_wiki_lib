@@ -4,7 +4,7 @@ Three artifacts:
 
 * ``kb_relations/chars/<char_id>.jsonl`` — per-char LLM bake output
   (tracked in git). Written by :mod:`libs.kb.relations_bake` via
-  ``scripts/kb_relations.py``.
+  ``scripts/kb/relations.py``.
 * ``<lore_wiki_path>/data/relations_curated.jsonl`` — optional curated
   override (same row shape; the curator pins assertions the bake
   missed or hallucinated).

@@ -8,18 +8,18 @@ fresh — no caching).
 Examples:
 
     # one-shot
-    .venv/bin/python -m scripts.kb_audit_claim \\
+    .venv/bin/python -m scripts.kb.audit_claim \\
         --claim "她仅凭书刀便令整座玉门瞬间断电" \\
         --char-id char_010_chen \\
         --citation "（出自：干员档案/赤刃明霄陈）"
 
     # frozen pack
-    .venv/bin/python -m scripts.kb_source_pack ... > /tmp/pack.json
+    .venv/bin/python -m scripts.kb.source_pack ... > /tmp/pack.json
     # (inspect /tmp/pack.json)
-    .venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
+    .venv/bin/python -m scripts.kb.audit_claim --pack-file /tmp/pack.json
 
     # cost estimate, no LLM
-    .venv/bin/python -m scripts.kb_audit_claim --claim ... --dry-run
+    .venv/bin/python -m scripts.kb.audit_claim --claim ... --dry-run
 """
 
 from __future__ import annotations

@@ -8,7 +8,7 @@ is reachable.
 
 Run from the lib repo root (so `keys.json` resolves):
 
-    .venv/bin/python -m scripts.kb_build
+    .venv/bin/python -m scripts.kb.build
 
 Pruning is part of the build contract: any `events/<id>/` or
 `chars/<id>/` directory left over from a previous build that is not in

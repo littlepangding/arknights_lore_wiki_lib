@@ -15,11 +15,11 @@ wall mid-bake never loses paid-for work — re-run to resume.
 
 Run from the lib repo root (so `keys.json` resolves):
 
-    .venv/bin/python -m scripts.kb_summarize             # all events
-    .venv/bin/python -m scripts.kb_summarize --stages    # all stages
-    .venv/bin/python -m scripts.kb_summarize --stages --event act46side
-    .venv/bin/python -m scripts.kb_summarize --stages --llm cli --model gemini-3.1-pro-preview
-    .venv/bin/python -m scripts.kb_summarize --stages --estimate   # dry-run cost
+    .venv/bin/python -m scripts.kb.summarize             # all events
+    .venv/bin/python -m scripts.kb.summarize --stages    # all stages
+    .venv/bin/python -m scripts.kb.summarize --stages --event act46side
+    .venv/bin/python -m scripts.kb.summarize --stages --llm cli --model gemini-3.1-pro-preview
+    .venv/bin/python -m scripts.kb.summarize --stages --estimate   # dry-run cost
 
 Defaults to the Gemini CLI backend (`gemini`). `--llm claude` shells out
 to the local `claude` binary; `--llm gai` uses the google-genai SDK
@@ -129,7 +129,7 @@ def main() -> int:
     )
     if not kb_root.is_dir():
         parser.error(
-            f"kb_root {kb_root} does not exist — run `python -m scripts.kb_build` first"
+            f"kb_root {kb_root} does not exist — run `python -m scripts.kb.build` first"
         )
     summaries_root.mkdir(parents=True, exist_ok=True)
 

@@ -13,10 +13,10 @@ loses paid-for work; re-run to resume.
 
 Run from the lib repo root (so `keys.json` resolves):
 
-    .venv/bin/python -m scripts.kb_relations                 # all chars
-    .venv/bin/python -m scripts.kb_relations --char char_002_amiya
-    .venv/bin/python -m scripts.kb_relations --estimate      # dry-run cost
-    .venv/bin/python -m scripts.kb_relations --llm cli --model gemini-3.1-pro-preview
+    .venv/bin/python -m scripts.kb.relations                 # all chars
+    .venv/bin/python -m scripts.kb.relations --char char_002_amiya
+    .venv/bin/python -m scripts.kb.relations --estimate      # dry-run cost
+    .venv/bin/python -m scripts.kb.relations --llm cli --model gemini-3.1-pro-preview
 
 After the bake, re-run `kb_build` so the new per-char files collate
 into `data/kb/relations.jsonl` and become visible to
@@ -120,7 +120,7 @@ def main() -> int:
     )
     if not kb_root.is_dir():
         parser.error(
-            f"kb_root {kb_root} does not exist — run `python -m scripts.kb_build` first"
+            f"kb_root {kb_root} does not exist — run `python -m scripts.kb.build` first"
         )
     relations_root.mkdir(parents=True, exist_ok=True)
 
@@ -222,7 +222,7 @@ def main() -> int:
 
     print()
     print(
-        "next: re-run `python -m scripts.kb_build` to collate the new per-char "
+        "next: re-run `python -m scripts.kb.build` to collate the new per-char "
         "files into data/kb/relations.jsonl (visible via `kb_query relations …`)."
     )
     return 1 if report.errors else 0
