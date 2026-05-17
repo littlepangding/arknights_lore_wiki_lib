@@ -281,7 +281,7 @@ def test_parse_key_chars_missing_tag():
 
 
 def test_build_char_to_events_summary_resolves_drops_and_reports(tmp_path):
-    events_dir = tmp_path / "kb_summaries" / "events"
+    events_dir = tmp_path / "kb/summaries" / "events"
     events_dir.mkdir(parents=True)
     (events_dir / "ev1.md").write_text(
         "<关键人物>\n阿米娅;凯尔希;神农\n</关键人物>\n", encoding="utf-8"
@@ -291,7 +291,7 @@ def test_build_char_to_events_summary_resolves_drops_and_reports(tmp_path):
         "凯尔希": ["char_kal", "char_other"],  # ambiguous → dropped, not "unresolved"
     }
     edges, unresolved = participants.build_char_to_events_summary(
-        tmp_path / "kb_summaries", alias_to_char_ids, {}
+        tmp_path / "kb/summaries", alias_to_char_ids, {}
     )
     assert edges == {
         "char_amiya": [
@@ -309,14 +309,14 @@ def test_build_char_to_events_summary_resolves_drops_and_reports(tmp_path):
 
 
 def test_build_char_to_events_summary_subtracts_deterministic(tmp_path):
-    events_dir = tmp_path / "kb_summaries" / "events"
+    events_dir = tmp_path / "kb/summaries" / "events"
     events_dir.mkdir(parents=True)
     (events_dir / "ev1.md").write_text("<关键人物>\n阿米娅\n</关键人物>\n", encoding="utf-8")
     deterministic = {
         "char_amiya": [{"event_id": "ev1", "stage_idx": 0, "story_set_name": "x"}]
     }
     edges, unresolved = participants.build_char_to_events_summary(
-        tmp_path / "kb_summaries", {"阿米娅": ["char_amiya"]}, deterministic
+        tmp_path / "kb/summaries", {"阿米娅": ["char_amiya"]}, deterministic
     )
     assert edges == {}  # deterministic edge already covers (char_amiya, ev1)
     assert unresolved == {}
@@ -341,7 +341,7 @@ def _srow(eid, sidx, names):
 
 
 def test_build_char_to_events_summary_stage_scoped(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     _write_stage_summary(sr, "ev1", 0, "阿米娅;陈")
     _write_stage_summary(sr, "ev1", 2, "陈")
     alias_to_char_ids = {"阿米娅": ["char_amiya"], "陈": ["char_chen"]}
@@ -352,7 +352,7 @@ def test_build_char_to_events_summary_stage_scoped(tmp_path):
 
 
 def test_build_char_to_events_summary_stage_subsumes_event_scoped(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     (sr / "events").mkdir(parents=True)
     (sr / "events" / "ev1.md").write_text("<关键人物>\n阿米娅;陈\n</关键人物>\n", encoding="utf-8")
     _write_stage_summary(sr, "ev1", 1, "阿米娅")  # 阿米娅 baked at stage level for ev1
@@ -366,7 +366,7 @@ def test_build_char_to_events_summary_stage_subsumes_event_scoped(tmp_path):
 
 
 def test_build_char_to_events_summary_stage_subtracts_deterministic(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     _write_stage_summary(sr, "ev1", 0, "阿米娅")
     _write_stage_summary(sr, "ev1", 1, "阿米娅")
     deterministic = {"char_amiya": [{"event_id": "ev1", "stage_idx": 0, "story_set_name": "x"}]}
@@ -376,7 +376,7 @@ def test_build_char_to_events_summary_stage_subtracts_deterministic(tmp_path):
 
 
 def test_build_char_to_events_summary_unresolved_merged_across_layers(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     (sr / "events").mkdir(parents=True)
     (sr / "events" / "ev1.md").write_text("<关键人物>\n神农\n</关键人物>\n", encoding="utf-8")
     _write_stage_summary(sr, "ev1", 0, "神农;颉")  # 神农 also unresolved here; 颉 unresolved
@@ -386,7 +386,7 @@ def test_build_char_to_events_summary_unresolved_merged_across_layers(tmp_path):
 
 
 def test_summary_char_ids_by_event_includes_stage_scoped(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     _write_stage_summary(sr, "ev1", 3, "陈")
     edges, _ = participants.build_char_to_events_summary(sr, {"陈": ["char_chen"]}, {})
     assert participants.summary_char_ids_by_event(edges) == {"ev1": frozenset({"char_chen"})}
@@ -410,7 +410,7 @@ def test_summary_char_ids_by_event_inversion():
 def test_build_entity_to_events_summary_skips_operators(tmp_path):
     """Operator hits stay out of the entity-keyed index (they're already
     covered by the char-keyed index)."""
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     (sr / "events").mkdir(parents=True)
     (sr / "events" / "ev1.md").write_text(
         "<关键人物>\n阿米娅;博士\n</关键人物>\n", encoding="utf-8"
@@ -429,7 +429,7 @@ def test_build_entity_to_events_summary_skips_operators(tmp_path):
 
 
 def test_build_entity_to_events_summary_ambiguous_dropped(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     (sr / "events").mkdir(parents=True)
     (sr / "events" / "ev1.md").write_text(
         "<关键人物>\n暮落\n</关键人物>\n", encoding="utf-8"
@@ -443,7 +443,7 @@ def test_build_entity_to_events_summary_ambiguous_dropped(tmp_path):
 def test_build_entity_to_events_summary_stage_subsumes_event(tmp_path):
     """Same precedence rule as the char builder: stage row supersedes
     the per-event row for `(entity_id, event_id)` pairs covered by both."""
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     (sr / "events").mkdir(parents=True)
     (sr / "events" / "ev1.md").write_text(
         "<关键人物>\n博士\n</关键人物>\n", encoding="utf-8"

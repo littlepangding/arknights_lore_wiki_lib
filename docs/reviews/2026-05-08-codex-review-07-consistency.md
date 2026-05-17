@@ -49,7 +49,7 @@ The summary section similarly says `kb_summarize.py` skips unchanged items based
 
 - `DESIGN.md:506`
 
-But there is still no explicit rule for what happens when upstream data removes or renames an event, a char, or a storyset. In that case, old directories under `data/kb/events/`, old char folders, and committed files under `kb_summaries/events/` can linger indefinitely unless the implementation adds a prune step. For a KB that is meant to track game-data updates over time, stale files are a correctness problem, not just cleanup noise.
+But there is still no explicit rule for what happens when upstream data removes or renames an event, a char, or a storyset. In that case, old directories under `kb/data/events/`, old char folders, and committed files under `kb/summaries/events/` can linger indefinitely unless the implementation adds a prune step. For a KB that is meant to track game-data updates over time, stale files are a correctness problem, not just cleanup noise.
 
 Recommendation: make pruning part of the contract. The simplest version is: rebuild indexes from scratch, then delete any event/char/summary path not referenced by the newly computed manifest unless `--no-prune` is set.
 

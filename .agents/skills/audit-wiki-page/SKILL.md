@@ -15,14 +15,14 @@ All paths/commands assume cwd is `arknights_lore_wiki_lib/`.
 - **Report-only.** This flow never writes to `arknights_lore_wiki/`. Reports land in `tmp/audit/` (gitignored). If the user wants to rewrite the wiki page based on findings, hand off to `update-lore-wiki` — don't do it from here.
 - **Surface malformed LLM output.** `audit_claim` parses `<判断>` / `<证据>` / `<说明>` with one retry built-in; persistent failures surface as `parse_warnings` on the verdict — show them.
 - **One report per audit run**, named `<wiki_basename>_<timestamp>.md` so re-runs don't clobber. The manifest at `tmp/audit/manifest.json` hash-gates re-runs (the page's SHA-256 must change to re-bill).
-- **`kb_audit_wiki` requires baked KB**: `data/kb/` (deterministic) + `kb_summaries/events/<id>.md` for any event the page cites + `kb_relations/chars/<id>.jsonl` for the head char. If any are missing, run `refresh-kb` first — don't try to audit on a half-built KB.
+- **`kb_audit_wiki` requires baked KB**: `kb/data/` (deterministic) + `kb/summaries/events/<id>.md` for any event the page cites + `kb/relations/chars/<id>.jsonl` for the head char. If any are missing, run `refresh-kb` first — don't try to audit on a half-built KB.
 
 ## Preconditions
 
 1. **Working directory.** `arknights_lore_wiki_lib/` (the lib repo root). Verify `[ -f scripts/kb/audit_wiki.py ]`. `keys.json` is read via a relative path; running from elsewhere will fail.
 2. **`.venv/`** present. If not: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 3. **Target page exists.** `arknights_lore_wiki/data/char_v3/<file>.txt`. If missing, the user is probably asking about an event/story page instead — `kb_audit_wiki` only handles char_v3 today (story audits are a future scope).
-4. **KB is built.** `data/kb/` (raw) + `kb_summaries/` (event summaries) + `kb_relations/chars/` (typed bake) exist. If any is empty, route the user to `refresh-kb` first.
+4. **KB is built.** `kb/data/` (raw) + `kb/summaries/` (event summaries) + `kb/relations/chars/` (typed bake) exist. If any is empty, route the user to `refresh-kb` first.
 
 ## Workflow (5 steps, 3 gates)
 

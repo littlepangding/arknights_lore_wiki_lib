@@ -2,13 +2,13 @@
 
 Three artifacts:
 
-* ``kb_relations/chars/<char_id>.jsonl`` — per-char LLM bake output
+* ``kb/relations/chars/<char_id>.jsonl`` — per-char LLM bake output
   (tracked in git). Written by :mod:`libs.kb.relations_bake` via
   ``scripts/kb/relations.py``.
 * ``<lore_wiki_path>/data/relations_curated.jsonl`` — optional curated
   override (same row shape; the curator pins assertions the bake
   missed or hallucinated).
-* ``data/kb/relations.jsonl`` — collated view; gitignored. Built by
+* ``kb/data/relations.jsonl`` — collated view; gitignored. Built by
   ``kb_build`` from the two above; consumed by ``kb_query relations …``.
 
 Row shape (one JSON object per line)::
@@ -128,7 +128,7 @@ def list_relation_types(rows: list[dict]) -> list[str]:
 
 
 def load_char_relations_file(path: Path) -> list[dict]:
-    """Read a single ``kb_relations/chars/<char_id>.jsonl``. Same
+    """Read a single ``kb/relations/chars/<char_id>.jsonl``. Same
     `_ensure_row` validation as the collated load — a malformed bake
     output fails loud rather than silently truncating one char's
     relations."""
@@ -183,7 +183,7 @@ def collate_relations(
     relations_root: Path,
     curated_path: Path | None = None,
 ) -> tuple[list[dict], list[dict]]:
-    """Walk ``kb_relations/chars/*.jsonl``, append the curated override
+    """Walk ``kb/relations/chars/*.jsonl``, append the curated override
     file, dedup by (head, type, tail, tail_name) with **curated winning**.
     Returns `(rows, curated_errors)`.
 

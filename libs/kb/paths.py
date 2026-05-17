@@ -13,12 +13,12 @@ from typing import Literal
 from libs.core.bases import get_simple_filename
 
 
-KB_DIRNAME = "data/kb"
-SUMMARIES_DIRNAME = "kb_summaries"
-RELATIONS_DIRNAME = "kb_relations"
-CURATED_DIRNAME = "kb_curated"
+KB_DIRNAME = "kb/data"
+SUMMARIES_DIRNAME = "kb/summaries"
+RELATIONS_DIRNAME = "kb/relations"
+CURATED_DIRNAME = "kb/curated"
 # Sections for the hand-curated non-operator entity dossiers under
-# `kb_curated/chars/<entity_id>/`. v1: 博士 only.
+# `kb/curated/chars/<entity_id>/`. v1: 博士 only.
 ENTITY_SECTIONS: tuple[str, ...] = ("profile", "archive", "voice_about")
 ENTITY_SECTIONS_OR_ALL: tuple[str, ...] = ENTITY_SECTIONS + ("all",)
 
@@ -64,7 +64,7 @@ def default_curated_root() -> Path:
 
 
 def entity_special_dir(entity_id: str, curated_root: Path | None = None) -> Path:
-    """`kb_curated/chars/<entity_id>/` — the hand-curated dossier root
+    """`kb/curated/chars/<entity_id>/` — the hand-curated dossier root
     for a non-operator entity (v1: only `ent_76be2e` for 博士)."""
     return (curated_root or default_curated_root()) / "chars" / entity_id
 
@@ -249,8 +249,8 @@ def summaries_manifest_path(summaries_root: Path) -> Path:
 
 
 def relations_chars_root(relations_root: Path) -> Path:
-    """`kb_relations/chars/` — one JSONL per char, tracked in git (LLM
-    outputs). The collated query view lives at `data/kb/relations.jsonl`,
+    """`kb/relations/chars/` — one JSONL per char, tracked in git (LLM
+    outputs). The collated query view lives at `kb/data/relations.jsonl`,
     derived by `kb_build` from these per-char files plus the curated
     override."""
     return relations_root / "chars"

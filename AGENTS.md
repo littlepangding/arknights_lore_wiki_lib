@@ -34,7 +34,7 @@ High-level: find new stories → confirm with user → LLM-summarize each → ex
 A separate, in-progress effort builds an agent-facing knowledge base over the raw game data (lore Q&A, audit new wiki updates, audit existing pages). When a task involves any of those, **start with `docs/README.md`** — it indexes:
 
 - `docs/REQUIREMENTS.md` — user intent for the KB.
-- `docs/DESIGN.md` — architecture: `libs/kb/`, `data/kb/` (gitignored raw chunks), `kb_summaries/` (committed LLM aids), four source families, deterministic vs inferred char↔event edges.
+- `docs/DESIGN.md` — architecture: `libs/kb/`, `kb/data/` (gitignored raw chunks), `kb/summaries/` (committed LLM aids), four source families, deterministic vs inferred char↔event edges.
 - `docs/AGENTS_GUIDE.md` — how to use the KB CLIs (`kb_query`, `kb_audit_wiki`, `kb_summarize`).
 - `docs/PROMPTS.md` — Chinese prompt templates for summary / audit flows.
 - `docs/DECISIONS.md` — substantial-decision log.
@@ -59,6 +59,11 @@ scripts/
   get_char_wiki_v3.py             # LLM (3-step, checkpointed): 1 char -> data/char_v3/<file>.txt
   compile_website.py              # render docs/, build indexes, emit README "what's new" snippet
   kb/                             # KB CLIs (build / query / summarize / relations / health / source_pack / audit_claim / audit_wiki / consistency)
+kb/                               # KB on-disk artifacts (single top-level anchor)
+  data/                           # deterministic raw chunks + indexes  (gitignored)
+  curated/                        # hand-edited overrides              (committed)
+  relations/                      # LLM-baked per-char typed relations (committed)
+  summaries/                      # LLM-baked event + stage summaries  (committed)
 .agents/skills/update-lore-wiki/  # update flow orchestrating skill
 ```
 

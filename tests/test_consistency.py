@@ -206,7 +206,7 @@ def test_seed1_head_pages_filter() -> None:
 @pytest.fixture
 def kb_with_hint_relation(tmp_path: Path) -> query.KB:
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     _write_indexes(kb_root, relations=[
         # Bake-ambiguous tail (typical live shape):
         {
@@ -299,7 +299,7 @@ def _card(char_id: str, *, nation: str, race: str, birth: str) -> dict:
 @pytest.fixture
 def kb_with_family(tmp_path: Path) -> query.KB:
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     _write_indexes(kb_root, relations=[
         {
             "head": "char_a", "type": "family_of",
@@ -358,7 +358,7 @@ def test_seed3_skips_non_sibling_family_notes(tmp_path: Path) -> None:
     not flag — same-cards-disagreeing isn't anomalous for a
     parent/relative relation."""
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     _write_indexes(kb_root, relations=[
         {
             "head": "char_x", "type": "family_of",
@@ -379,7 +379,7 @@ def test_seed3_empty_notes_treated_as_candidate_sibling(tmp_path: Path) -> None:
     """If the LLM emitted `family_of` with empty notes, we don't have
     enough info to skip — surface it so the reviewer can decide."""
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     _write_indexes(kb_root, relations=[
         {
             "head": "char_p", "type": "family_of",
@@ -475,7 +475,7 @@ def test_run_consistency_probe_seed_filter(kb_with_family: query.KB) -> None:
 
 def test_load_char_v3_pages_filters_by_stem(tmp_path: Path) -> None:
     root = tmp_path / "char_v3"
-    root.mkdir()
+    root.mkdir(parents=True, exist_ok=True)
     (root / "char_010_chen.txt").write_text("a", encoding="utf-8")
     (root / "char_2025_shu.txt").write_text("b", encoding="utf-8")
     (root / "char_2014_nian.txt").write_text("c", encoding="utf-8")
@@ -500,7 +500,7 @@ def test_seeds_constant_matches_runner_dispatch() -> None:
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         kb_root = Path(td) / "kb"
-        kb_root.mkdir()
+        kb_root.mkdir(parents=True, exist_ok=True)
         _write_indexes(kb_root, relations=[])
         kb = query.load_kb(kb_root)
         report = consistency.run_consistency_probe(pages, kb)

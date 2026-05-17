@@ -17,14 +17,14 @@ An *entity* is anything with a stable identity that lore points at:
   Auto-seeded from `<关键人物>` surface names that no alias resolved.
   The caller supplies the unresolved-name map (already accumulated by
   `participants.build_char_to_events_summary`) — this module does not
-  re-walk `kb_summaries/`. They give the curator a concrete punch
+  re-walk `kb/summaries/`. They give the curator a concrete punch
   list; a later curation line in `entities_curated.jsonl` promotes
   one to a typed entity.
 
 What is *not* an entity: a `name:null` hint (e.g. "年口中会做饭的弟弟").
 Hints stay `null` on a relation edge — never invent an id for them.
 
-Output is `data/kb/entities.jsonl` (one JSON object per line; gitignored,
+Output is `kb/data/entities.jsonl` (one JSON object per line; gitignored,
 regenerable from game data + curated files). Row shape:
 
     {
@@ -37,7 +37,7 @@ regenerable from game data + curated files). Row shape:
       "aliases": ["<surface>", ...],
       "sources": ["character_table" | "char_alias.txt"
                   | "entities_curated.jsonl"
-                  | "kb_summaries:<关键人物>", ...],
+                  | "kb/summaries:<关键人物>", ...],
       // optional: "notes" (curated), "first_event_ids" (auto-seeded)
     }
 
@@ -250,7 +250,7 @@ def invert_unresolved_by_event(
     """Flip `participants.build_char_to_events_summary`'s
     `event_id -> [names]` output into the `name -> [event_ids]` view
     `build_entities` consumes. One pass over the existing accumulator;
-    avoids re-reading any `kb_summaries/` files."""
+    avoids re-reading any `kb/summaries/` files."""
     out: dict[str, set[str]] = defaultdict(set)
     for eid, names in unresolved_by_event.items():
         for n in names:
@@ -287,7 +287,7 @@ def build_auto_seeded_entities(
                 "char_id": None,
                 "appellation": None,
                 "aliases": [name],
-                "sources": ["kb_summaries:<关键人物>"],
+                "sources": ["kb/summaries:<关键人物>"],
                 # Cap to a handful so the JSONL line doesn't blow up on
                 # names that appear in dozens of summaries.
                 "first_event_ids": evids[:5],
@@ -315,7 +315,7 @@ def build_entities(
     `<关键人物>` surface names that didn't resolve through any alias.
     Pass `invert_unresolved_by_event(...)` over the dict already
     returned by `participants.build_char_to_events_summary` — that's
-    cheaper than re-walking `kb_summaries/`.
+    cheaper than re-walking `kb/summaries/`.
 
     Sort order: operators first (by `char_id`), then non-operators by
     id. Stable across rebuilds since ids are deterministic."""

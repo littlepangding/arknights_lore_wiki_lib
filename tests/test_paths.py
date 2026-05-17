@@ -141,12 +141,12 @@ def test_index_path(tmp_path):
 
 
 def test_summary_paths(tmp_path):
-    sr = tmp_path / "kb_summaries"
+    sr = tmp_path / "kb/summaries"
     assert paths.event_summary_path(sr, "act_test") == sr / "events" / "act_test.md"
     assert paths.summaries_manifest_path(sr) == sr / "manifest.json"
 
 
 def test_default_roots_are_cwd_relative(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    assert paths.default_kb_root() == tmp_path / "data" / "kb"
-    assert paths.default_summaries_root() == tmp_path / "kb_summaries"
+    assert paths.default_kb_root() == tmp_path / "kb" / "data"
+    assert paths.default_summaries_root() == tmp_path / "kb" / "summaries"

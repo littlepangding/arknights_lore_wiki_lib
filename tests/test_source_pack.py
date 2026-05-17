@@ -686,7 +686,7 @@ def test_single_cjk_narration_excluded_from_pack(tmp_path: Path) -> None:
 
 def test_missing_char_id_records_unresolved(tmp_path: Path) -> None:
     kb_root = tmp_path / "kb"
-    kb_root.mkdir()
+    kb_root.mkdir(parents=True, exist_ok=True)
     _write_indexes(kb_root)
     kb = query.load_kb(kb_root)
     pack = build_source_pack(kb, claim="无", char_id="char_999_ghost")

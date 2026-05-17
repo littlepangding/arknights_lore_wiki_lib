@@ -182,7 +182,7 @@ def test_build_auto_seeded_entities_promotes_unresolved():
     names = {r["name"] for r in rows}
     assert names == {"上尉", "黍"}
     assert all(r["entity_type"] == "unknown" for r in rows)
-    assert all(r["sources"] == ["kb_summaries:<关键人物>"] for r in rows)
+    assert all(r["sources"] == ["kb/summaries:<关键人物>"] for r in rows)
 
 
 def test_build_auto_seeded_skips_curated_names():

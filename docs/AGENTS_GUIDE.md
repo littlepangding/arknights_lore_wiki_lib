@@ -8,13 +8,13 @@
 
 Two layers:
 
-- **Raw layer** at `data/kb/` (gitignored, regenerable from `ArknightsGameData` in minutes via `scripts/kb/build.py`):
+- **Raw layer** at `kb/data/` (gitignored, regenerable from `ArknightsGameData` in minutes via `scripts/kb/build.py`):
   - Per-stage cleaned story chunks under `events/<event_id>/stage_NN_*.txt` (median 5K zh chars, max 21K).
   - Per-character **sectional** files under `chars/<char_id>/{profile,voice,archive,skins,modules}.txt` plus `manifest.json` and `storysets.json`. Read only the section you need.
   - JSON indexes: `events_by_family.json` (mainline / activity / mini_activity / operator_record / other), `char_to_events_deterministic.json`, `char_to_events_participant.json`, `char_to_events_summary.json`, `event_to_chars.json`, `stage_table.json`, `char_table.json`, optionally `char_alias.json`.
-- **Summary layer** at `kb_summaries/` (in git, optionally LLM-baked via `scripts/kb/summarize.py`):
+- **Summary layer** at `kb/summaries/` (in git, optionally LLM-baked via `scripts/kb/summarize.py`):
   - `events/<id>.md` — per-event 600-zh-char summary + 关键人物 list + 场景标签.
-  - `stages/<event_id>/<NN>.md` — per-`<章节>` summary (same 4-tag shape, ≤200 字 核心剧情), baked by `kb_summarize --stages`. The chapter-level retrieval layer: event → its stage one-liners → pick a chapter → pull raw `正文`. When populated, its `<关键人物>` also feed stage-granular `summary`-source char↔stage edges (see "Edge confidence" below). (Code shipped; the corpus-wide bake may not be run yet — check whether `kb_summaries/stages/` is populated.)
+  - `stages/<event_id>/<NN>.md` — per-`<章节>` summary (same 4-tag shape, ≤200 字 核心剧情), baked by `kb_summarize --stages`. The chapter-level retrieval layer: event → its stage one-liners → pick a chapter → pull raw `正文`. When populated, its `<关键人物>` also feed stage-granular `summary`-source char↔stage edges (see "Edge confidence" below). (Code shipped; the corpus-wide bake may not be run yet — check whether `kb/summaries/stages/` is populated.)
   - **No per-char summaries in v1** — char data is already sectional and small (median ~5 KB, max ~11 KB total). Read `chars/<id>/manifest.json` for navigation, then specific section files for content.
 
 Read event summaries first when picking which event to dig into. They're tiny. Drop down to raw only when the summary is insufficient.
@@ -43,7 +43,7 @@ Every char↔stage link in the KB carries a `source` (and, for `participant`, a 
   - `named` — an alias appears in narration: a multi-char canonical zh name, an ASCII canonical name with a real word boundary (`W` ⊄ `World` but `W` ⊂ `W走`), a single-zh-char canonical seen ≥2× (or also listed in the event summary), or aliases summing to ≥2 mentions.
   - `mentioned` — a lone passing reference and nothing stronger. Kept as a recall floor; **dropped by default** (`--min-tier named`). When you see one, say "name-dropped", not "appears in".
   - `participant` edges are *additional* to deterministic ones (the exact stage that has a deterministic edge is not re-emitted as a participant).
-- **`summary`** — from the `<关键人物>` tag of a baked summary, each surface name resolved through the alias index; catches chars referred to only by a title/nickname a name-grep misses. Treated as `tier=named` for `--min-tier`. *Event-scoped* (`stage_idx` is `null`) where only an event summary is baked; where the per-`<章节>` summary is baked (`kb_summarize --stages` → `kb_summaries/stages/<event_id>/<NN>.md`), its `<关键人物>` add **stage-granular** `summary` edges (real `stage_idx`, picked up by `stage_chars`) and the event-scoped edge for that `(char, event)` is dropped. So whether a `summary` edge has a `stage_idx` depends on whether that event's `<章节>` summaries have been baked yet.
+- **`summary`** — from the `<关键人物>` tag of a baked summary, each surface name resolved through the alias index; catches chars referred to only by a title/nickname a name-grep misses. Treated as `tier=named` for `--min-tier`. *Event-scoped* (`stage_idx` is `null`) where only an event summary is baked; where the per-`<章节>` summary is baked (`kb_summarize --stages` → `kb/summaries/stages/<event_id>/<NN>.md`), its `<关键人物>` add **stage-granular** `summary` edges (real `stage_idx`, picked up by `stage_chars`) and the event-scoped edge for that `(char, event)` is dropped. So whether a `summary` edge has a `stage_idx` depends on whether that event's `<章节>` summaries have been baked yet.
 
 `event chars` / `stage_chars` / `char appearances` take `--source {deterministic,participant,summary,all}` (default `all`) and `--min-tier {speaker,named,mentioned}` (default `named`). When precision matters, pin `--source deterministic` or `--min-tier speaker`.
 
@@ -59,11 +59,11 @@ Every char↔stage link in the KB carries a `source` (and, for `participant`, a 
 
 **Before falling back to grep, try `kb_query entity resolve <name>`.** That's the broader resolver — it covers operators *and* curated non-operator entities (`绩`, `颉`, `神农`, `罗德岛`, … via `<lore_wiki_path>/data/entities_curated.jsonl`) *and* auto-seeded `entity_type="unknown"` placeholders (any `<关键人物>` surface name that turned up in a baked summary and didn't resolve). `entity resolve 绩` → `ResolvedEntity(ent_<6hex>)` once curated; while uncurated it's still `Resolved` (just `entity_type=unknown` until a curator types it). `entity get <id>` reads the full row. Operator-only checks should stay on `char resolve`; the broader entity layer is what you want for "is this a real named thing the corpus knows about?"
 
-**For `博士` (player avatar / mainline protagonist), the protagonist dossier lives at `kb_curated/chars/ent_76be2e/{profile,archive,voice_about}.md`** and is reachable via `kb_query entity get ent_76be2e --section profile|archive|voice_about|all`. `entity resolve 博士` (or `Doctor` / `Dr.`) lands on the same id. `entity appearances ent_76be2e` lists every event where 博士 turns up in a baked summary's `<关键人物>`. The dossier is the only protagonist-specific surface — `char_id` / `card` / `cooccur` / `relations` remain operator-only by design.
+**For `博士` (player avatar / mainline protagonist), the protagonist dossier lives at `kb/curated/chars/ent_76be2e/{profile,archive,voice_about}.md`** and is reachable via `kb_query entity get ent_76be2e --section profile|archive|voice_about|all`. `entity resolve 博士` (or `Doctor` / `Dr.`) lands on the same id. `entity appearances ent_76be2e` lists every event where 博士 turns up in a baked summary's `<关键人物>`. The dossier is the only protagonist-specific surface — `char_id` / `card` / `cooccur` / `relations` remain operator-only by design.
 
 **For "who does X mostly co-star with?", use `kb_query relations cooccur for <char_id>`.** Deterministic, derived from the WS-0 char↔stage edges — `co_stage_count` is the high-signal metric (both chars share an explicit stage), `co_event_count` is the wider net. Defaults to `--min-tier named` so lone `mentioned` participant edges don't drown the table. `cooccur top` lists the corpus-wide leaders; `cooccur between <a> <b>` is a fast yes/no for whether two chars overlap at all.
 
-**For typed assertions like "is Amiya a Rhodes Island member?", use `kb_query relations for <entity_id>` and `relations between <a> <b>`.** Populated by the LLM bake at `scripts/kb/relations.py` (one call per operator over `profile.txt` + `archive.txt` + `voice.txt`; output: `kb_relations/chars/<char_id>.jsonl`; collated by `kb_build` into `data/kb/relations.jsonl`). Vocabulary: `member_of`, `ally_of`, `rival_of`, `family_of`, `mentor_of`, `subordinate_of`, `creator_of`, `identifies_as`, `origin_from` — plus any novel types the bake committed (flagged in bake warnings). Empty until you run the bake (`kb_relations --estimate` shows the cost first). A row whose `tail` is `null` is an ambiguous-tail assertion preserved with `tail_name` + `ambiguous_candidates` — the curator narrows it later via `entities_curated.jsonl`.
+**For typed assertions like "is Amiya a Rhodes Island member?", use `kb_query relations for <entity_id>` and `relations between <a> <b>`.** Populated by the LLM bake at `scripts/kb/relations.py` (one call per operator over `profile.txt` + `archive.txt` + `voice.txt`; output: `kb/relations/chars/<char_id>.jsonl`; collated by `kb_build` into `kb/data/relations.jsonl`). Vocabulary: `member_of`, `ally_of`, `rival_of`, `family_of`, `mentor_of`, `subordinate_of`, `creator_of`, `identifies_as`, `origin_from` — plus any novel types the bake committed (flagged in bake warnings). Empty until you run the bake (`.venv/bin/python -m scripts.kb.relations --estimate` shows the cost first). A row whose `tail` is `null` is an ambiguous-tail assertion preserved with `tail_name` + `ambiguous_candidates` — the curator narrows it later via `entities_curated.jsonl`.
 
 **When the resolver returns `Missing`, fall back to `kb_query grep "<name>"`.** The grep search is **literal substring by default** (use `--regex` only if you actually want regex semantics) and finds any occurrence in stage text or char-section files, regardless of entity type. For NPCs and groups, literal grep is the v1 retrieval mechanism, and it handles names with parentheses / hyphens / smart quotes (`AUS (群体)`, `Ishar-mla`, `"桥夹"克里夫`) correctly without escaping.
 
@@ -97,7 +97,7 @@ All commands run from the lib repo root with `.venv/bin/python`:
 .venv/bin/python -m scripts.kb.query summary event <event_id>
 .venv/bin/python -m scripts.kb.query entity resolve <name>            # BROADER than `char resolve`: covers operators + curated named NPCs + auto-seeded unknowns
 .venv/bin/python -m scripts.kb.query entity list [--type operator|npc|organization|location|group|protagonist|unknown]
-.venv/bin/python -m scripts.kb.query entity get <entity_id> [--section profile|archive|voice_about|all] [--text]    # `--section` reads `kb_curated/chars/<entity_id>/` (non-operator dossier); v1 has 博士 (ent_76be2e) only
+.venv/bin/python -m scripts.kb.query entity get <entity_id> [--section profile|archive|voice_about|all] [--text]    # `--section` reads `kb/curated/chars/<entity_id>/` (non-operator dossier); v1 has 博士 (ent_76be2e) only
 .venv/bin/python -m scripts.kb.query entity appearances <entity_id>   # summary-source appearance rows for a non-operator entity (curated NPC / protagonist / auto-seeded). Operators use `char appearances` instead.
 .venv/bin/python -m scripts.kb.query relations cooccur for <char_id> [--limit N]     # other chars this one most-often co-appears with (deterministic, from WS-0 edges)
 .venv/bin/python -m scripts.kb.query relations cooccur top [--limit N]               # highest-co-occurrence pairs corpus-wide
@@ -223,12 +223,12 @@ diff -u tmp/audit/char_xxx_*.md
 - **Don't** read `arknights_lore_wiki/data/stories/<id>.txt` and treat it as primary source for Q/A. It's an LLM-generated summary that may have hallucinations. Use the raw KB for ground truth.
 - **Don't** build the KB by writing your own parser. Reuse `scripts/kb/build.py` (and `libs/core/game_data.py` underneath).
 - **Don't** call an LLM directly from your context for bulk summarization. Use `scripts/kb/summarize.py` or `scripts/kb/audit_wiki.py` so the call happens out-of-context.
-- **Don't** commit `data/kb/`. It's gitignored; verify with `git status` if unsure.
-- **Don't** hand-edit `kb_summaries/`. Re-run `scripts/kb/summarize.py` if a summary is wrong.
+- **Don't** commit `kb/data/`. It's gitignored; verify with `git status` if unsure.
+- **Don't** hand-edit `kb/summaries/`. Re-run `scripts/kb/summarize.py` if a summary is wrong.
 
 ## When summaries are stale
 
-`kb_summaries/manifest.json` records the source-text hash for each summary. `scripts/kb/summarize.py` rebuilds only stale entries. After a `git pull` of `ArknightsGameData`, re-run `scripts/kb/build.py` first; then `scripts/kb/summarize.py` will detect the deltas.
+`kb/summaries/manifest.json` records the source-text hash for each summary. `scripts/kb/summarize.py` rebuilds only stale entries. After a `git pull` of `ArknightsGameData`, re-run `scripts/kb/build.py` first; then `scripts/kb/summarize.py` will detect the deltas.
 
 ## Where to file bugs
 

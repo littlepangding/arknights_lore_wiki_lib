@@ -112,7 +112,7 @@ Batch the full Signal 1 + Signal 2 pipeline. Two modes via `--target`:
 
 Flags: `--max-claims`, `--max-candidates`, `--audit-all` (off-budget), `--llm`, `--model`, `--dry-run` (skips LLM, just prints what would be called). Output: markdown report at `tmp/audit/<wiki_basename>_<timestamp>.md` with two sections — `## Possible omissions` (Signal 1) and `## Per-claim verdicts` (Signal 2).
 
-Hash-gated manifest (`tmp/audit/manifest.json`) so re-running the same audit is cheap unless `--force`. Matches the resume-safe pattern from `kb_summarize` / `kb_relations`.
+Hash-gated manifest (`tmp/audit/manifest.json`) so re-running the same audit is cheap unless `--force`. Matches the resume-safe pattern from `kb_summarize` / `kb/relations`.
 
 #### POV-conflict probe — explicit non-goal for v1
 
@@ -132,7 +132,7 @@ Frontmatter trigger phrases: *"audit the wiki"*, *"check this char wiki"*, *"ver
 
 **Workflow (6 steps):**
 
-1. **Identify target.** Resolve `<wiki_path>` (char_v3 vs stories) → fetch char_id / event_id. Pre-flight: confirm wiki file exists, `kb_summaries/events/<id>.md` exists (else hint to run `kb_summarize` first). If the target is a char with known alters (via new `char alters`), surface them so the user knows which to include.
+1. **Identify target.** Resolve `<wiki_path>` (char_v3 vs stories) → fetch char_id / event_id. Pre-flight: confirm wiki file exists, `kb/summaries/events/<id>.md` exists (else hint to run `kb_summarize` first). If the target is a char with known alters (via new `char alters`), surface them so the user knows which to include.
 
 2. **Pre-audit gap scan (no LLM).** Run `char appearance_summary` (chars) or `event_to_chars` (stories) and diff against the wiki's `<相关活动>` / `<关键人物>` block. Show the user the gap list — this is what my freestyle audit produced. **GATE 1** — user confirms which gaps to deep-dive vs ignore (some omissions are curatorial choices, not bugs).
 
@@ -187,8 +187,8 @@ arknights_lore_wiki_lib/
 - `libs/kb/entities.py` — `resolve_operator_name`, tagged-union pattern. Mirror for `resolve_event` and `char_alters`.
 - `libs/kb/query.py` — existing `appearances`, `summary event`, `event stage`, `grep_text`. Audit calls these rather than re-reading files.
 - `libs/kb/paths.py` — `source_family`, `get_char_file_name`. Used by audit for path resolution.
-- `kb_summaries/` baked artifacts — Signal 2 first checks the summary chunk before paying to re-grep the raw text.
-- `kb_relations/` baked edges — `audit.rank_stages_for_claim` uses these as the deterministic-edge prior.
+- `kb/summaries/` baked artifacts — Signal 2 first checks the summary chunk before paying to re-grep the raw text.
+- `kb/relations/` baked edges — `audit.rank_stages_for_claim` uses these as the deterministic-edge prior.
 
 ### Existing prompts to use as-is
 

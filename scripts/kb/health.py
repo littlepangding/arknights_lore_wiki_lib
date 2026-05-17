@@ -1,7 +1,7 @@
 """CLI shim around `libs.kb.health.collect`.
 
-Default: walks the canonical KB roots (`data/kb`, `kb_summaries`,
-`kb_relations`) and prints a JSON report covering raw counts, bake
+Default: walks the canonical KB roots (`kb/data`, `kb/summaries`,
+`kb/relations`) and prints a JSON report covering raw counts, bake
 counts, family distribution, and per-event/char staleness (raw hash
 vs the hash recorded in the bake manifest).
 
@@ -24,11 +24,11 @@ from libs.kb._io import serialize_for_json
 def main() -> int:
     ap = argparse.ArgumentParser(description="KB counts + staleness report.")
     ap.add_argument("--kb-root", default=None,
-                    help="Override the kb root (default: cwd/data/kb).")
+                    help="Override the kb root (default: cwd/kb/data).")
     ap.add_argument("--summaries-root", default=None,
-                    help="Override the summaries root (default: cwd/kb_summaries).")
+                    help="Override the summaries root (default: cwd/kb/summaries).")
     ap.add_argument("--relations-root", default=None,
-                    help="Override the relations root (default: cwd/kb_relations).")
+                    help="Override the relations root (default: cwd/kb/relations).")
     ap.add_argument("--no-staleness", action="store_true",
                     help="Skip the per-event/char hash recompute "
                          "(faster; only reports missing-bake entries).")

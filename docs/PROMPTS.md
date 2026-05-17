@@ -8,11 +8,11 @@
 - Output uses `<标签>...</标签>` blocks — same convention as the existing `story_wiki_tags` / `char_wiki_tags`, validated by `extract_tagged_contents`.
 - System prompt establishes role + constraints. User prompt feeds context.
 - Hard rules ("不要编造", "严格使用简体中文") are repeated at the bottom because models routinely drift in long contexts.
-- Output is small by design: short summaries, not full retellings. This keeps `kb_summaries/` tiny and limits how much raw content is reproduced.
+- Output is small by design: short summaries, not full retellings. This keeps `kb/summaries/` tiny and limits how much raw content is reproduced.
 
 ---
 
-## P1 — Per-event summary (committed to `kb_summaries/events/<id>.md`)
+## P1 — Per-event summary (committed to `kb/summaries/events/<id>.md`)
 
 **System:**
 ```
@@ -60,7 +60,7 @@ Required output tags (validated): `一句话概要`, `核心剧情`, `关键人�
 
 ---
 
-## P1b — Per-stage summary (`kb_summarize --stages`, committed to `kb_summaries/stages/<event_id>/<NN>.md`)
+## P1b — Per-stage summary (`kb_summarize --stages`, committed to `kb/summaries/stages/<event_id>/<NN>.md`)
 
 Same system prompt as P1. One call per `<章节>` chunk — always single-pass (no stage chunk approaches the multi-pass threshold). Same 4 output tags as P1 but scoped to the one chapter, with tighter length caps.
 
@@ -97,9 +97,9 @@ Required output tags (validated): same as P1 (`一句话概要`, `核心剧情`,
 
 ---
 
-## P2 — Per-character typed relations (`scripts/kb/relations.py`, committed to `kb_relations/chars/<char_id>.jsonl`)
+## P2 — Per-character typed relations (`scripts/kb/relations.py`, committed to `kb/relations/chars/<char_id>.jsonl`)
 
-One LLM call per operator reads `profile.txt` + `archive.txt` + `voice.txt` and emits typed assertions against the entity layer. Output is JSONL (one assertion per line). The collated view at `data/kb/relations.jsonl` is built by `kb_build` from these per-char files plus the optional curated override at `<lore_wiki_path>/data/relations_curated.jsonl`.
+One LLM call per operator reads `profile.txt` + `archive.txt` + `voice.txt` and emits typed assertions against the entity layer. Output is JSONL (one assertion per line). The collated view at `kb/data/relations.jsonl` is built by `kb_build` from these per-char files plus the optional curated override at `<lore_wiki_path>/data/relations_curated.jsonl`.
 
 **System:**
 ```
@@ -145,7 +145,7 @@ Required output tag (validated): `关系`. The block body is one assertion per l
 
 **Tail resolution** is post-processing: surface names are looked up against `KB.entity_alias_to_ids`. A `Resolved` tail yields `tail=<entity_id>` + `tail_name=<surface>`; an `Ambiguous` tail yields `tail=null` + `ambiguous_candidates`; a `Missing` tail is dropped with a warning (the curator's punch list for `entities_curated.jsonl`).
 
-Hash-gated: a char's handbook text hash lives in `kb_relations/manifest.json` so re-runs over unchanged inputs are no-ops.
+Hash-gated: a char's handbook text hash lives in `kb/relations/manifest.json` so re-runs over unchanged inputs are no-ops.
 
 ---
 
@@ -313,7 +313,7 @@ Required tags: `判断`, `证据`, `说明`.
 
 ## Blocklist for char-name grep (used in `indexer.py`, not an LLM prompt)
 
-Names that are common nouns / nicknames / overly broad will be excluded from the grep pass that builds `char_to_events.json`. Initial list (extensible via `data/kb/blocklist.txt` if we later want it user-editable):
+Names that are common nouns / nicknames / overly broad will be excluded from the grep pass that builds `char_to_events.json`. Initial list (extensible via `kb/data/blocklist.txt` if we later want it user-editable):
 
 ```
 博士
