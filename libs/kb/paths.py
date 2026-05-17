@@ -13,12 +13,12 @@ from typing import Literal
 from libs.core.bases import get_simple_filename
 
 
-KB_DIRNAME = "data/kb"
-SUMMARIES_DIRNAME = "kb_summaries"
-RELATIONS_DIRNAME = "kb_relations"
-CURATED_DIRNAME = "kb_curated"
+KB_DIRNAME = "kb/data"
+SUMMARIES_DIRNAME = "kb/summaries"
+RELATIONS_DIRNAME = "kb/relations"
+CURATED_DIRNAME = "kb/curated"
 # Sections for the hand-curated non-operator entity dossiers under
-# `kb_curated/chars/<entity_id>/`. v1: 博士 only.
+# `kb/curated/chars/<entity_id>/`. v1: 博士 only.
 ENTITY_SECTIONS: tuple[str, ...] = ("profile", "archive", "voice_about")
 ENTITY_SECTIONS_OR_ALL: tuple[str, ...] = ENTITY_SECTIONS + ("all",)
 
