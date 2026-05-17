@@ -895,6 +895,95 @@ def get_event_summary(kb: KB, event_id: str) -> str | None:
     return p.read_text(encoding="utf-8") if p.is_file() else None
 
 
+def search_summaries(
+    kb: KB,
+    query_str: str,
+    *,
+    limit: int = 10,
+    snippet_len: int = 240,
+) -> list[dict]:
+    """Ranked search across baked event + stage summaries.
+
+    The middle rung between `resolve_entity` (zero-context lookup) and
+    `grep_text` (every line, every chunk). Splits the query on
+    whitespace; each token is a literal substring. Score per event =
+    sum of token occurrences across the event summary + every stage
+    summary for that event. Returns the top `limit` events with one
+    snippet pulled from the line whose token-hit count is highest.
+
+    Empty / whitespace-only query returns `[]`. Missing
+    `summaries_root` (i.e. Phase 5 hasn't run on this checkout)
+    returns `[]` with no error — the agent can fall back to `grep`."""
+    if kb.summaries_root is None:
+        return []
+    tokens = [t for t in query_str.split() if t]
+    if not tokens:
+        return []
+
+    def _score_text(text: str) -> tuple[int, set[str], str | None]:
+        total = 0
+        matched: set[str] = set()
+        best_line: str | None = None
+        best_line_hits = 0
+        for line in text.splitlines():
+            line_hits = sum(line.count(t) for t in tokens)
+            if line_hits == 0:
+                continue
+            total += line_hits
+            for t in tokens:
+                if t in line:
+                    matched.add(t)
+            if line_hits > best_line_hits:
+                best_line_hits = line_hits
+                best_line = line
+        return total, matched, best_line
+
+    sum_events_dir = kb.summaries_root / "events"
+    if not sum_events_dir.is_dir():
+        return []
+
+    results: list[dict] = []
+    for p in sorted(sum_events_dir.glob("*.md")):
+        eid = p.stem
+        body = p.read_text(encoding="utf-8")
+        ev_hits, ev_matched, ev_snippet = _score_text(body)
+
+        st_hits_total = 0
+        st_snippet: str | None = None
+        st_snippet_hits = 0
+        st_dir = paths.event_stages_summary_dir(kb.summaries_root, eid)
+        if st_dir.is_dir():
+            for sp in sorted(st_dir.glob("*.md")):
+                sbody = sp.read_text(encoding="utf-8")
+                sh, sm, ssnip = _score_text(sbody)
+                if sh == 0:
+                    continue
+                st_hits_total += sh
+                ev_matched |= sm
+                if ssnip is not None and sh > st_snippet_hits:
+                    st_snippet_hits = sh
+                    st_snippet = ssnip
+
+        total_hits = ev_hits + st_hits_total
+        if total_hits == 0:
+            continue
+        snippet = ev_snippet if ev_snippet is not None else st_snippet
+        ev_meta = kb.event_manifests.get(eid) or {}
+        results.append({
+            "event_id": eid,
+            "event_name": ev_meta.get("name"),
+            "score": total_hits,
+            "event_summary_hits": ev_hits,
+            "stage_summary_hits": st_hits_total,
+            "matched_tokens": sorted(ev_matched),
+            "missing_tokens": sorted(set(tokens) - ev_matched),
+            "snippet": (snippet or "")[:snippet_len],
+        })
+
+    results.sort(key=lambda r: (-r["score"], r["event_id"]))
+    return results[:limit]
+
+
 # --- entity layer -----------------------------------------------------
 
 

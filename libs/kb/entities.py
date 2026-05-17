@@ -82,6 +82,51 @@ ENTITY_TYPES: tuple[EntityType, ...] = (
 _NON_OPERATOR_TYPES: frozenset[str] = frozenset(ENTITY_TYPES) - {OPERATOR_TYPE}
 
 
+# Source labels that count as ground truth: rows from game-data tables
+# (`character_table`) and rows committed by hand (`char_alias.txt`,
+# `entities_curated.jsonl`). Everything else — wiki auto-seeds, summary
+# `<关键人物>` discoveries — is navigation-only. Lives here because the
+# vocabulary is set by the entity builders below; `source_pack` imports
+# `is_ground_truth_source` so the trust-class set stays in one place.
+GROUND_TRUTH_SOURCES: frozenset[str] = frozenset({
+    "character_table",
+    "char_alias.txt",
+    "entities_curated.jsonl",
+})
+
+
+def is_ground_truth_source(label: str) -> bool:
+    return label in GROUND_TRUTH_SOURCES
+
+
+_ALIAS_SPLIT_CHARS = ";；、,，/|"
+_ALIAS_SPLIT_TABLE = str.maketrans({c: "\n" for c in _ALIAS_SPLIT_CHARS})
+
+
+def split_aliases(text: str) -> list[str]:
+    """Tokenize a free-form alias string into individual aliases.
+
+    Wiki / curator inputs use mixed delimiters: newlines, semicolons
+    (both ASCII `;` and fullwidth `；`), `、`, `,` / `，`, `/`, `|`.
+    The middle dot `·` is intentionally NOT split — it's used inside
+    real names (`卡奇·叙光`, `阿洛伊泽·瓦西里耶夫娜·戈尔奇科娃`).
+
+    Returns surfaces in first-seen order, stripped of surrounding
+    whitespace, empties dropped, exact-duplicates dedup'd. Order
+    matters for callers that present the first alias as canonical.
+    """
+    if not text:
+        return []
+    out: list[str] = []
+    seen: set[str] = set()
+    for tok in text.translate(_ALIAS_SPLIT_TABLE).splitlines():
+        s = tok.strip()
+        if s and s not in seen:
+            seen.add(s)
+            out.append(s)
+    return out
+
+
 def synthetic_entity_id(name: str) -> str:
     """`ent_<6hex>` derived from sha256(utf-8(name)). Mirrors the
     `get_simple_filename` sha-fallback shape so the id space feels
@@ -235,10 +280,15 @@ def build_curated_entities(
         aliases_in = entry.get("aliases") or []
         seen_al: set[str] = set()
         deduped: list[str] = []
-        for a in [name, *aliases_in]:
-            if isinstance(a, str) and a and a not in seen_al:
-                seen_al.add(a)
-                deduped.append(a)
+        for raw in [name, *aliases_in]:
+            if not isinstance(raw, str):
+                continue
+            # Defensive: if a curator accidentally writes
+            # `"aliases": ["A;B"]`, treat it the same as `["A", "B"]`.
+            for a in split_aliases(raw):
+                if a not in seen_al:
+                    seen_al.add(a)
+                    deduped.append(a)
         row = {
             "id": eid,
             "name": name,
@@ -325,10 +375,8 @@ def build_extended_char_entities(
             continue
         minted.add(eid)
         aliases: list[str] = [name]
-        others = _first_tag_body(text, "其他名称") or ""
-        for line in others.splitlines():
-            a = line.strip()
-            if a and a not in aliases:
+        for a in split_aliases(_first_tag_body(text, "其他名称") or ""):
+            if a not in aliases:
                 aliases.append(a)
         if wiki_id and wiki_id not in aliases:
             aliases.append(wiki_id)

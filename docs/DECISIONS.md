@@ -3,6 +3,61 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-17 — PR1 query safety: alias split + bounded output + navigation_only labels
+
+**User intent:** Codex review 09 (`docs/reviews/2026-05-17-codex-review-09-kb-audit-and-exploration.md`) flagged that the KB had the right architectural spine but the *exploration UX* was unsafe for agents: query commands could dump thousands of lines into context (`kb_query grep 特蕾西娅 --in events` = ~21K lines; `char appearances 陈 --source all --min-tier named` = ~5K lines), entity resolution mixed strong identities with summary/wiki-derived weak identities without UX separation, and a concrete alias-normalization bug existed (`殿下` didn't resolve because `<其他名称>` was split by `splitlines()` only, ignoring `;；、,，/`). User approved PR1 (query safety + alias fix) and PR2 (story-page audit), but explicitly said **do NOT wire audit into the wiki generation flow** (`update-lore-wiki`, `get_story_wiki.py`, `get_char_wiki_v3.py`).
+
+**Outcome:** Shipped on branch `pr1-query-safety-alias-fix`. Six changes:
+
+1. **Alias split fix** (`libs/kb/entities.py`). Added `split_aliases(text)` helper that splits on `;；、,，/|` + newlines (NOT on `·` middle dot, which appears inside real names like `卡奇·叙光`). Applied in `build_extended_char_entities` and defensively in `build_curated_entities`. Regression tests use synthetic data so they don't bake in any specific wiki-content claim.
+2. **Bounded query output** (`scripts/kb/query.py`). Added `_bounded_output` helper + `--limit / --all / --count / --group event` flags to `grep`, `char appearances`, `entity appearances`. Default `--limit=50`. `--group event` rolls up by event_id; `--count` returns just `{total, by_event?}`. Truncated output carries `total / shown / truncated: true / hint`.
+3. **Ranked summary search** (`libs/kb/query.search_summaries` + `scripts.kb.query summary search`). The missing rung between `resolve` and `grep`. Multi-token literal search across baked event + stage summaries; ranks events by total hit count; returns matched/missing tokens + snippet per event. Default `--limit 10`.
+4. **Navigation-only labels** on entities + relations. `SourcePack` gained `entity_sources: tuple[str, ...]` + `entity_navigation_only: bool` fields. Tier-A operators and tier-B curated entries are evidence-quality; tier-C `auto_from_wiki` and tier-D `kb/summaries:<关键人物>` entries are flagged `navigation_only`. Relations CLI wraps every row with `navigation_only: true` (current bake has no evidence quotes). The `kb.lookup --md` header surfaces a `⚠️ navigation_only` warning so the human sees it.
+5. **1-CJK guardrail** on raw `char appearances`. When the resolved char's display name is one CJK character (`陈` / `年` / `黍` etc.), the CLI prints a stderr warning recommending `safe_appearances` (the audit-safe default). `--allow-short` opts in.
+6. **AGENTS_GUIDE refresh.** Removed the stale "draft / not built yet" header (KB IS built). Added a capabilities matrix; added "Trust classes" section (ground truth vs navigation leads vs audit targets); rewrote Example A (`陈` → safe_appearances first) and Example B (`特蕾西娅` → lookup + summary search + bounded grep, not raw grep).
+
+**Why navigation_only matters:** the codex review's `预言家 in 特蕾西娅's <其他名称>` finding (wiki misattribution propagated through alias split) confirms that wiki-derived aliases are leads, not evidence. Labeling them `navigation_only` is the right defense without touching the wiki data itself.
+
+**Tests:** 612 passing (was 598 before PR1) — 8 new helper tests, 4 new search_summaries tests, 2 new alias-split tests, 2 new navigation_only flag tests.
+
+**Out of scope for PR1, deferred:**
+- Add evidence quotes to relation bake rows (P2 in review's roadmap).
+- Expand `entities_curated.jsonl` for major NPCs (司辰 / 罗德岛 / etc.).
+- Default `min_event_count=2` for discovered (tier-D) entities (drops data; needs separate decision).
+- Golden retrieval suite (P3).
+
+### 2026-05-17 — PR2 story-page audit (kind dispatch in audit_wiki)
+
+**User intent:** Codex review 09 (`docs/reviews/2026-05-17-codex-review-09-kb-audit-and-exploration.md`) Finding 1 flagged that full generated-page auditing only worked for `char_v3` pages, not story pages — story-wiki audit was design-only per `DESIGN.md:609-611`. User approved PR2 (story audit) but explicitly said do NOT wire it into the wiki generation flow (see entry below).
+
+**Outcome:** Story-wiki audit ships as a new dispatch path inside `scripts.kb.audit_wiki`, alongside the existing char path. Three changes:
+
+1. **`build_source_pack(event_id=...)` anchor.** A third anchor alongside `char_id` / `entity_id`. When set (with no char/entity), the pack pulls candidate stages from the *event's own stages* ranked by literal overlap against the claim; all char / entity fields stay empty. Round-trips through `to_json_dict` / `from_json_dict`. Char/entity anchors always dominate so existing audits stay byte-identical.
+
+2. **Story-side primitives in `libs/kb/audit_wiki.py`.** New `ParsedStoryWiki` dataclass + `parse_story_wiki`; three story passes (`pass_story_tags`, `pass_story_event`, `pass_story_omission`) — the omission pass is Signal 1: chars at speaker tier in the event's stages whose name never surfaces in the page haystack. Claim parsing reuses `parse_claims` (same marker shapes). New `render_story_report` renderer (header lists event_id + 活动名称).
+
+3. **`scripts.kb.audit_wiki --kind char|story|auto`.** Default `auto` detects from path (`stories/` → story; `char_v3/` → char). Kind folds into the run signature so a char↔story rerun on a same-name page invalidates the cache. `PACK_LAYER_VERSION` bumped 2 → 3.
+
+**Tests:** 626 passing (was 612 after PR1). 14 new tests: 10 story-audit primitives in `test_audit_wiki.py` (tag parse, event resolve, omission flag, claim extraction, round-trip render), 4 event-anchored source pack tests in `test_source_pack.py` (overlap ranking, missing-event unresolved, JSON round-trip, char-anchor-priority).
+
+**Live verification:** `audit_wiki --target ../arknights_lore_wiki/data/stories/act12side.txt --no-llm` on the multi-event 多索雷斯假日 page flags `白雪` as a real speaker (13 lines!) the page never names — a true Signal-1 catch. 8 `<剧情高光>` claims parse cleanly.
+
+**Out of scope for PR2 (deferred):**
+- Wiring into `update-lore-wiki` SKILL.md (user explicitly disallowed; see next entry).
+- Evidence-quote support in relation bake rows (P2 in review roadmap).
+- POV-flattening detector (v2 follow-up per V2_ENTITY_PLAN).
+- Golden retrieval suite (P3 in review roadmap).
+
+### 2026-05-17 — Audit stays out of wiki generation flow
+
+**User intent:** When proposing to wire newly-built audit capabilities (story-page audit, claim grounding) into `update-lore-wiki` SKILL.md as a post-generation gate, user said: *"I don't think we should do update-flow wiring (don't change the previous wiki generation flow)."*
+
+**Outcome:** Audit harness remains a standalone, user-invoked tool. No modifications to `.claude/skills/update-lore-wiki/SKILL.md`, `.agents/skills/update-lore-wiki/SKILL.md`, `scripts/get_story_wiki.py`, or `scripts/get_char_wiki_v3.py`. Story-page audit (PR2) ships as a new dispatch path inside `scripts.kb.audit_wiki --kind story`; the user decides when to run it.
+
+**Why:** The wiki generation flow is long-stable; adding automatic audit gates risks blocking legitimate updates over false positives. The user prefers to run audits as a separate, deliberate step.
+
+**How to apply:** When adding any new audit / validation / grounding feature, ship it as a standalone command and (optionally) its own skill. Surface integration suggestions to the user separately; never auto-wire into update flow.
+
 ### 2026-05-17 — On-disk consolidation: unified top-level `kb/`
 
 **User intent:** Follow-up to the libs/core + scripts/kb reorg. With the Python namespace boundary now visible, the four on-disk KB artifact directories were still scattered (`data/kb/`, `kb_curated/`, `kb_relations/`, `kb_summaries/`). User asked whether to "place them accordingly" too. I'd initially recommended skipping (data dirs vs namespace are different concerns; the rename costs ~2900 file moves in git); user reasoned that a unified top-level `kb/` anchor was the right way regardless, and chose to proceed.

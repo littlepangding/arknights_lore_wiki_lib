@@ -25,9 +25,9 @@ This folder is the agent working area: requirements, design docs, prompts, decis
 |---|---|
 | Requirements + design docs | ✅ written + revised across Codex reviews 01-07. |
 | Codex reviews | ✅ in `reviews/` (8 files: 01, 02, 03, 04, 05, 06, 07-consistency, 07-independent). All findings folded into DESIGN.md / AGENTS_GUIDE.md / PROMPTS.md. |
-| Prompt drafts | ✅ written, **not yet run against any model**. |
-| `libs/kb/` package | ✅ Phases 1-6 landed. Foundations + workbench primitives: `paths`, `chunker`, `indexer`, `query`, `summarize`, `relations`, `relations_bake`, `cards`, `entities`, `cooccurrence`, `participants`, `citations`, `health`, `source_pack`, `audit_claim`, `audit_wiki`, `consistency`. |
-| `tests/` | ✅ **467 passing** — full coverage including the workbench primitives (`test_source_pack`, `test_audit_claim`, `test_audit_wiki`, `test_consistency`, `test_health`). |
+| Prompt drafts | ✅ written and run; per-event/stage/relation bakes shipped on the live corpus. |
+| `libs/kb/` package | ✅ Phases 1-6 landed + V2 entity layer + PR1 query safety. Foundations + workbench primitives: `paths`, `chunker`, `indexer`, `query`, `summarize`, `relations`, `relations_bake`, `cards`, `entities`, `cooccurrence`, `participants`, `citations`, `health`, `source_pack`, `audit_claim`, `audit_wiki`, `consistency`. Entities cover four tiers (operator / curated / wiki-auto / discovered) with `navigation_only` propagated through the source pack envelope. |
+| `tests/` | ✅ **612 passing** — full coverage including the workbench primitives (`test_source_pack`, `test_audit_claim`, `test_audit_wiki`, `test_consistency`, `test_health`, `test_query_cli`). |
 | `scripts/kb/build.py`, `scripts/kb/query.py` | ✅ Phase 3 landed. End-to-end build runs in ~8s against the live corpus (461 events / 444 named chars / 372 deterministic links / 9 ambiguous canonicals / 265 curated alias canonicals). |
 | `scripts/kb/summarize.py` | ✅ Phase 5 landed. Event + per-章节 stage bakes; hash-gated, resume-safe. |
 | `scripts/kb/audit_wiki.py`, `scripts/kb/source_pack.py`, `scripts/kb/audit_claim.py`, `scripts/kb/consistency.py`, `scripts/kb/health.py` | ✅ Phase 6 / P-E landed. Single-page audit + cross-page consistency probe + gated `audit-wiki-page` skill. |

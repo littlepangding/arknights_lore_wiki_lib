@@ -1,6 +1,6 @@
 # LLM Prompts (Chinese)
 
-> Drafts of every Chinese prompt used by `libs/kb/summarize.py` and `scripts/kb/audit_wiki.py`. Reviewable in isolation. None of these have been run yet — they're proposals.
+> Every Chinese prompt used by `libs/kb/summarize.py` and `scripts/kb/audit_wiki.py`. Reviewable in isolation. P1 (event summary) and P2 (stage summary) have run against the live corpus — 461 event summaries + 1937 stage summaries are baked. P3a/P3b/P4 (audit) have run against char-wiki pages via `audit_wiki`. Story-wiki audit (P3-story) is on the roadmap.
 
 ## Conventions
 

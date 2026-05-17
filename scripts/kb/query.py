@@ -24,11 +24,98 @@ from typing import Any
 from libs.kb import paths, query
 from libs.kb._io import serialize_for_json
 from libs.kb.entities import ENTITY_TYPES
+from libs.kb.participants import alias_mode
 from libs.kb.paths import FAMILIES
 
 
 def _print_json(obj: Any) -> None:
     print(json.dumps(serialize_for_json(obj), ensure_ascii=False, indent=2))
+
+
+DEFAULT_LIMIT = 50
+
+
+def _row_event_id(row: Any) -> str:
+    """Pull the event_id off a row regardless of whether it's a dict
+    (grep / entity_appearances) or an Appearance dataclass (char
+    appearances). Anything we can't classify groups under `""` so the
+    output stays single-shaped."""
+    if isinstance(row, dict):
+        return row.get("event_id") or ""
+    return getattr(row, "event_id", "") or ""
+
+
+def _bounded_output(
+    rows: list[Any],
+    *,
+    limit: int,
+    all_flag: bool,
+    count_only: bool,
+    group_by_event: bool,
+) -> Any:
+    """Apply CLI presentation knobs to a raw row list.
+
+    Without any flags: the caller still receives the original list.
+    `--count` reduces to a count summary. `--group event` rolls up to
+    a per-event view (each event keeps the first `limit` rows so the
+    grouped view doesn't reintroduce flooding). `--limit` truncates
+    the flat list and surfaces `truncated/total/shown` so the caller
+    knows there's more to ask for. `--all` disables truncation.
+    """
+    total = len(rows)
+    if count_only:
+        if group_by_event:
+            grouped: dict[str, int] = {}
+            for r in rows:
+                grouped[_row_event_id(r)] = grouped.get(_row_event_id(r), 0) + 1
+            return {"total": total, "by_event": grouped}
+        return {"total": total}
+
+    if group_by_event:
+        grouped_rows: dict[str, list[Any]] = {}
+        for r in rows:
+            grouped_rows.setdefault(_row_event_id(r), []).append(r)
+        out: dict[str, Any] = {}
+        for eid, rs in grouped_rows.items():
+            shown = rs if all_flag else rs[:limit]
+            out[eid] = {
+                "count": len(rs),
+                "shown": len(shown),
+                "rows": shown,
+            }
+        return {"total": total, "events": out}
+
+    if all_flag or total <= limit:
+        return rows
+    return {
+        "total": total,
+        "shown": limit,
+        "truncated": True,
+        "hint": "pass --all to drop the cap, --group event to group, or --count for a count-only summary",
+        "rows": rows[:limit],
+    }
+
+
+def _add_output_limits(p: argparse.ArgumentParser) -> None:
+    """Attach the standard `--limit / --all / --count / --group event`
+    knobs to a subparser. Default limit caps output at DEFAULT_LIMIT
+    rows so an unscoped query can't flood the agent."""
+    p.add_argument(
+        "--limit", type=int, default=DEFAULT_LIMIT,
+        help=f"Cap returned rows (default {DEFAULT_LIMIT}); use --all to disable.",
+    )
+    p.add_argument(
+        "--all", dest="all_flag", action="store_true",
+        help="Return every row (overrides --limit).",
+    )
+    p.add_argument(
+        "--count", dest="count_only", action="store_true",
+        help="Return a count summary instead of rows.",
+    )
+    p.add_argument(
+        "--group", dest="group_by", choices=["event"], default=None,
+        help="Roll rows up by event_id (each group keeps the first --limit rows).",
+    )
 
 
 def _load(args: argparse.Namespace) -> query.KB:
@@ -222,11 +309,28 @@ def cmd_char_appearances(args: argparse.Namespace) -> int:
     char_id = _resolve_char_id_or_name(kb, args.char_id)
     if char_id is None:
         return 1
-    _print_json(
-        query.char_appearances(
-            kb, char_id, source=args.source, min_tier=args.min_tier
+    # 1-char Chinese names (`陈`, `年`, `黍`) substring-match into
+    # narration words (`陈述`, `今年`, `黍稷`), so the raw `appearances`
+    # view is full of false positives at participant `named`/`mentioned`
+    # tiers. Steer the agent to `safe_appearances` unless they opted in.
+    mf = kb.char_manifests.get(char_id) or {}
+    display = mf.get("name") or args.char_id
+    if not args.allow_short and alias_mode(display) == "cjk_single":
+        print(
+            f"kb_query: warning — {display!r} is a single-CJK name; raw "
+            "`appearances` includes narration substring hits "
+            "(`陈述`/`今年`/etc). Prefer `kb_query char safe_appearances` "
+            "for audit/Q&A, or pass --allow-short to suppress this warning.",
+            file=sys.stderr,
         )
+    rows = query.char_appearances(
+        kb, char_id, source=args.source, min_tier=args.min_tier
     )
+    _print_json(_bounded_output(
+        rows, limit=args.limit, all_flag=args.all_flag,
+        count_only=args.count_only,
+        group_by_event=args.group_by == "event",
+    ))
     return 0
 
 
@@ -258,7 +362,12 @@ def cmd_char_card(args: argparse.Namespace) -> int:
 
 def cmd_grep(args: argparse.Namespace) -> int:
     kb = _load(args)
-    _print_json(query.grep_text(kb, args.pattern, scope=args.scope, regex=args.regex))
+    rows = query.grep_text(kb, args.pattern, scope=args.scope, regex=args.regex)
+    _print_json(_bounded_output(
+        rows, limit=args.limit, all_flag=args.all_flag,
+        count_only=args.count_only,
+        group_by_event=args.group_by == "event",
+    ))
     return 0
 
 
@@ -309,7 +418,12 @@ def cmd_entity_appearances(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
-    _print_json(query.entity_appearances(kb, args.entity_id))
+    rows = query.entity_appearances(kb, args.entity_id)
+    _print_json(_bounded_output(
+        rows, limit=args.limit, all_flag=args.all_flag,
+        count_only=args.count_only,
+        group_by_event=args.group_by == "event",
+    ))
     return 0
 
 
@@ -338,23 +452,45 @@ def cmd_relations_cooccur_between(args: argparse.Namespace) -> int:
     return 0
 
 
+def _label_navigation_only(rows: list[dict]) -> list[dict]:
+    """Mark each typed-relation row as ``navigation_only: true`` for
+    CLI output. Current bake has no per-row quote/evidence — relation
+    rows are leads, not citations. Source_pack already sets the same
+    flag on `RelationHint`; this keeps the CLI surface honest until
+    the bake learns to emit evidence quotes."""
+    return [{**r, "navigation_only": True} for r in rows]
+
+
 def cmd_relations_for(args: argparse.Namespace) -> int:
     kb = _load(args)
-    _print_json(query.relations_for_entity(kb, args.entity_id))
+    _print_json(_label_navigation_only(query.relations_for_entity(kb, args.entity_id)))
     return 0
 
 
 def cmd_relations_between(args: argparse.Namespace) -> int:
     kb = _load(args)
-    _print_json(
+    _print_json(_label_navigation_only(
         query.relations_between_entities(kb, args.a, args.b, directed=args.directed)
-    )
+    ))
     return 0
 
 
 def cmd_relations_list(args: argparse.Namespace) -> int:
     kb = _load(args)
-    _print_json(query.list_relations(kb, type_filter=args.type))
+    _print_json(_label_navigation_only(query.list_relations(kb, type_filter=args.type)))
+    return 0
+
+
+def cmd_summary_search(args: argparse.Namespace) -> int:
+    kb = _load(args)
+    if kb.summaries_root is None:
+        print(
+            "kb_query: no summaries available — run `python -m scripts.kb.summarize` first",
+            file=sys.stderr,
+        )
+        return 1
+    rows = query.search_summaries(kb, args.query, limit=args.limit)
+    _print_json(rows)
     return 0
 
 
@@ -513,11 +649,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=cmd_char_safe_appearances)
 
     p = g_char_sub.add_parser(
-        "appearances", help="List a char's appearances across the corpus."
+        "appearances",
+        help="Raw appearances across every edge (expert mode — includes "
+             "narration substring hits for single-CJK names). For audit "
+             "or Q&A, prefer `char safe_appearances`.",
     )
     _add_common(p)
     p.add_argument("char_id")
+    p.add_argument(
+        "--allow-short", action="store_true",
+        help="Suppress the single-CJK-name warning (`陈` / `年` / `黍`).",
+    )
     _add_edge_filters(p)
+    _add_output_limits(p)
     p.set_defaults(fn=cmd_char_appearances)
 
     p = g_char_sub.add_parser(
@@ -541,6 +685,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--in", dest="scope", choices=list(query.GREP_SCOPES), default="all"
     )
     p.add_argument("--regex", action="store_true")
+    _add_output_limits(p)
     p.set_defaults(fn=cmd_grep)
 
     g_entity = sub.add_parser(
@@ -588,6 +733,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_common(p)
     p.add_argument("entity_id")
+    _add_output_limits(p)
     p.set_defaults(fn=cmd_entity_appearances)
 
     g_relations = sub.add_parser(
@@ -663,6 +809,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("event_id")
     p.add_argument("--text", action="store_true")
     p.set_defaults(fn=cmd_summary_event)
+
+    p = g_summary_sub.add_parser(
+        "search",
+        help="Ranked literal search across baked event + stage summaries; "
+             "top hits grouped by event with one snippet each.",
+    )
+    _add_common(p)
+    p.add_argument(
+        "query",
+        help="Query string. Whitespace splits into tokens; each token is "
+             "treated as a literal substring. Use quotes to keep tokens "
+             "together at the shell level.",
+    )
+    p.add_argument(
+        "--limit", type=int, default=10,
+        help="Max events returned (default 10).",
+    )
+    p.set_defaults(fn=cmd_summary_search)
 
     return parser
 

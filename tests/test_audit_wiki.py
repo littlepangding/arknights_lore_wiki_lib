@@ -954,3 +954,225 @@ def test_render_report_skipped_claim_shows_reason() -> None:
     )
     assert "skipped" in md
     assert "no-llm" in md
+
+
+# --- story-wiki parsing + passes -------------------------------------
+
+
+SAMPLE_STORY_WIKI = """<time>2026-01-01</time>
+<version>v0</version>
+<活动名称>测试事件</活动名称>
+<ID>act_test</ID>
+
+<剧情总结>
+玉田和小猫在测试酒吧讨论了走私案。
+</剧情总结>
+
+<剧情高光>
+1. **酒吧对话**：玉田直接质问。
+> "你不会没看出来。" (出自：act_test/00)
+
+2. **追逐战**：小猫凭借身手率先抵达。
+</剧情高光>
+
+<trivia>
+1. 该事件有彩蛋。
+</trivia>
+
+<关键人物>
+玉田：本事件主角之一。
+小猫：本事件另一主角。
+</关键人物>
+
+<角色剧情概括>
+玉田：在事件中坚持立场。
+小猫：在事件中完成调查。
+</角色剧情概括>
+"""
+
+
+def test_parse_story_wiki_extracts_tags() -> None:
+    story = audit_wiki.parse_story_wiki(Path("/x/act_test.txt"), SAMPLE_STORY_WIKI)
+    assert story.event_id == "act_test"
+    assert story.name == "测试事件"
+    assert "玉田" in story.tags["关键人物"]
+    assert "玉田" in story.haystack
+    assert story.bulleted["关键人物"]
+
+
+def test_pass_story_tags_flags_missing() -> None:
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_test.txt"),
+        # No 剧情总结 / 剧情高光 — should flag both as missing.
+        "<version>v0</version>\n<活动名称>X</活动名称>\n<ID>act_x</ID>",
+    )
+    findings = audit_wiki.pass_story_tags(story)
+    codes = {(f.code, f.detail.get("tag")) for f in findings}
+    assert ("missing_tag", "剧情总结") in codes
+    assert ("missing_tag", "剧情高光") in codes
+
+
+def test_pass_story_tags_clean_wiki_produces_none() -> None:
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_test.txt"), SAMPLE_STORY_WIKI,
+    )
+    assert audit_wiki.pass_story_tags(story) == []
+
+
+def test_pass_story_event_unknown_id_flags(tmp_path: Path) -> None:
+    _write_indexes(tmp_path / "kb")
+    kb = query.load_kb(tmp_path / "kb")
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_ghost.txt"),
+        "<version>v0</version>\n<活动名称>X</活动名称>\n<ID>act_ghost</ID>",
+    )
+    findings = audit_wiki.pass_story_event(story, kb)
+    assert any(f.code == "unknown_event_id" for f in findings)
+
+
+def test_pass_story_event_missing_id_flags(tmp_path: Path) -> None:
+    _write_indexes(tmp_path / "kb")
+    kb = query.load_kb(tmp_path / "kb")
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/no_id.txt"),
+        "<version>v0</version>\n<活动名称>X</活动名称>",
+    )
+    findings = audit_wiki.pass_story_event(story, kb)
+    assert any(f.code == "missing_event_id" for f in findings)
+
+
+def test_pass_story_event_known_id_passes(tmp_path: Path) -> None:
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act_test", "测试事件",
+                 [("s0", "玉田: hi\n小猫: hello\n")])
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_test.txt"), SAMPLE_STORY_WIKI,
+    )
+    assert audit_wiki.pass_story_event(story, kb) == []
+
+
+def test_pass_story_omission_flags_unmentioned_speaker(tmp_path: Path) -> None:
+    """A char who speaks ≥10 lines in the event's stages but whose
+    name never appears in the page haystack must surface as warn."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act_test", "测试事件",
+                 [("s0", "白雪: ...\n" * 12 + "玉田: y\n")])
+    _write_char(kb_root, "char_118_yuki", "白雪", sections={})
+    _write_char(kb_root, "char_yutian", "玉田", sections={})
+    _write_indexes(
+        kb_root,
+        participant={
+            "char_118_yuki": [{
+                "event_id": "act_test", "stage_idx": 0,
+                "tier": "speaker", "spoke_lines": 12,
+                "source": "participant",
+                "matched_aliases": ["白雪"],
+            }],
+            "char_yutian": [{
+                "event_id": "act_test", "stage_idx": 0,
+                "tier": "speaker", "spoke_lines": 1,
+                "source": "participant",
+                "matched_aliases": ["玉田"],
+            }],
+        },
+        event_to_chars={"act_test": [
+            {"char_id": "char_118_yuki", "stage_idx": 0,
+             "tier": "speaker", "spoke_lines": 12,
+             "source": "participant",
+             "matched_aliases": ["白雪"]},
+            {"char_id": "char_yutian", "stage_idx": 0,
+             "tier": "speaker", "spoke_lines": 1,
+             "source": "participant",
+             "matched_aliases": ["玉田"]},
+        ]},
+    )
+    kb = query.load_kb(kb_root)
+    # The sample story page names 玉田 + 小猫, NOT 白雪 — so 白雪 should
+    # surface as an omission.
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_test.txt"), SAMPLE_STORY_WIKI,
+    )
+    findings = audit_wiki.pass_story_omission(story, kb)
+    codes = {(f.code, f.detail.get("missing_char")) for f in findings}
+    assert ("page_omits_event_speaker", "char_118_yuki") in codes
+    # 玉田 is named on the page AND only has 1 line — must NOT flag.
+    assert ("page_omits_event_speaker", "char_yutian") not in codes
+
+
+def test_pass_story_omission_suppresses_mentioned(tmp_path: Path) -> None:
+    """A speaker the page DOES name (under any alias) must not flag."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act_test", "测试事件", [("s0", "X")])
+    _write_char(kb_root, "char_yutian", "玉田", sections={},
+                aliases=["玉田", "Yutian"])
+    _write_indexes(
+        kb_root,
+        participant={
+            "char_yutian": [{
+                "event_id": "act_test", "stage_idx": 0,
+                "tier": "speaker", "spoke_lines": 30,
+                "source": "participant",
+                "matched_aliases": ["玉田"],
+            }],
+        },
+        event_to_chars={"act_test": [
+            {"char_id": "char_yutian", "stage_idx": 0,
+             "tier": "speaker", "spoke_lines": 30,
+             "source": "participant",
+             "matched_aliases": ["玉田"]},
+        ]},
+    )
+    kb = query.load_kb(kb_root)
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_test.txt"), SAMPLE_STORY_WIKI,
+    )
+    findings = audit_wiki.pass_story_omission(story, kb)
+    assert findings == []
+
+
+def test_all_story_claims_extracts_high_light_only() -> None:
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_test.txt"), SAMPLE_STORY_WIKI,
+    )
+    claims = audit_wiki.all_story_claims(story)
+    # The sample has 2 numbered claims in 剧情高光; 1 in trivia.
+    # `all_story_claims` only pulls 剧情高光.
+    sections = {c.section for c in claims}
+    assert sections == {"剧情高光"}
+    assert len(claims) == 2
+    assert claims[0].idx == 1
+
+
+def test_render_story_report_round_trip(tmp_path: Path) -> None:
+    story = audit_wiki.parse_story_wiki(
+        Path("/x/act_test.txt"), SAMPLE_STORY_WIKI,
+    )
+    findings = [Finding(
+        pass_name="story_omission", severity="warn",
+        code="page_omits_event_speaker", message="X",
+        detail={"missing_char": "char_x", "event_id": "act_test"},
+    )]
+    claim = ParsedClaim(
+        section="剧情高光", idx=1, title="T", prose="P",
+        citation="（出自：act_test/00）",
+    )
+    md = audit_wiki.render_story_report(
+        story, findings,
+        [{"claim": claim, "verdict": {
+            "verdict": "有依据", "evidence_quote": "Q",
+            "quote_in_pack": True,
+            "grounding_cite": {
+                "kind": "event_stage", "event_id": "act_test",
+                "stage_idx": 0, "line_no": 5, "line_text": "Q",
+            },
+            "note": "N", "parse_warnings": [],
+        }}],
+        timestamp="2026-05-17T12:00", backend="cli", model="gemini-3-flash",
+    )
+    assert "act_test" in md
+    assert "活动名称: 测试事件" in md
+    assert "story_omission" in md
+    assert "有依据" in md
+    assert "event:act_test:stage:00:line 5" in md
