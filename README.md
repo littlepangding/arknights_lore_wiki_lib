@@ -115,6 +115,23 @@ Optional layer — small zh summaries committed to git as a navigation aid. Two 
 
 Source-hash cache: re-runs over unchanged events are no-ops (no token re-spend). A real run streams a per-event progress line (`[i/N] <event_id>  done X/Y ev  ~tok_done/tok_total  elapsed  ETA ~…`) so a multi-hour bake isn't silent. Malformed-tag responses are first repaired heuristically (unclosed trailing tag, full-width brackets, markdown labels) before any re-ask; the raw text of *every* model response is archived under `llm_archive/<date>/` (gitignored — they cost tokens and the committed `.md` keeps only a canonicalized subset; `--no-archive` to skip, `--archive-dir` / `keys.json llm_archive_path` to relocate). `--estimate` calls no LLM — it just prints the projected cost (events to run, single vs multi pass, LLM calls, input/output/total chars ≈ tokens) of the run that *would* happen; honors `--event` / `--force`.
 
+### 5. Audit a published wiki page against the KB
+
+Once a `char_v3/<file>.txt` page exists, you can check it against the KB for omissions, wrong attributions, and ungrounded claims. Five deterministic passes (`tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation`) plus per-claim LLM grounding plus a cross-page consistency probe — gated end-to-end so each LLM call is confirmed before it runs:
+
+```bash
+.venv/bin/python -m scripts.kb_health                                       # is the KB built? counts + staleness
+.venv/bin/python -m scripts.kb_audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
+                                                                            # deterministic passes + claim/budget estimate (no LLM)
+.venv/bin/python -m scripts.kb_audit_wiki --target ... --llm cli --model gemini-3-flash-preview
+                                                                            # full run incl. per-claim grounding
+.venv/bin/python -m scripts.kb_source_pack --char char_010_chen --claim "<one claim>" --citation "干员档案"  # what the auditor would feed the LLM
+.venv/bin/python -m scripts.kb_audit_claim --pack <pack.json> --claim "..." --llm cli                       # grade a single claim
+.venv/bin/python -m scripts.kb_consistency --head char_010_chen                                              # cross-page deterministic probe
+```
+
+`kb_audit_wiki` is hash-gated via `tmp/audit/manifest.json`: re-running the same target without `--force` is a no-op. Output is a markdown report at `tmp/audit/<basename>_<timestamp>.md` (gitignored) with one section per pass. `kb_consistency` runs three deterministic seeds — `shared_named_entity_drift`, `hinted_relation_over_id`, `sibling_card_conflict` — surfacing the cross-page contradictions a single-page audit can't see. **The whole flow is report-only — nothing in `arknights_lore_wiki/` is written.** For interactive use, invoke `/audit-wiki-page` (below) instead of running these by hand.
+
 ## Skills (Claude Code)
 
 Repo-local skills under `.claude/skills/` orchestrate the multi-step flows so you don't have to piece them together by hand. Invoke from a Claude Code session by mentioning the skill name (or just describing the task — the trigger phrases in each `SKILL.md` will match):
@@ -123,6 +140,7 @@ Repo-local skills under `.claude/skills/` orchestrate the multi-step flows so yo
 |---|---|
 | `update-lore-wiki` | The end-to-end wiki update flow after game data lands: find new stories → confirm → LLM-summarize → discover candidate chars → confirm → LLM-generate char wikis → compile → PR. Enforces the human review gates before any LLM call. |
 | `refresh-kb` | Bring `data/kb/` (deterministic build) and `kb_summaries/` (LLM event summaries) up to date. Same flow handles first-time full builds and later incremental refreshes; `kb_build` is idempotent and `kb_summarize` is hash-skip cached, so running it freely costs nothing for unchanged content. |
+| `audit-wiki-page` | Audit one `char_v3` wiki page against the KB: 5 deterministic passes + per-claim LLM grounding + cross-page consistency probe. Three human gates around the LLM calls. Report-only — never writes to `arknights_lore_wiki/`. |
 
 Each skill lives in its own folder under `.claude/skills/`. Read the `SKILL.md` to see the exact preconditions, workflow, and trigger phrases.
 
@@ -134,12 +152,16 @@ libs/
   game_data.py    # parse ArknightsGameData JSON; clean_script
   llm_clients.py  # unified Gemini CLI / SDK / Claude CLI dispatch
   ui.py           # render data/*.txt → docs/*.md for the published wiki
-  kb/             # the knowledge-base package (paths, chunker, cards, indexer, participants, query, summarize)
+  kb/             # the knowledge-base package (paths, chunker, indexer, query, cards, entities,
+                  #  participants, cooccurrence, relations, relations_bake, summarize,
+                  #  citations, health, source_pack, audit_claim, audit_wiki, consistency)
 scripts/
   find_new_stories.py + find_chars_in_new_stories.py  # update-flow helpers
   get_story_wiki.py + get_char_wiki_v3.py             # LLM generators
   compile_website.py                                   # render wiki docs
-  kb_build.py + kb_query.py + kb_summarize.py         # KB CLIs
+  kb_build.py + kb_query.py + kb_summarize.py + kb_relations.py            # KB build + read CLIs
+  kb_health.py + kb_source_pack.py + kb_audit_claim.py
+    + kb_audit_wiki.py + kb_consistency.py                                 # KB audit CLIs
 tests/             # pytest, mock-only — no real LLM calls in CI
 docs/              # design history (REQUIREMENTS, DESIGN, PROMPTS, DECISIONS, reviews/)
 ```

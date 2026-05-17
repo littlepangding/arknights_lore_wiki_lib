@@ -115,6 +115,23 @@ python3 -m venv .venv
 
 source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token）。真实运行时每个活动一行进度日志（`[i/N] <event_id>  done X/Y ev  ~tok_done/tok_total  elapsed  ETA ~…`），多小时的烤制不会沉默无声。如果模型返回的标签格式错乱，先做启发式修补（未闭合的末尾标签、全角括号、markdown 标签名等），修补失败才会重新提问；*每一次*模型响应的原文都会归档到 `llm_archive/<date>/` 下（gitignored —— 这些数据花钱了，而入 git 的 `.md` 只保留规范化的子集；`--no-archive` 可关闭，`--archive-dir` / `keys.json llm_archive_path` 可指定位置）。`--estimate` 不调用 LLM —— 仅打印计划运行的成本预测（要跑的活动数、单遍 vs 多遍、LLM 调用数、输入/输出/总字符 ≈ token），会响应 `--event` / `--force`。
 
+### 5. 审核已发布的 wiki 页面与知识库的一致性
+
+一旦 `char_v3/<file>.txt` 已存在，可以用知识库去核对它，查找遗漏、归属错误、缺乏依据的论述。五道确定性 pass（`tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation`）+ 逐条论述的 LLM grounding + 跨页一致性探测 —— 全流程都有人工闸口，每个 LLM 调用都需要先确认：
+
+```bash
+.venv/bin/python -m scripts.kb_health                                       # KB 构建到位了吗？数量 + 陈旧度
+.venv/bin/python -m scripts.kb_audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
+                                                                            # 仅跑确定性 pass + 待审 claim/预算估算（不调 LLM）
+.venv/bin/python -m scripts.kb_audit_wiki --target ... --llm cli --model gemini-3-flash-preview
+                                                                            # 完整运行，包含逐条 claim 的 LLM 验证
+.venv/bin/python -m scripts.kb_source_pack --char char_010_chen --claim "<某条论述>" --citation "干员档案"  # 看一眼审核器会喂给 LLM 的证据包
+.venv/bin/python -m scripts.kb_audit_claim --pack <pack.json> --claim "..." --llm cli                       # 单独评一条 claim
+.venv/bin/python -m scripts.kb_consistency --head char_010_chen                                              # 跨页一致性探测（不调 LLM）
+```
+
+`kb_audit_wiki` 通过 `tmp/audit/manifest.json` hash 门控：同一目标在 `--force` 缺席时是 no-op。输出是一份 markdown 报告 `tmp/audit/<basename>_<timestamp>.md`（gitignored），每个 pass 一个章节。`kb_consistency` 跑三种确定性 seed —— `shared_named_entity_drift`、`hinted_relation_over_id`、`sibling_card_conflict` —— 把单页审核看不见的跨页矛盾捞出来。**整套流程仅做报告 —— `arknights_lore_wiki/` 不会被改写。** 交互式使用请调 `/audit-wiki-page`（见下），不要手动拼步骤。
+
 ## Skills（Claude Code）
 
 仓库本地的 skill 在 `.claude/skills/` 下，把多步骤流程编排好，不需要你手动拼接。从 Claude Code 会话里调用时，可以直接报 skill 名（或单纯描述任务 —— 每个 `SKILL.md` 里写好的触发词会匹配上）：
@@ -123,6 +140,7 @@ source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token�
 |---|---|
 | `update-lore-wiki` | 游戏数据更新后的端到端 wiki 更新流程：找新故事 → 确认 → LLM 概括 → 发现候选角色 → 确认 → LLM 生成角色页 → 编译 → PR。在每次 LLM 调用前强制人工审核闸口。 |
 | `refresh-kb` | 把 `data/kb/`（确定性构建）和 `kb_summaries/`（LLM 活动摘要）刷新到最新。同一个流程既能首次完整构建，也能后续增量刷新；`kb_build` 幂等、`kb_summarize` 命中 hash 缓存即跳过，所以对没变过的内容反复跑不花钱。 |
+| `audit-wiki-page` | 审核某一个 `char_v3` wiki 页面与知识库的一致性：5 道确定性 pass + 逐条 claim 的 LLM grounding + 跨页一致性探测。LLM 调用前后共三道人工闸口。仅做报告 —— 不会写入 `arknights_lore_wiki/`。 |
 
 每个 skill 都在 `.claude/skills/` 下有自己的文件夹。读对应的 `SKILL.md` 可以看到准确的前置条件、流程和触发词。
 
@@ -134,12 +152,16 @@ libs/
   game_data.py    # 解析 ArknightsGameData JSON；clean_script
   llm_clients.py  # 统一的 Gemini CLI / SDK / Claude CLI 调度
   ui.py           # 把 data/*.txt 渲染成 docs/*.md（已发布的 wiki）
-  kb/             # 知识库 package（paths, chunker, cards, indexer, participants, query, summarize）
+  kb/             # 知识库 package（paths, chunker, indexer, query, cards, entities,
+                  #  participants, cooccurrence, relations, relations_bake, summarize,
+                  #  citations, health, source_pack, audit_claim, audit_wiki, consistency）
 scripts/
   find_new_stories.py + find_chars_in_new_stories.py  # 更新流程的辅助脚本
   get_story_wiki.py + get_char_wiki_v3.py             # LLM 生成器
   compile_website.py                                   # 渲染 wiki 文档
-  kb_build.py + kb_query.py + kb_summarize.py         # KB CLI
+  kb_build.py + kb_query.py + kb_summarize.py + kb_relations.py            # KB 构建 + 读取 CLI
+  kb_health.py + kb_source_pack.py + kb_audit_claim.py
+    + kb_audit_wiki.py + kb_consistency.py                                 # KB 审核 CLI
 tests/             # pytest，只用 mock —— CI 中没有真实 LLM 调用
 docs/              # 设计历史（REQUIREMENTS、DESIGN、PROMPTS、DECISIONS、reviews/）
 ```
