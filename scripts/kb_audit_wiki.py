@@ -9,7 +9,7 @@ Six passes:
   6. claim_grounding via B2   (LLM — one call per parsed claim)
 
 The first five are free; the sixth is the recurring spend. Use
-`--max-claims N` (default 10) to cap how many claims go to the LLM
+`--max-claims N` (default 50) to cap how many claims go to the LLM
 per run, and `--dry-run` to see what *would* be called without paying.
 
 Hash-gated manifest at `tmp/audit/manifest.json`: if the wiki file's
@@ -141,7 +141,7 @@ def main() -> int:
     parser.add_argument("--output-root", default=str(AUDIT_OUTPUT_ROOT),
                         help=f"Where to write reports + manifest. Default {AUDIT_OUTPUT_ROOT}.")
 
-    parser.add_argument("--max-claims", type=int, default=10,
+    parser.add_argument("--max-claims", type=int, default=50,
                         help="Cap LLM claim_grounding calls per run.")
     parser.add_argument("--max-stages", type=int,
                         default=source_pack_lib.DEFAULT_MAX_STAGES)

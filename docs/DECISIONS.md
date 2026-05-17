@@ -3,6 +3,12 @@
 > Tracks substantial user instructions and project direction changes.
 > Each entry summarizes the user's intent so future sessions have full context.
 
+### 2026-05-17 — Audit harness round 5a (P1 budget regression fix)
+
+**User intent:** The round-4 verification (`tmp/audit/_round4_verification.md`) surfaced that round-4's P1 fix (prepending 详细介绍 to `CLAIM_SECTIONS`) introduced a budget-starvation regression: long-prose pages drained the `--max-claims=10` cap before higher-precision sections (剧情高光 / 战斗表现) ran. cqbw 剧情高光/1 (Scout 假死) and ascln 剧情高光/* were silently skipped. The user's direction: "we should use a very lose max claim."
+
+**Outcome:** Two-line change. (i) `CLAIM_SECTIONS` reordered — 详细介绍 moved from first to last so 剧情高光 / 战斗表现 / trivia get audit slots first when clipping happens; the round-4 docstring rationale rewritten to match. (ii) `--max-claims` default raised 10 → 50 in `scripts/kb_audit_wiki.py`. Verification sweep (8 chars parallel + 银灰) at 2026-05-17 10:01–10:20 audited all claims on 7/9 pages; ascln (60 claims) clipped 10 — but all clipped claims fell inside 详细介绍, exactly as the reorder intended. cqbw 剧情高光/1 verdict preserved as `无依据` (P0b contradiction-marker bypass held). 510 tests still passing. Cost trade: ~3× LLM calls per typical page (chen 10 → 20, cqbw 10 → 41) — acceptable given audit is manual-trigger only, no CI cadence.
+
 ### 2026-05-16 — Audit harness fix pass v3 (gemini flash live sweep)
 
 **User intent:** Re-test the v1+v2 fix pass by running the audit harness against a mixed 8-page slate (3 old: chen / amiya / surtr; 5 new: huang / W / cetsyr / ascalon / chongyue) via gemini CLI flash. Confirm the two-round fixes hold in production and surface anything still broken.
