@@ -310,7 +310,50 @@ def test_all_claims_runs_every_section() -> None:
     wiki = parse_wiki(Path("/x/char_010_chen.txt"), SAMPLE_WIKI)
     all_c = audit_wiki.all_claims(wiki)
     sections = {c.section for c in all_c}
-    assert sections == {"剧情高光", "战斗表现", "trivia"}
+    assert sections == {"详细介绍", "剧情高光", "战斗表现", "trivia"}
+
+
+def test_parse_claims_详细介绍_heading_blocks_drops_preamble() -> None:
+    """Live 银灰 / amiya 详细介绍 style: a biographical preamble paragraph
+    followed by 4–5 `**heading**` blocks. The preamble must be dropped
+    (it's narrative scene-setting, not a verifiable claim) and each
+    heading-led block becomes one prose-rich claim — that's the unit
+    the LLM grades for event-conflation."""
+    body = (
+        "恩希欧迪斯的概述段落，不应该成为一条单独的claim。\n"
+        "\n"
+        "**早年经历与家族担当**\n"
+        "银灰少年时父母身亡，扛起家族重担。\n"
+        "\n"
+        "**雪山事变：一场精密的政治博弈**\n"
+        "1101年的冬天，谢拉格迎来了一系列事件。\n"
+        "他先是预言了维多利亚内战，然后部署了诺希斯的决裂戏码。"
+    )
+    claims = parse_claims(body, section="详细介绍")
+    assert len(claims) == 2
+    assert claims[0].title == "早年经历与家族担当"
+    assert "父母身亡" in claims[0].prose
+    assert "概述段落" not in claims[0].prose
+    assert claims[1].title == "雪山事变：一场精密的政治博弈"
+    assert "诺希斯的决裂戏码" in claims[1].prose
+
+
+def test_parse_claims_详细介绍_paragraph_fallback() -> None:
+    """Live chen / cqbw / surtr 详细介绍 style: no `**heading**` markers,
+    just blank-line-separated paragraphs. Each paragraph is one claim
+    via the blank-line fallback path."""
+    body = (
+        "陈是龙门近卫局警司，性格严苛。\n"
+        "\n"
+        "她与博士在切尔诺伯格相识，并加入罗德岛。\n"
+        "\n"
+        "她在多索雷斯事件中与林雨霞共骑自行车。"
+    )
+    claims = parse_claims(body, section="详细介绍")
+    assert len(claims) == 3
+    assert "警司" in claims[0].prose
+    assert "切尔诺伯格" in claims[1].prose
+    assert "林雨霞" in claims[2].prose
 
 
 # --- pass_tags --------------------------------------------------

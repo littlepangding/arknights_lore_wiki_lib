@@ -753,7 +753,13 @@ def pass_relation_navigation(wiki: ParsedWiki, kb: KB) -> list[Finding]:
 
 
 # Sections the audit treats as claim-bearing — same parser shape for all.
-CLAIM_SECTIONS: tuple[str, ...] = ("剧情高光", "战斗表现", "trivia")
+# 详细介绍 is prose narrative (one long paragraph per heading-block, or
+# blank-line-separated paragraphs when no headings). It's prepended so
+# its claims compete for the FIRST audit slots within --max-claims:
+# narrative prose is where event-conflation hides (e.g. 银灰's 雪山事变
+# paragraph fusing act14side + act46side plot beats), and we'd rather
+# spend the budget there than on later 剧情高光 bullets.
+CLAIM_SECTIONS: tuple[str, ...] = ("详细介绍", "剧情高光", "战斗表现", "trivia")
 
 
 def all_claims(wiki: ParsedWiki) -> list[ParsedClaim]:
