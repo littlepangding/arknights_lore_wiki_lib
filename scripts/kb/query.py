@@ -452,32 +452,23 @@ def cmd_relations_cooccur_between(args: argparse.Namespace) -> int:
     return 0
 
 
-def _label_navigation_only(rows: list[dict]) -> list[dict]:
-    """Mark each typed-relation row as ``navigation_only: true`` for
-    CLI output. Current bake has no per-row quote/evidence — relation
-    rows are leads, not citations. Source_pack already sets the same
-    flag on `RelationHint`; this keeps the CLI surface honest until
-    the bake learns to emit evidence quotes."""
-    return [{**r, "navigation_only": True} for r in rows]
-
-
 def cmd_relations_for(args: argparse.Namespace) -> int:
     kb = _load(args)
-    _print_json(_label_navigation_only(query.relations_for_entity(kb, args.entity_id)))
+    _print_json(query.relations_for_entity(kb, args.entity_id))
     return 0
 
 
 def cmd_relations_between(args: argparse.Namespace) -> int:
     kb = _load(args)
-    _print_json(_label_navigation_only(
+    _print_json(
         query.relations_between_entities(kb, args.a, args.b, directed=args.directed)
-    ))
+    )
     return 0
 
 
 def cmd_relations_list(args: argparse.Namespace) -> int:
     kb = _load(args)
-    _print_json(_label_navigation_only(query.list_relations(kb, type_filter=args.type)))
+    _print_json(query.list_relations(kb, type_filter=args.type))
     return 0
 
 

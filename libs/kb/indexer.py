@@ -380,7 +380,7 @@ def build_all_indexes(
     relations_root: Path | str | None = None,
     curated_relations_path: Path | str | None = None,
     wiki_path: Path | str | None = None,
-    min_event_count: int = 1,
+    min_event_count: int = 2,
 ) -> dict:
     """Read existing event/char manifests + storysets, build every
     index, write `kb_root/indexes/*.json` + `kb_root/entities.jsonl`.

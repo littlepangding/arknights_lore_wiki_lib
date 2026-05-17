@@ -35,7 +35,10 @@ def test_write_and_load_round_trip(tmp_path):
     ]
     p = tmp_path / "relations.jsonl"
     relations.write_relations_jsonl(p, rows)
-    assert relations.load_relations(p) == rows
+    loaded = relations.load_relations(p)
+    # The loader stamps a derived `navigation_only=True` on ungrounded
+    # rows — write strips it, so the on-disk JSON matches the input.
+    assert loaded == [{**rows[0], "navigation_only": True}]
 
 
 def test_load_relations_missing_file_is_empty(tmp_path):
@@ -133,6 +136,82 @@ def test_ensure_row_rejects_non_string_non_null_tail():
 def test_ensure_row_rejects_missing_tail_key():
     with pytest.raises(ValueError, match="tail"):
         relations._ensure_row({"head": "a", "type": "x"})
+
+
+# --- evidence fields + navigation_only ------------------------------
+
+
+def test_is_grounded_requires_both_source_and_quote():
+    base = {"head": "a", "type": "ally_of", "tail": "b"}
+    assert relations.is_grounded(base) is False
+    assert relations.is_grounded({**base, "source_section": "档案"}) is False
+    assert relations.is_grounded({**base, "quote": "..."}) is False
+    assert relations.is_grounded({**base, "source_section": "", "quote": "x"}) is False
+    assert relations.is_grounded({**base, "source_section": "档案", "quote": "x"}) is True
+
+
+def test_load_stamps_navigation_only_true_on_ungrounded(tmp_path):
+    p = tmp_path / "relations.jsonl"
+    relations.write_relations_jsonl(
+        p, [{"head": "a", "type": "ally_of", "tail": "b"}]
+    )
+    loaded = relations.load_relations(p)
+    assert loaded[0]["navigation_only"] is True
+
+
+def test_load_stamps_navigation_only_false_on_grounded(tmp_path):
+    p = tmp_path / "relations.jsonl"
+    relations.write_relations_jsonl(
+        p,
+        [{
+            "head": "a", "type": "ally_of", "tail": "b",
+            "source_section": "档案/同行者",
+            "quote": "A 与 B 同行多年",
+            "loc": "L42",
+            "confidence": "high",
+        }],
+    )
+    loaded = relations.load_relations(p)
+    assert loaded[0]["navigation_only"] is False
+    assert loaded[0]["quote"] == "A 与 B 同行多年"
+    assert loaded[0]["confidence"] == "high"
+
+
+def test_write_strips_navigation_only_so_it_cannot_drift(tmp_path):
+    """A caller passing a stale `navigation_only=False` to write must
+    not produce an on-disk row that claims to be grounded without
+    evidence. The flag is derived; write strips it."""
+    p = tmp_path / "relations.jsonl"
+    relations.write_relations_jsonl(
+        p,
+        [{"head": "a", "type": "ally_of", "tail": "b", "navigation_only": False}],
+    )
+    on_disk = json.loads(p.read_text(encoding="utf-8").splitlines()[0])
+    assert "navigation_only" not in on_disk
+    # And the next load stamps the correct (ungrounded → True) value.
+    assert relations.load_relations(p)[0]["navigation_only"] is True
+
+
+def test_ensure_row_rejects_non_string_quote():
+    with pytest.raises(ValueError, match="quote"):
+        relations._ensure_row(
+            {"head": "a", "type": "x", "tail": "b", "quote": 123}
+        )
+
+
+def test_ensure_row_accepts_numeric_confidence():
+    relations._ensure_row(
+        {"head": "a", "type": "x", "tail": "b", "confidence": 0.8}
+    )
+
+
+def test_ensure_row_rejects_bool_confidence():
+    """`confidence` must be number/str/absent — a raw dict slipping in
+    would be a curator bug worth surfacing."""
+    with pytest.raises(ValueError, match="confidence"):
+        relations._ensure_row(
+            {"head": "a", "type": "x", "tail": "b", "confidence": {"score": 1}}
+        )
 
 
 # --- parse_curated_relations_file -----------------------------------

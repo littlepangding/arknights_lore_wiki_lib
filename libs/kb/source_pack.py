@@ -172,15 +172,22 @@ class HandbookSection:
 
 @dataclass(frozen=True)
 class RelationHint:
-    """One typed-relation row touching the pack's char. `navigation_only`
-    is always True until the relation bake re-runs with a `quote` field
-    — the LLM must not cite a relation row as evidence on its own."""
+    """One typed-relation row touching the pack's char. ``navigation_only``
+    is True for ungrounded rows — the LLM must not cite an ungrounded
+    relation row as evidence on its own. A grounded row (both
+    ``source_section`` and ``quote`` set) arrives with
+    ``navigation_only=False`` and may be quoted directly. The flag is
+    derived by :func:`libs.kb.relations.is_grounded` at load time."""
 
     head: str
     type: str
     tail: Optional[str]
     tail_name: Optional[str]
     notes: Optional[str]
+    source_section: Optional[str] = None
+    quote: Optional[str] = None
+    loc: Optional[str] = None
+    confidence: Optional[object] = None
     navigation_only: bool = True
 
 
@@ -397,6 +404,10 @@ def _relation_hint_from_dict(d: dict) -> "RelationHint":
         tail=d.get("tail"),
         tail_name=d.get("tail_name"),
         notes=d.get("notes"),
+        source_section=d.get("source_section"),
+        quote=d.get("quote"),
+        loc=d.get("loc"),
+        confidence=d.get("confidence"),
         navigation_only=d.get("navigation_only", True),
     )
 
@@ -1583,21 +1594,11 @@ def _collect_handbook(
 def _collect_relation_hints(kb: KB, char_id: Optional[str]) -> tuple[RelationHint, ...]:
     """Typed-relation rows touching the char's entity id. The relations
     layer keys on entity_id (≡ char_id for operators), so a direct
-    `relations_for_entity` call suffices. Marked `navigation_only=True`
-    because the current bake has no quote/evidence field — the LLM
-    auditor must not cite a relation row as its grounding evidence."""
+    `relations_for_entity` call suffices. Each row's ``navigation_only``
+    flag was stamped at load time by the relations loader based on
+    evidence presence; ``_relation_hint_from_dict`` carries it through
+    so a grounded row arrives False and the audit prompt may surface
+    its `quote` / `source_section`."""
     if not char_id:
         return ()
-    rows = relations_for_entity(kb, char_id)
-    out: list[RelationHint] = []
-    for r in rows:
-        out.append(
-            RelationHint(
-                head=r.get("head"),
-                type=r.get("type"),
-                tail=r.get("tail"),
-                tail_name=r.get("tail_name"),
-                notes=r.get("notes"),
-            )
-        )
-    return tuple(out)
+    return tuple(_relation_hint_from_dict(r) for r in relations_for_entity(kb, char_id))

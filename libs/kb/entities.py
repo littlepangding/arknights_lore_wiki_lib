@@ -24,9 +24,13 @@ An *entity* is anything with a stable identity that lore points at:
   The caller supplies the unresolved-name map (already accumulated by
   `participants.build_char_to_events_summary`) — this module does not
   re-walk `kb/summaries/`. A `min_event_count` floor drops one-off
-  mentions; the build report counts what was filtered. A later
-  curation line in `entities_curated.jsonl` promotes one to a typed
-  entity.
+  mentions; the build report counts what was filtered. **Default is 2**
+  (one-off summary names are usually wiki artifacts or LLM
+  misattributions, not real recurring characters). Pass 1 via the
+  `--min-event-count 1` CLI flag (or library kwarg) to keep singletons,
+  e.g. for QA reports that want to inspect them. A later curation line
+  in `entities_curated.jsonl` always promotes a name to a typed entity,
+  regardless of event count.
 
 What is *not* an entity: a `name:null` hint (e.g. "年口中会做饭的弟弟").
 Hints stay `null` on a relation edge — never invent an id for them.
@@ -417,19 +421,20 @@ def build_auto_seeded_entities(
     curated_names: set[str],
     existing_ids: set[str],
     *,
-    min_event_count: int = 1,
+    min_event_count: int = 2,
 ) -> tuple[list[dict], list[dict]]:
     """Promote each unresolved-name to an `entity_type="unknown"` entry,
     *unless* curation already covers it. `existing_ids` is consulted but
     not mutated — local de-dup tracks new auto-seed ids so two unresolved
     names that hash to the same `ent_<6hex>` don't both land.
 
-    `min_event_count` (default 1, preserves prior behavior) drops names
-    that appear in fewer than N events. Filtered names are returned in
-    the second tuple slot so the build report can surface them; they
-    are *not* persisted to `entities.jsonl`. Pass 2+ to suppress one-off
-    mentions; the curator can still hand-add them via curation if a
-    later pass shows they matter.
+    `min_event_count` (default 2) drops names that appear in fewer than
+    N events. Filtered names are returned in the second tuple slot so
+    the build report can surface them; they are *not* persisted to
+    `entities.jsonl`. Default 2 trims one-off `<关键人物>` mentions —
+    most are wiki artifacts or LLM misattributions. Pass 1 to keep
+    every singleton (legacy behavior, useful for QA inspection); the
+    curator can always hand-add a missing one via curation regardless.
     """
     rows: list[dict] = []
     filtered: list[dict] = []
@@ -476,7 +481,7 @@ def build_entities(
     curated_entities_path: Path | None = None,
     unresolved_summary_names: dict[str, list[str]] | None = None,
     wiki_path: Path | None = None,
-    min_event_count: int = 1,
+    min_event_count: int = 2,
 ) -> dict:
     """Build the full entity list. Returns a summary dict with the
     sorted `entities` plus counts/errors/warnings for the build report.
@@ -492,9 +497,11 @@ def build_entities(
     row per `extended_char_*.txt` page. Absent → tier C is skipped and
     NPC wiki pages remain unresolvable by name.
 
-    `min_event_count` (default 1) gates `build_auto_seeded_entities`.
-    Pass 2+ to drop one-off `<关键人物>` mentions from the discovered
-    tier; filtered count surfaces in `auto_seed_filtered_count`.
+    `min_event_count` (default 2) gates `build_auto_seeded_entities`.
+    Default 2 drops one-off `<关键人物>` mentions — they are usually
+    wiki artifacts. Pass 1 to keep every singleton (legacy behavior,
+    useful for QA inspection); the filtered count surfaces in
+    `auto_seed_filtered_count`.
 
     Sort order: operators first (by `char_id`), then non-operators by
     id. Stable across rebuilds since ids are deterministic."""
