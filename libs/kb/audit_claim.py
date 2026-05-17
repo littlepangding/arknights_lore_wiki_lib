@@ -208,6 +208,8 @@ _NEGATION_CHARS = frozenset("没不未非绝")
 # "片段不足/未提及" (absence) rather than "与片段矛盾" (contradiction).
 # Per the prompt contract, absence-only findings should be 不确定, not
 # 无依据. We post-route when the LLM violated this rule.
+# Canonical trigger: cetsyr 剧情高光/5 (note: `原文片段中未出现"锚点"
+# 表述...无法核实`) — pure absence framing the LLM mislabeled 无依据.
 _ABSENCE_MARKERS: tuple[str, ...] = (
     "未出现", "未包含", "未提及", "未见", "并未描述", "未直接",
     "未明确", "无法核实", "资料不足", "片段不足", "片段未",
@@ -221,6 +223,8 @@ _ABSENCE_MARKERS: tuple[str, ...] = (
 # the opposite, which is a valid 无依据. Kept narrow to avoid eating
 # absence-talk: bare `却` or `实际上` are too broad and appear in
 # `片段提到X，却没有提到Y`-style absence notes too.
+# Canonical trigger: cqbw 剧情高光/1 Scout 假死 (note: `原文明确指出
+# Scout已死，而非描述所说的"假死"，存在事实矛盾`) — must stay 无依据.
 _CONTRADICTION_MARKERS: tuple[str, ...] = (
     "矛盾", "相反", "事实不符", "事实矛盾", "与原文不符",
     "与片段不符", "明确指出", "原文写道", "原文明确", "而非",

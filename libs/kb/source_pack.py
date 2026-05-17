@@ -45,7 +45,7 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from libs.kb import citations as cit
 from libs.kb import paths
@@ -421,28 +421,29 @@ _KIND_SURFACE_TO_SECTION: dict[str, str] = {
 }
 
 
+CitationKind = Literal["anchored", "companion", "coarse"]
+
+
 @dataclass(frozen=True)
 class CitationStageRef:
-    """One stage the citation resolution points at. Three variants:
+    """One stage the citation resolution points at. Three kinds:
 
-      - `anchored=True`               — the cite named this exact
-        `(event_id, stage_idx)` and the selector takes it regardless
-        of overlap.
-      - `event_companion=True`        — synthetic sibling of an anchored
-        stage: the cite anchored to one stage but the claim's
-        supporting line may live elsewhere in the same event (e.g.
-        银灰 cites 雪山降临1101/降临 but the "最关键的还是'人'" line is
-        in stage 10). Selector overlap-ranks these and takes top-K
+      - `"anchored"`  — the cite named this exact `(event_id, stage_idx)`
+        and the selector takes it regardless of overlap.
+      - `"companion"` — synthetic sibling of an anchored stage; emitted
+        for every other stage in an anchored event so the claim's
+        supporting line can be found when it lives elsewhere in the
+        cited event (银灰 cites 雪山降临1101/降临 but the "最关键的
+        还是'人'" line is in stage 10). Selector overlap-ranks these
         from the post-anchor budget.
-      - both False (coarse)           — the cite resolved only to the
-        parent event without an anchor; selector overlap-ranks within
-        the event when there are more stages than fit the budget.
+      - `"coarse"`    — the cite resolved only to the parent event
+        without an anchor; selector overlap-ranks within the event
+        when there are more stages than fit the budget.
     """
 
     event_id: str
     stage_idx: int
-    anchored: bool
-    event_companion: bool = False
+    kind: CitationKind
 
 
 def _resolve_citation(
@@ -490,7 +491,7 @@ def _resolve_citation(
             citation_stages.append(CitationStageRef(
                 event_id=resolution["event_id"],
                 stage_idx=resolution["stage_idx"],
-                anchored=True,
+                kind="anchored",
             ))
         elif "event_id" in resolution:
             ev = kb.event_manifests.get(resolution["event_id"])
@@ -499,7 +500,7 @@ def _resolve_citation(
                     citation_stages.append(CitationStageRef(
                         event_id=resolution["event_id"],
                         stage_idx=s["idx"],
-                        anchored=False,
+                        kind="coarse",
                     ))
         if "char_id" in resolution:
             citation_handbook_chars.add(resolution["char_id"])
@@ -513,7 +514,7 @@ def _resolve_citation(
     # `_select_candidate_stages`.
     anchored_by_event: dict[str, set[int]] = {}
     for ref in citation_stages:
-        if ref.anchored:
+        if ref.kind == "anchored":
             anchored_by_event.setdefault(ref.event_id, set()).add(ref.stage_idx)
     for event_id, anchored_idxs in anchored_by_event.items():
         ev = kb.event_manifests.get(event_id)
@@ -526,8 +527,7 @@ def _resolve_citation(
             citation_stages.append(CitationStageRef(
                 event_id=event_id,
                 stage_idx=sidx,
-                anchored=False,
-                event_companion=True,
+                kind="companion",
             ))
 
     return ClaimedSourceParse(raw=citation, hints=tuple(resolved_hints)), citation_stages, citation_handbook_chars
@@ -769,9 +769,9 @@ def _select_candidate_stages(
     selected: dict[tuple[str, int], StageRef] = {}
     deterministic_keys = _deterministic_stage_keys(kb, char_id, char_family)
 
-    anchored = [r for r in citation_stages if r.anchored]
-    companions = [r for r in citation_stages if r.event_companion]
-    coarse = [r for r in citation_stages if not r.anchored and not r.event_companion]
+    anchored = [r for r in citation_stages if r.kind == "anchored"]
+    companions = [r for r in citation_stages if r.kind == "companion"]
+    coarse = [r for r in citation_stages if r.kind == "coarse"]
 
     for ref_row in anchored:
         key = (ref_row.event_id, ref_row.stage_idx)
@@ -802,32 +802,36 @@ def _select_candidate_stages(
         out.sort(key=lambda r: (-r[0], -r[1], r[2], r[3]))
         return out
 
-    if companions and len(selected) < max_stages:
-        companion_keys: list[tuple[str, int]] = []
-        seen_companion: set[tuple[str, int]] = set()
-        for r in companions:
-            key = (r.event_id, r.stage_idx)
-            if key in selected or key in seen_companion:
+    def _fill_from_pool(pool_keys: list[tuple[str, int]], tag_root: str) -> None:
+        """Score keys, dedup against `selected`, take top-K by overlap
+        until the budget is full. Zero-overlap is skipped once anything
+        is selected — those are navigation noise. Used by Pass 2
+        (companions) and Pass 4 (safe_appearances)."""
+        if not pool_keys or len(selected) >= max_stages:
+            return
+        unique: list[tuple[str, int]] = []
+        seen: set[tuple[str, int]] = set()
+        for key in pool_keys:
+            if key in selected or key in seen:
                 continue
-            seen_companion.add(key)
-            companion_keys.append(key)
-        remaining = max_stages - len(selected)
-        ranked = _score_pool(companion_keys)
-        for score, _det, eid, sidx in ranked[:remaining]:
-            if score == 0:
-                # Unrelated sibling stage in the cited event — leaving
-                # it out preserves the budget for safe_appearances /
-                # coarse-cite stages with actual claim overlap.
+            seen.add(key)
+            unique.append(key)
+        for score, _det, eid, sidx in _score_pool(unique):
+            if len(selected) >= max_stages:
+                break
+            if score == 0 and len(selected) > 0:
                 break
             key = (eid, sidx)
             ref = _materialize_stage(
-                kb, eid, sidx, pattern, max_stage_chars,
-                _tags("citation_event_companion", key),
+                kb, eid, sidx, pattern, max_stage_chars, _tags(tag_root, key),
             )
             if ref is not None:
                 selected[key] = ref
-            if len(selected) >= max_stages:
-                break
+
+    _fill_from_pool(
+        [(r.event_id, r.stage_idx) for r in companions],
+        "citation_event_companion",
+    )
 
     if coarse and len(selected) < max_stages:
         remaining = max_stages - len(selected)
@@ -854,30 +858,15 @@ def _select_candidate_stages(
             if len(selected) >= max_stages:
                 break
 
-    if len(selected) < max_stages:
-        appear_keys = [
-            k for k in _safe_appearance_stages(kb, char_id, char_family)
-            if k not in selected
-        ]
-        for score, _det, eid, sidx in _score_pool(appear_keys):
-            if len(selected) >= max_stages:
-                break
-            if score == 0 and len(selected) > 0:
-                break
-            key = (eid, sidx)
-            ref = _materialize_stage(
-                kb, eid, sidx, pattern, max_stage_chars, _tags("safe_appearances", key),
-            )
-            if ref is not None:
-                selected[key] = ref
+    _fill_from_pool(
+        _safe_appearance_stages(kb, char_id, char_family),
+        "safe_appearances",
+    )
 
     out = list(selected.values())
     out.sort(key=lambda s: (
-        # Anchored citation stages first, even at zero overlap.
         "citation_anchored" not in s.selected_via,
-        # Then event-companion stages (siblings of the anchored).
         "citation_event_companion" not in s.selected_via,
-        # Then coarse-citation stages.
         "citation_event" not in s.selected_via,
         -s.overlap_score,
         s.event_id,
