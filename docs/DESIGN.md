@@ -162,15 +162,13 @@ arknights_lore_wiki_lib/
     AGENTS_GUIDE.md                      # how an agent should use the KB end-to-end
 ```
 
-`.gitignore` updates: `data/` already excludes everything in `kb/data/`. We need to **add** `!kb/summaries/` is not necessary because `kb/summaries/` is at the repo root and isn't matched by `data/`. But we should add a guard rail:
+`.gitignore` update: ignore only the regenerable raw layer under `kb/data/`. The committed layers (`kb/summaries/`, `kb/relations/`, and `kb/curated/`) stay visible to git.
 
 ```
-# .gitignore additions
-kb/data/                       # explicit (already covered by data/, but explicit is kinder)
-kb/summaries/manifest.json     # commit-worthy; just to confirm intent — actually we want this in git, no rule needed
+kb/data/
 ```
 
-Net `.gitignore` change is zero rules; `data/` already protects raw chunks, and `kb/summaries/` is outside `data/`.
+No negation rules are needed because the committed KB artifact directories are siblings of `kb/data/`, not children of it.
 
 ## Module: `libs/kb/`
 
