@@ -139,4 +139,4 @@ def test_lookup_missing_exits_nonzero(tmp_path: Path) -> None:
     proc = _run_lookup(kb_root, ["不存在XYZ"])
     assert proc.returncode != 0
     assert proc.returncode != 2  # missing is distinct from ambiguous
-    assert "not in entity registry" in proc.stderr
+    assert "not found in entity registry" in proc.stderr

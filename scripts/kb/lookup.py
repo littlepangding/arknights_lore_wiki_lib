@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 from libs.kb import paths, query, source_pack
+from scripts.kb._cli_common import resolve_name_or_exit
 
 
 def _render_markdown(pack: source_pack.SourcePack) -> str:
@@ -129,25 +130,11 @@ def main() -> int:
         sumroot = None
     kb = query.load_kb(kb_root, sumroot)
 
-    r = query.resolve_name(kb, args.target)
-    if r.kind == "ambiguous":
-        sys.stderr.write(
-            f"kb_lookup: {args.target!r} is ambiguous; pick one and rerun:\n"
-        )
-        for cid in r.candidates:
-            row = kb.entities_by_id.get(cid) or {}
-            sys.stderr.write(
-                f"  {cid}  ({row.get('entity_type', '?')}: "
-                f"{row.get('name', '?')})\n"
-            )
-        sys.exit(2)
-    if r.kind == "missing":
-        sys.exit(f"kb_lookup: {args.target!r} not in entity registry")
-
+    entity_id = resolve_name_or_exit(args.target, kb, "kb_lookup")
     pack = source_pack.build_source_pack(
         kb,
         claim=args.claim,
-        entity_id=r.entity_id,
+        entity_id=entity_id,
         max_stages=args.max_stages,
         max_stage_chars=args.max_stage_chars,
     )

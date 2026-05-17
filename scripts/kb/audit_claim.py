@@ -34,6 +34,7 @@ from libs.kb import audit_claim as audit_claim_lib
 from libs.kb import paths, query, source_pack
 from libs.kb._io import serialize_for_json
 from libs.core.llm_clients import add_llm_args, build_client_from_args
+from scripts.kb._cli_common import resolve_name_or_exit
 
 
 def _build_pack_from_args(args: argparse.Namespace) -> source_pack.SourcePack:
@@ -48,21 +49,11 @@ def _build_pack_from_args(args: argparse.Namespace) -> source_pack.SourcePack:
     kb = query.load_kb(kb_root, summaries_root)
 
     # Anchor selection: --char-id > --entity-id > --name (resolver).
-    # Exactly one path actually runs; the argparse layer catches the
-    # caller passing more than one anchor flag.
+    # The argparse layer rejects callers passing more than one anchor.
     char_id_arg: str | None = args.char_id or None
     entity_id_arg: str | None = args.entity_id or None
     if args.name and not (char_id_arg or entity_id_arg):
-        r = query.resolve_name(kb, args.name)
-        if r.kind == "ambiguous":
-            sys.stderr.write(
-                f"kb_audit_claim: --name {args.name!r} is ambiguous; "
-                f"pass --entity-id one of: {', '.join(r.candidates)}\n"
-            )
-            sys.exit(2)
-        if r.kind == "missing":
-            sys.exit(f"kb_audit_claim: --name {args.name!r} not found in entity registry")
-        entity_id_arg = r.entity_id
+        entity_id_arg = resolve_name_or_exit(args.name, kb, "kb_audit_claim")
 
     return source_pack.build_source_pack(
         kb,

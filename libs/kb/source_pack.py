@@ -65,6 +65,7 @@ from typing import Literal, Optional
 
 from libs.kb import citations as cit
 from libs.kb import paths
+from libs.kb.entities import OPERATOR_TYPE
 from libs.kb.citations import CitationHints, SENTENCE_TERMINATOR_RE
 from libs.kb.query import (
     KB,
@@ -425,7 +426,7 @@ def build_source_pack(
         if row is None:
             return _empty_pack_for_missing_entity(claim, entity_id)
         etype = row.get("entity_type")
-        if etype == "operator":
+        if etype == OPERATOR_TYPE:
             char_id = row.get("char_id") or entity_id
         else:
             return _build_non_operator_pack(
@@ -472,7 +473,7 @@ def build_source_pack(
     # entity_id too so the pack envelope is uniform (entity_id is set
     # for every successful pack, regardless of dispatch path).
     op_entity_id = char_id if char_id else None
-    op_entity_type = "operator" if char_id else None
+    op_entity_type = OPERATOR_TYPE if char_id else None
 
     return SourcePack(
         claim=claim,

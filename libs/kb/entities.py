@@ -58,23 +58,28 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Literal
 
+from libs.core.bases import extract_tagged_contents
 from libs.kb._io import atomic_write_text, invert_alias_lists
 
 EntityType = Literal[
     "operator", "npc", "organization", "location", "group", "protagonist", "unknown"
 ]
+# `operator` is the runtime sentinel for "this entity has a game-data
+# `char_id`" — dispatchers in `source_pack` and the audit harness
+# branch on it instead of literal-string compares. Don't rename without
+# auditing for stray "operator" strings.
+OPERATOR_TYPE: EntityType = "operator"
 ENTITY_TYPES: tuple[EntityType, ...] = (
-    "operator", "npc", "organization", "location", "group", "protagonist", "unknown",
+    OPERATOR_TYPE, "npc", "organization", "location", "group", "protagonist", "unknown",
 )
 # Curated entries may declare any of these. `operator` is reserved for
 # rows seeded from `character_table` — a curator can't manually mint one.
 # `protagonist` is the player avatar (博士); v1 has exactly one such entry.
-_NON_OPERATOR_TYPES: frozenset[str] = frozenset(ENTITY_TYPES) - {"operator"}
+_NON_OPERATOR_TYPES: frozenset[str] = frozenset(ENTITY_TYPES) - {OPERATOR_TYPE}
 
 
 def synthetic_entity_id(name: str) -> str:
@@ -252,22 +257,14 @@ def build_curated_entities(
 # --- wiki-page auto-seed (tier C) -------------------------------------
 
 
-# Lightweight inline tag extractor — full `extract_tagged_contents` from
-# `libs/core/bases.py` would pull in the LLM-validation stack we don't
-# need at build time. Wiki pages are well-formed by the generator; this
-# only has to find the first body of each tag.
-_TAG_RE_CACHE: dict[str, re.Pattern[str]] = {}
-
-
-def _tag_first(text: str, tag: str) -> str | None:
-    pat = _TAG_RE_CACHE.get(tag)
-    if pat is None:
-        pat = re.compile(rf"<{re.escape(tag)}>(.*?)</{re.escape(tag)}>", re.DOTALL)
-        _TAG_RE_CACHE[tag] = pat
-    m = pat.search(text)
-    if not m:
+def _first_tag_body(text: str, tag: str) -> str | None:
+    """First non-empty `<tag>body</tag>` body or None. Thin wrapper over
+    `extract_tagged_contents` (which returns every match) so the wiki
+    seeder doesn't `[0]`-index and strip in three places."""
+    bodies = extract_tagged_contents(text, tag)
+    if not bodies:
         return None
-    body = m.group(1).strip()
+    body = bodies[0].strip()
     return body or None
 
 
@@ -302,8 +299,8 @@ def build_extended_char_entities(
         except OSError as e:
             warnings.append({"path": str(p), "reason": f"read failed: {e}"})
             continue
-        wiki_id = _tag_first(text, "ID") or p.stem
-        name = _tag_first(text, "名称")
+        wiki_id = _first_tag_body(text, "ID") or p.stem
+        name = _first_tag_body(text, "名称")
         if not name:
             warnings.append({"path": str(p), "reason": "missing <名称>"})
             continue
@@ -328,7 +325,7 @@ def build_extended_char_entities(
             continue
         minted.add(eid)
         aliases: list[str] = [name]
-        others = _tag_first(text, "其他名称") or ""
+        others = _first_tag_body(text, "其他名称") or ""
         for line in others.splitlines():
             a = line.strip()
             if a and a not in aliases:
