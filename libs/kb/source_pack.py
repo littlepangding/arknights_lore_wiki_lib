@@ -423,16 +423,26 @@ _KIND_SURFACE_TO_SECTION: dict[str, str] = {
 
 @dataclass(frozen=True)
 class CitationStageRef:
-    """One stage the citation resolution points at. `anchored=True` means
-    the cite named this exact stage (`event/stage_name`) and the selector
-    must include it regardless of overlap. `anchored=False` means the
-    cite resolved only to the parent event and this is one of its stages
-    — the selector overlap-ranks the coarse pool to pick which stages
-    survive instead of taking the first few in event order."""
+    """One stage the citation resolution points at. Three variants:
+
+      - `anchored=True`               — the cite named this exact
+        `(event_id, stage_idx)` and the selector takes it regardless
+        of overlap.
+      - `event_companion=True`        — synthetic sibling of an anchored
+        stage: the cite anchored to one stage but the claim's
+        supporting line may live elsewhere in the same event (e.g.
+        银灰 cites 雪山降临1101/降临 but the "最关键的还是'人'" line is
+        in stage 10). Selector overlap-ranks these and takes top-K
+        from the post-anchor budget.
+      - both False (coarse)           — the cite resolved only to the
+        parent event without an anchor; selector overlap-ranks within
+        the event when there are more stages than fit the budget.
+    """
 
     event_id: str
     stage_idx: int
     anchored: bool
+    event_companion: bool = False
 
 
 def _resolve_citation(
@@ -493,6 +503,32 @@ def _resolve_citation(
                     ))
         if "char_id" in resolution:
             citation_handbook_chars.add(resolution["char_id"])
+
+    # For each event with at least one anchored stage, emit companions
+    # for the event's other stages. Lets the LLM ground claim content
+    # that happens elsewhere in the same cited event — the canonical
+    # case is 银灰's `（出自：《雪山降临1101 - 降临》）` anchoring to
+    # act46side stage 23 while the "最关键的还是'人'" support line is
+    # in stage 10. Selection ranking is done later in
+    # `_select_candidate_stages`.
+    anchored_by_event: dict[str, set[int]] = {}
+    for ref in citation_stages:
+        if ref.anchored:
+            anchored_by_event.setdefault(ref.event_id, set()).add(ref.stage_idx)
+    for event_id, anchored_idxs in anchored_by_event.items():
+        ev = kb.event_manifests.get(event_id)
+        if not ev:
+            continue
+        for s in ev["stages"]:
+            sidx = s["idx"]
+            if sidx in anchored_idxs:
+                continue
+            citation_stages.append(CitationStageRef(
+                event_id=event_id,
+                stage_idx=sidx,
+                anchored=False,
+                event_companion=True,
+            ))
 
     return ClaimedSourceParse(raw=citation, hints=tuple(resolved_hints)), citation_stages, citation_handbook_chars
 
@@ -693,14 +729,24 @@ def _select_candidate_stages(
     max_stages: int,
     max_stage_chars: int,
 ) -> tuple[StageRef, ...]:
-    """Three-pass selection:
+    """Four-pass selection:
 
     Pass 1 (anchored citation stages, in citation order)
         — the cite resolved to a specific `(event_id, stage_idx)`. The
           wiki author named this exact stage as the source; surface it
           regardless of overlap so the LLM can confirm or refute.
 
-    Pass 2 (coarse citation stages)
+    Pass 2 (event-companion stages, overlap-ranked within budget)
+        — for each event with an anchored stage, the sibling stages
+          (`event_companion=True` refs) compete by literal-overlap and
+          fill `max_stages - len(anchored)` slots. Catches claim
+          content that lives elsewhere in the same cited event when
+          the anchored stage alone doesn't carry the supporting line
+          (银灰 雪山降临1101/降临 → "最关键的还是'人'" lives in stage 10).
+          Zero-overlap companions are skipped — those are just unrelated
+          stages in the same event, equivalent to navigation noise.
+
+    Pass 3 (coarse citation stages)
         — the cite resolved to an event without an in-event anchor. If
           the cited event has ≤ remaining budget stages we keep them
           all; when there are more than fit, overlap-rank within the
@@ -708,7 +754,7 @@ def _select_candidate_stages(
           truncation would drop late-chapter evidence (a multi-stage
           event whose grounding stage is past stage 3).
 
-    Pass 3 (safe_appearances stages, overlap-ranked)
+    Pass 4 (safe_appearances stages, overlap-ranked)
         — fills the remaining slots with stages where `char_id` / an
           alter is at speaker / storyset / summary tier, ranked by
           literal overlap. Skips zero-overlap stages once we already
@@ -724,7 +770,8 @@ def _select_candidate_stages(
     deterministic_keys = _deterministic_stage_keys(kb, char_id, char_family)
 
     anchored = [r for r in citation_stages if r.anchored]
-    coarse = [r for r in citation_stages if not r.anchored]
+    companions = [r for r in citation_stages if r.event_companion]
+    coarse = [r for r in citation_stages if not r.anchored and not r.event_companion]
 
     for ref_row in anchored:
         key = (ref_row.event_id, ref_row.stage_idx)
@@ -754,6 +801,33 @@ def _select_candidate_stages(
             out.append((score, det_bonus, eid, sidx))
         out.sort(key=lambda r: (-r[0], -r[1], r[2], r[3]))
         return out
+
+    if companions and len(selected) < max_stages:
+        companion_keys: list[tuple[str, int]] = []
+        seen_companion: set[tuple[str, int]] = set()
+        for r in companions:
+            key = (r.event_id, r.stage_idx)
+            if key in selected or key in seen_companion:
+                continue
+            seen_companion.add(key)
+            companion_keys.append(key)
+        remaining = max_stages - len(selected)
+        ranked = _score_pool(companion_keys)
+        for score, _det, eid, sidx in ranked[:remaining]:
+            if score == 0:
+                # Unrelated sibling stage in the cited event — leaving
+                # it out preserves the budget for safe_appearances /
+                # coarse-cite stages with actual claim overlap.
+                break
+            key = (eid, sidx)
+            ref = _materialize_stage(
+                kb, eid, sidx, pattern, max_stage_chars,
+                _tags("citation_event_companion", key),
+            )
+            if ref is not None:
+                selected[key] = ref
+            if len(selected) >= max_stages:
+                break
 
     if coarse and len(selected) < max_stages:
         remaining = max_stages - len(selected)
@@ -801,6 +875,8 @@ def _select_candidate_stages(
     out.sort(key=lambda s: (
         # Anchored citation stages first, even at zero overlap.
         "citation_anchored" not in s.selected_via,
+        # Then event-companion stages (siblings of the anchored).
+        "citation_event_companion" not in s.selected_via,
         # Then coarse-citation stages.
         "citation_event" not in s.selected_via,
         -s.overlap_score,

@@ -289,6 +289,103 @@ def test_coarse_citation_overlap_ranks_when_over_budget(tmp_path: Path) -> None:
     assert ("main_5", 5) in selected
 
 
+def test_anchored_citation_pulls_event_companions(tmp_path: Path) -> None:
+    """P0a: when a citation anchors to `(event, stage_X)` but the
+    claim references content beyond stage_X, the source-pack should
+    also pull the top-K overlap-ranked sibling stages from the SAME
+    event. Real case: 银灰 剧情高光/7 cites 雪山降临1101/降临
+    (stage_idx 23) yet the "最关键的还是'人'" line is in stage 10."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "act46side", "雪山降临1101", [
+        ("00 序", "雪原的远景。无关情节。"),
+        ("01 锏", "锏调查天灾的征兆，无相关台词。"),
+        ("10 关键", "银灰说：最关键的，永远还是'人'。"),
+        ("20 临战", "战前对话，与本测试无关。"),
+        ("23 降临", "圣女恩雅在圣山之巅展现神迹。"),
+    ])
+    _write_char(kb_root, "char_172_svrash", "银灰", {"profile": "x"})
+    _write_indexes(kb_root, alias_to_char_ids={"银灰": ["char_172_svrash"]})
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(
+        kb,
+        claim="银灰强调最关键的还是人",
+        char_id="char_172_svrash",
+        citation="（出自：《雪山降临1101 - 23 降临》）",
+        max_stages=3,
+    )
+    selected = {(s.event_id, s.stage_idx): s for s in pack.candidate_stages}
+    # anchored stage 4 (idx for the "23 降临" stage) is always taken
+    assert ("act46side", 4) in selected
+    anchored_stage = selected[("act46side", 4)]
+    assert "citation_anchored" in anchored_stage.selected_via
+    # The high-overlap companion stage 2 ("最关键的，永远还是'人'") must
+    # also land — that's the whole point of P0a.
+    assert ("act46side", 2) in selected
+    companion = selected[("act46side", 2)]
+    assert "citation_event_companion" in companion.selected_via
+    assert companion.overlap_score > 0
+
+
+def test_event_companions_skip_zero_overlap(tmp_path: Path) -> None:
+    """Companions with zero literal overlap are skipped — they're just
+    unrelated siblings of the anchored stage. Otherwise an anchored
+    cite would always crowd the pack with N-1 noise stages and leave
+    no budget for safe_appearances grounding."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "actX", "样本活动", [
+        ("ch00", "陈：今天天气不错。"),  # anchored
+        ("ch01", "完全无关的描述段落。"),
+        ("ch02", "另一段与claim毫不相关的文本。"),
+    ])
+    _write_char(kb_root, "char_010_chen", "陈", {"profile": "x"})
+    _write_indexes(kb_root, alias_to_char_ids={"陈": ["char_010_chen"]})
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(
+        kb,
+        claim="陈谈论天气",
+        char_id="char_010_chen",
+        citation="（出自：样本活动/ch00）",
+        max_stages=3,
+    )
+    selected_via = {(s.event_id, s.stage_idx): s.selected_via for s in pack.candidate_stages}
+    # The anchored stage must be there.
+    assert ("actX", 0) in selected_via
+    # The zero-overlap companions must NOT have been pulled in.
+    for key in (("actX", 1), ("actX", 2)):
+        if key in selected_via:
+            assert "citation_event_companion" not in selected_via[key]
+
+
+def test_event_companions_capped_at_remaining_budget(tmp_path: Path) -> None:
+    """With `max_stages=2` and one anchored stage, exactly one companion
+    can land — the remaining budget after the anchor."""
+    kb_root = tmp_path / "kb"
+    _write_event(kb_root, "actY", "示例活动", [
+        ("00", "陈：开场白。"),
+        ("01", "陈：高分相关台词。陈讨论了天喟之剑的本质与剑意。"),
+        ("02", "陈：另一句相关台词，也包含天喟之剑的描写。"),
+        ("03", "陈：第三句相关台词，包含天喟之剑与剑意的描写。"),
+    ])
+    _write_char(kb_root, "char_010_chen", "陈", {"profile": "x"})
+    _write_indexes(kb_root, alias_to_char_ids={"陈": ["char_010_chen"]})
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(
+        kb,
+        claim="陈论及天喟之剑的剑意",
+        char_id="char_010_chen",
+        citation="（出自：示例活动/00）",
+        max_stages=2,
+    )
+    keys = [(s.event_id, s.stage_idx) for s in pack.candidate_stages]
+    assert len(keys) == 2
+    assert ("actY", 0) in keys  # anchored
+    # Exactly ONE companion from {1, 2, 3} should have landed.
+    companion_keys = [k for k in keys if k != ("actY", 0)]
+    assert len(companion_keys) == 1
+    assert companion_keys[0][0] == "actY"
+    assert companion_keys[0][1] in (1, 2, 3)
+
+
 def test_max_stages_caps_output(chen_kb: query.KB) -> None:
     pack = build_source_pack(
         chen_kb,
