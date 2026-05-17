@@ -19,11 +19,11 @@ For each stage, classify every char by how the stage *uses* them:
   consumer can drop it.
 
 Plus :func:`build_char_to_events_summary` — deterministic edges from the
-``<关键人物>`` tag of the baked ``kb_summaries``:
+``<关键人物>`` tag of the baked ``kb/summaries``:
 
-* ``kb_summaries/events/<id>.md`` → *event-scoped* edges (``stage_idx``
+* ``kb/summaries/events/<id>.md`` → *event-scoped* edges (``stage_idx``
   is ``None``).
-* ``kb_summaries/stages/<event_id>/<NN>.md`` → *stage-scoped* edges
+* ``kb/summaries/stages/<event_id>/<NN>.md`` → *stage-scoped* edges
   (``stage_idx`` is the chapter index). When a char is named in a
   baked stage summary of an event, the stage breakdown subsumes the
   event-scoped edge for that ``(char, event)`` — only chars whose stage
@@ -340,10 +340,10 @@ def build_char_to_events_summary(
     `(event_id, stage_idx)` with the event-scoped (`stage_idx is None`)
     row first. Built from two layers:
 
-    - `kb_summaries/stages/<event_id>/<NN>.md` → stage-scoped rows
+    - `kb/summaries/stages/<event_id>/<NN>.md` → stage-scoped rows
       (`stage_idx` = the chapter index). Suppressed when a deterministic
       storyset edge already links `(char_id, event_id, stage_idx)`.
-    - `kb_summaries/events/<event_id>.md` → an event-scoped row
+    - `kb/summaries/events/<event_id>.md` → an event-scoped row
       (`stage_idx is None`), but only for `(char_id, event_id)` pairs
       *not* already covered by a stage-scoped row (the stage breakdown
       subsumes the event-level edge) and not covered by a deterministic
@@ -377,7 +377,7 @@ def build_char_to_events_summary(
             unresolved_acc[eid].add(name)
         return None
 
-    # --- stage-scoped, from kb_summaries/stages/<eid>/<NN>.md ---
+    # --- stage-scoped, from kb/summaries/stages/<eid>/<NN>.md ---
     # cid -> eid -> sidx -> [surface names]
     stage_acc: dict[str, dict[str, dict[int, list[str]]]] = defaultdict(
         lambda: defaultdict(dict)
@@ -402,7 +402,7 @@ def build_char_to_events_summary(
                     stage_acc[cid][eid].setdefault(sidx, []).append(name)
                     cids_with_stage_hit.add((cid, eid))
 
-    # --- event-scoped, from kb_summaries/events/<eid>.md ---
+    # --- event-scoped, from kb/summaries/events/<eid>.md ---
     # cid -> eid -> [surface names]
     event_acc: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
     events_dir = summaries_root / "events"
@@ -460,7 +460,7 @@ def build_entity_to_events_summary(
 
     Same row shape as the char builder (`{event_id, stage_idx, source,
     tier, matched_aliases}`); ambiguous surface names (alias → >1 entity)
-    are dropped silently. Stage-scoped rows from `kb_summaries/stages/`
+    are dropped silently. Stage-scoped rows from `kb/summaries/stages/`
     take precedence — the per-event row is suppressed for `(entity_id,
     event_id)` pairs already covered by ≥1 stage hit, matching the char
     builder's contract. No deterministic-edge filter (non-operators have

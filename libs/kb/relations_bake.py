@@ -3,8 +3,8 @@
 Per char, one LLM call reads `profile.txt` + `archive.txt` + `voice.txt`
 and emits a controlled set of typed relations (member_of, mentor_of,
 identifies_as, …). Output is one JSONL file per char under
-``kb_relations/chars/<char_id>.jsonl``; ``kb_build`` then collates
-those plus the curated override into ``data/kb/relations.jsonl`` for
+``kb/relations/chars/<char_id>.jsonl``; ``kb_build`` then collates
+those plus the curated override into ``kb/data/relations.jsonl`` for
 ``kb_query relations …``.
 
 Architecture mirrors :mod:`libs.kb.summarize`: hash-gated, resume-safe,
@@ -341,7 +341,7 @@ def produce_char_relations(
 
 def load_relations_manifest(relations_root: Path) -> dict:
     """Mirrors :func:`summarize.load_summaries_manifest` — same shape,
-    own file at ``kb_relations/manifest.json`` so the two bakes never
+    own file at ``kb/relations/manifest.json`` so the two bakes never
     contend on disk."""
     return _io.read_json_or(
         paths.relations_manifest_path(relations_root),
@@ -510,7 +510,7 @@ def bake_relations_all(
 def prune_stale_char_relations(
     relations_root: Path, current_char_ids: set[str]
 ) -> list[str]:
-    """Drop `kb_relations/chars/<cid>.jsonl` for chars not in the current
+    """Drop `kb/relations/chars/<cid>.jsonl` for chars not in the current
     selection. Returns char_ids removed, sorted."""
     keep = {f"{cid}.jsonl" for cid in current_char_ids}
     removed = _io.prune_stale_files(

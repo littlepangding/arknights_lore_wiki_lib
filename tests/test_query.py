@@ -604,7 +604,7 @@ def test_event_stages_returns_none_for_unknown_event(loaded_kb):
 
 
 def test_get_entity_section_reads_dossier(tmp_path):
-    """`get_entity_section` reads `kb_curated/chars/<eid>/<section>.md`."""
+    """`get_entity_section` reads `kb/curated/chars/<eid>/<section>.md`."""
     eid = "ent_test01"
     edir = tmp_path / "kb/curated" / "chars" / eid
     edir.mkdir(parents=True)

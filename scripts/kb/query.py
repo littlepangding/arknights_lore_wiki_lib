@@ -286,7 +286,7 @@ def cmd_entity_get(args: argparse.Namespace) -> int:
         )
         return 1
     # For non-operators a hand-curated dossier may exist under
-    # `kb_curated/chars/<entity_id>/` (v1: ent_76be2e for 博士). Operators
+    # `kb/curated/chars/<entity_id>/` (v1: ent_76be2e for 博士). Operators
     # have no entries there — their section data is on the char side.
     section = getattr(args, "section", None)
     if section is None:
@@ -365,7 +365,7 @@ def cmd_summary_event(args: argparse.Namespace) -> int:
         print(
             f"kb_query: no summary for event {args.event_id!r} "
             "(Phase 5 produces these; if you ran kb_summarize, "
-            "check kb_summaries/events/)",
+            "check kb/summaries/events/)",
             file=sys.stderr,
         )
         return 1

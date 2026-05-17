@@ -902,7 +902,7 @@ def get_entity_section(
     entity_id: str, section: str = "all", curated_root: Path | None = None
 ) -> str | None:
     """Read the hand-curated dossier file(s) at
-    `kb_curated/chars/<entity_id>/<section>.md`. `section='all'` joins
+    `kb/curated/chars/<entity_id>/<section>.md`. `section='all'` joins
     every present file in canonical order. Returns `None` if nothing
     found on disk. Operators don't have entries here — their data lives
     in `chars/<char_id>/` via `get_char_section`."""

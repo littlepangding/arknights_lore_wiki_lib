@@ -1,12 +1,12 @@
-"""Bake typed relations into `kb_relations/chars/<char_id>.jsonl`.
+"""Bake typed relations into `kb/relations/chars/<char_id>.jsonl`.
 
 One LLM call per operator reads `profile.txt` + `archive.txt` +
 `voice.txt` and emits typed assertions (`member_of`, `mentor_of`,
 `identifies_as`, …) against the entity layer. The collated view at
-`data/kb/relations.jsonl` is built by `kb_build` from these per-char
+`kb/data/relations.jsonl` is built by `kb_build` from these per-char
 files plus the curated override.
 
-A manifest at `kb_relations/manifest.json` records source hashes so
+A manifest at `kb/relations/manifest.json` records source hashes so
 unchanged handbooks are skipped on the next run (no token re-spend).
 Persisted after every write — a kill / quota wall mid-bake never
 loses paid-for work; re-run to resume.
@@ -19,7 +19,7 @@ Run from the lib repo root (so `keys.json` resolves):
     .venv/bin/python -m scripts.kb.relations --llm cli --model gemini-3.1-pro-preview
 
 After the bake, re-run `kb_build` so the new per-char files collate
-into `data/kb/relations.jsonl` and become visible to
+into `kb/data/relations.jsonl` and become visible to
 `kb_query relations …`.
 """
 
@@ -98,7 +98,7 @@ def main() -> int:
     parser.add_argument(
         "--no-prune",
         action="store_true",
-        help="Keep kb_relations/chars/<id>.jsonl for chars absent from the current KB.",
+        help="Keep kb/relations/chars/<id>.jsonl for chars absent from the current KB.",
     )
     parser.add_argument(
         "--kb-root",
@@ -223,7 +223,7 @@ def main() -> int:
     print()
     print(
         "next: re-run `python -m scripts.kb.build` to collate the new per-char "
-        "files into data/kb/relations.jsonl (visible via `kb_query relations …`)."
+        "files into kb/data/relations.jsonl (visible via `kb_query relations …`)."
     )
     return 1 if report.errors else 0
 

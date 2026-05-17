@@ -1,8 +1,8 @@
 """Build the deterministic KB layer (no LLM).
 
 Reads raw game data from `ArknightsGameData/zh_CN/gamedata/`, writes
-per-stage and per-character chunks under `data/kb/`, then builds every
-JSON index under `data/kb/indexes/`. Optionally enriches the alias
+per-stage and per-character chunks under `kb/data/`, then builds every
+JSON index under `kb/data/indexes/`. Optionally enriches the alias
 index with `arknights_lore_wiki/data/char_alias.txt` when the wiki repo
 is reachable.
 
@@ -153,7 +153,7 @@ def main() -> int:
         default="",
         help=(
             f"Per-char relation bake root. Defaults to ./{paths.RELATIONS_DIRNAME} "
-            "when it exists; otherwise relations.jsonl is empty (kb_relations bake "
+            "when it exists; otherwise relations.jsonl is empty (kb/relations bake "
             "hasn't run yet). Pass a non-dir / empty to skip."
         ),
     )

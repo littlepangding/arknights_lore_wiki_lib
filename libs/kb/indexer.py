@@ -1,7 +1,7 @@
-"""Pure-code (no LLM) builders for the `data/kb/indexes/*.json` files.
+"""Pure-code (no LLM) builders for the `kb/data/indexes/*.json` files.
 
-Reads from `data/kb/{events,chars}/<id>/` on disk; writes to
-`data/kb/indexes/`. Three char↔stage edge layers:
+Reads from `kb/data/{events,chars}/<id>/` on disk; writes to
+`kb/data/indexes/`. Three char↔stage edge layers:
 
 1. **deterministic** — from each char's `storysets.json` (cheap, exact,
    372/372 verified linkage). The ground truth; outranks everything.
@@ -11,7 +11,7 @@ Reads from `data/kb/{events,chars}/<id>/` on disk; writes to
    Subtractive against the deterministic `(char_id, event_id, stage_idx)`
    triples so we never duplicate an edge the deterministic pass nailed.
 3. **summary** — :mod:`libs.kb.participants`: event-scoped, from the
-   `<关键人物>` tag of the baked `kb_summaries/events/<id>.md`. Hash-gated
+   `<关键人物>` tag of the baked `kb/summaries/events/<id>.md`. Hash-gated
    free (reads the already-baked `.md`; no LLM call). Subtractive against
    the deterministic `(char_id, event_id)` pairs.
 
@@ -385,7 +385,7 @@ def build_all_indexes(
     Returns a small summary dict suitable for the build report.
 
     `summaries_root` (default: none) points at the baked
-    `kb_summaries/` so the event-scoped `summary` edge layer can read
+    `kb/summaries/` so the event-scoped `summary` edge layer can read
     `<关键人物>`. Absent → that layer is empty (no LLM call either way).
 
     `curated_entities_path` (default: none) points at the optional

@@ -801,7 +801,7 @@ def test_prune_stale_stage_summaries_handles_missing_dir(tmp_path):
 
 def test_summarize_event_and_stages_share_one_manifest(tmp_path, build_real_kb):
     """Event and stage bakes write to disjoint sections of the same
-    kb_summaries/manifest.json — neither clobbers the other."""
+    kb/summaries/manifest.json — neither clobbers the other."""
     kb_root = build_real_kb(tmp_path / "kb")
     summaries_root = tmp_path / "kb/summaries"
     keys = _stage_keys_on_disk(kb_root)

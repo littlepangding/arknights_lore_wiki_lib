@@ -204,7 +204,7 @@ def test_collate_relations_merges_per_char_files(tmp_path):
 
 
 def test_collate_relations_empty_when_root_missing(tmp_path):
-    """A pre-bake KB has no `kb_relations/` dir; collation returns []."""
+    """A pre-bake KB has no `kb/relations/` dir; collation returns []."""
     rows, errs = relations.collate_relations(tmp_path / "absent")
     assert rows == [] and errs == []
 

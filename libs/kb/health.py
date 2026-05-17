@@ -94,7 +94,7 @@ def collect(
 
     Manifests not yet built (Phase 5 / Phase 6 on a fresh checkout)
     produce empty bake sections rather than errors — `kb_summarize` /
-    `kb_relations` create their own manifests on first run.
+    `kb/relations` create their own manifests on first run.
     """
     build = _load_json(paths.kb_manifest_path(kb_root)) or {}
 

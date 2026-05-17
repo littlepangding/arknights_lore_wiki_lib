@@ -1,14 +1,14 @@
-"""Bake LLM-derived summaries into `kb_summaries/`.
+"""Bake LLM-derived summaries into `kb/summaries/`.
 
-Two layers, both reading the deterministic KB under `data/kb/`:
+Two layers, both reading the deterministic KB under `kb/data/`:
 
-* event summaries (default) → `kb_summaries/events/<id>.md` — one per event,
+* event summaries (default) → `kb/summaries/events/<id>.md` — one per event,
   single-pass or multi-pass per the M5 threshold.
-* `--stages` → `kb_summaries/stages/<event_id>/<NN>.md` — one per `<章节>`,
+* `--stages` → `kb/summaries/stages/<event_id>/<NN>.md` — one per `<章节>`,
   always single-pass. Catches the chapter-level retrieval need; its
   `<关键人物>` tags also feed the KB's `summary`-source char↔stage edges.
 
-A manifest at `kb_summaries/manifest.json` records source hashes (separate
+A manifest at `kb/summaries/manifest.json` records source hashes (separate
 `events` / `stages` sections) so unchanged chunks are skipped on the next
 run (no token re-spend). Persisted after every write, so a kill / quota
 wall mid-bake never loses paid-for work — re-run to resume.
@@ -84,7 +84,7 @@ def main() -> int:
     parser.add_argument(
         "--stages",
         action="store_true",
-        help="Bake per-章节 summaries (kb_summaries/stages/<event_id>/<NN>.md) "
+        help="Bake per-章节 summaries (kb/summaries/stages/<event_id>/<NN>.md) "
         "instead of per-event summaries.",
     )
     parser.add_argument(
@@ -109,7 +109,7 @@ def main() -> int:
     parser.add_argument(
         "--no-prune",
         action="store_true",
-        help="Keep kb_summaries/events/<id>.md files for events absent from the current KB.",
+        help="Keep kb/summaries/events/<id>.md files for events absent from the current KB.",
     )
     parser.add_argument(
         "--kb-root",

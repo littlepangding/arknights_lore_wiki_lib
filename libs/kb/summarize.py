@@ -1,11 +1,11 @@
 """LLM summarization for the KB layer — event-level and per-stage.
 
-Two bakes, both reading the deterministic chunks under `data/kb/`:
+Two bakes, both reading the deterministic chunks under `kb/data/`:
 
-* **event summaries** — `summarize_all` → `kb_summaries/events/<id>.md`
+* **event summaries** — `summarize_all` → `kb/summaries/events/<id>.md`
   (`<一句话概要> <核心剧情> <关键人物> <场景标签>` for a whole event;
   single-pass or multi-pass per the M5 threshold).
-* **per-stage summaries** — `summarize_all_stages` → `kb_summaries/stages/<event_id>/<NN>.md`
+* **per-stage summaries** — `summarize_all_stages` → `kb/summaries/stages/<event_id>/<NN>.md`
   (the same 4-tag shape, scoped to one `<章节>`; always single-pass —
   no stage chunk is anywhere near the multi-pass threshold).
 
@@ -13,7 +13,7 @@ Both share `_run_batch`: a hash-gated, resume-safe loop that persists the
 manifest after every write (so a kill / quota wall mid-bake never loses
 paid-for work) and bails the whole batch on a terminal LLM error.
 
-`kb_summaries/manifest.json` records source hashes (`events` and `stages`
+`kb/summaries/manifest.json` records source hashes (`events` and `stages`
 sections) so re-runs over unchanged chunks are no-ops (no token re-spend).
 
 The only LLM-using module in the KB layer. Char summaries are out of
@@ -434,7 +434,7 @@ def save_summaries_manifest(summaries_root: Path, data: dict) -> None:
 def prune_stale_summaries(
     summaries_root: Path, current_event_ids: set[str]
 ) -> list[str]:
-    """Remove kb_summaries/events/<id>.md files for events not in
+    """Remove kb/summaries/events/<id>.md files for events not in
     current_event_ids. Returns the list of removed event_ids."""
     keep = {f"{eid}.md" for eid in current_event_ids}
     removed = _io.prune_stale_files(summaries_root / "events", "*.md", keep)
@@ -444,7 +444,7 @@ def prune_stale_summaries(
 def prune_stale_stage_summaries(
     summaries_root: Path, current_stage_keys: set[str]
 ) -> list[str]:
-    """Remove kb_summaries/stages/<event_id>/<NN>.md files whose
+    """Remove kb/summaries/stages/<event_id>/<NN>.md files whose
     `"<event_id>/<NN>"` key isn't in `current_stage_keys`, plus any event
     directory left empty. Returns the removed keys, sorted."""
     root = paths.stages_summary_root(summaries_root)
@@ -856,7 +856,7 @@ def summarize_all(
     """Summarize every event under `events_root(kb_root)` (or just `only`).
 
     `force`: ignore source-hash cache and re-run.
-    `prune`: drop kb_summaries/events/<id>.md not in the current build — only
+    `prune`: drop kb/summaries/events/<id>.md not in the current build — only
         when iterating the full corpus (`only is None`) and the batch ran to
         completion (no terminal LLM error).
     `progress`: per-event callback for a live status line (see `_run_batch`).
@@ -979,11 +979,11 @@ def summarize_all_stages(
     model: Optional[str] = None,
     progress: Optional[Callable[[ProgressEvent], None]] = None,
 ) -> SummarizeReport:
-    """Bake one summary per `<章节>` → `kb_summaries/stages/<event_id>/<NN>.md`.
+    """Bake one summary per `<章节>` → `kb/summaries/stages/<event_id>/<NN>.md`.
 
     `only`: restrict to these event_ids' stages (otherwise: every stage).
     `force` / `progress`: as in `summarize_all`.
-    `prune`: drop kb_summaries/stages/<event_id>/<NN>.md (and empty event dirs)
+    `prune`: drop kb/summaries/stages/<event_id>/<NN>.md (and empty event dirs)
         not in the current build — only on a full, completed run.
     """
     only_list = list(only) if only else None

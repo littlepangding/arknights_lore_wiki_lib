@@ -16,7 +16,7 @@ participant edges before pairing, matching :func:`query.char_appearances`'s
 default. Deterministic storyset edges always pass (ground truth, no
 tier).
 
-Output is ``data/kb/cooccurrence.jsonl`` — sorted by ``(a, b)``,
+Output is ``kb/data/cooccurrence.jsonl`` — sorted by ``(a, b)``,
 gitignored, regenerable from the WS-0 layers in seconds. Consumed by
 ``kb_query relations cooccur …`` and (next) the typed-relation bake's
 candidate list. The typed-relation table lives in
