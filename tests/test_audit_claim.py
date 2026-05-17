@@ -320,6 +320,33 @@ def test_grounding_fuzzy_matches_minor_ellipsis_drift() -> None:
     assert "quote_not_in_pack" not in v.parse_warnings
 
 
+def test_grounding_splits_on_chinese_period() -> None:
+    """The LLM frequently smushes consecutive same-speaker dialogue
+    lines by dropping both the newline AND the repeated speaker
+    prefix: `阿米娅:line1。line2。line3` where the source has each
+    line on its own row with `阿米娅:` repeated. Without splitting on
+    `。`, no single source line substring-matches the joined fragment.
+    Real case: amiya's main_13/14 challenge speech."""
+    pack = _make_pack(stages=[("a", 0, "ch1",
+        "阿米娅:我决定向你们挑战。\n"
+        "阿米娅:我会向你们挑战，以我，魔王之名。\n"
+        "阿米娅:那我们为何还要生活？")])
+    body = """<判断>
+有依据
+</判断>
+
+<证据>
+阿米娅:我决定向你们挑战。我会向你们挑战，以我，魔王之名。那我们为何还要生活？
+</证据>
+
+<说明>
+三句台词均见原文。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.quote_in_pack is True
+    assert v.grounding_cite is not None
+
+
 def test_grounding_accepts_fragment_when_joined_form_misses() -> None:
     """The LLM commonly concatenates 2–3 non-contiguous source lines
     into one `<证据>` block. Pre-fix the joined form failed substring

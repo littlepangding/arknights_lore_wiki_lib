@@ -355,7 +355,14 @@ def _prepare_body(text: str) -> _NormalizedBody:
 # without this, evidence like `line1\nline2` fails the recheck even
 # though both lines are in the pack (the source has speaker turns
 # between them so the joined form isn't a contiguous substring).
-_FRAGMENT_SPLIT_RE = re.compile(r"[\n；;]|\.{3,}|……")
+#
+# `。`/`.` (sentence terminators) also split: the LLM frequently
+# smushes consecutive same-speaker dialogue lines by dropping both
+# the newline AND the repeated `阿米娅:` prefix, leaving `阿米娅:
+# line1。line2。line3` where the source has each line on its own row
+# with the prefix repeated. Splitting on `。` recovers each sentence
+# as its own fragment that substrings cleanly against the source line.
+_FRAGMENT_SPLIT_RE = re.compile(r"[\n；;。]|\.{3,}|……")
 # Minimum fragment length for fragment-mode matching. Short fragments
 # (`好啊`, `是的`) match too readily and would false-positive the
 # grounding cite onto an unrelated line.
