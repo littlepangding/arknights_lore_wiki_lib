@@ -724,3 +724,188 @@ def test_pack_round_trips_to_json(chen_kb: query.KB) -> None:
     assert reloaded["budget"]["max_stages"] == source_pack.DEFAULT_MAX_STAGES
     assert isinstance(reloaded["candidate_stages"], list)
     assert isinstance(reloaded["handbook"], list)
+    # Operator path: entity envelope mirrors char_id.
+    assert reloaded["entity_id"] == "char_010_chen"
+    assert reloaded["entity_type"] == "operator"
+
+
+# --- non-operator entity path (tier B/C/D) --------------------------
+
+
+def _kb_with_entity(
+    tmp_path: Path,
+    *,
+    entity: dict,
+    entity_summary: dict,
+    events: list[tuple[str, str, list[tuple[str, str]]]],
+    curated_sections: dict[str, str] | None = None,
+) -> query.KB:
+    """Build a tiny KB with one non-operator entity in entities.jsonl,
+    a few events, an entity_to_events_summary index, and optionally
+    some curated dossier sections under kb/curated/chars/<entity_id>/.
+    """
+    kb_root = tmp_path / "kb"
+    for ev_id, ev_name, stages in events:
+        _write_event(kb_root, ev_id, ev_name, stages)
+    _write_indexes(kb_root)
+    # Tier-C/D entity row + entity_to_events_summary index.
+    paths.entities_jsonl_path(kb_root).write_text(
+        json.dumps(entity, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    idx_dir = paths.indexes_root(kb_root)
+    (idx_dir / "entity_to_events_summary.json").write_text(
+        json.dumps(entity_summary, ensure_ascii=False), encoding="utf-8"
+    )
+    # Curated dossier sections at kb/curated/chars/<entity_id>/.
+    if curated_sections:
+        curated_root = tmp_path / "curated"
+        ent_dir = curated_root / "chars" / entity["id"]
+        ent_dir.mkdir(parents=True, exist_ok=True)
+        for sec, body in curated_sections.items():
+            (ent_dir / f"{sec}.md").write_text(body, encoding="utf-8")
+        # `get_entity_section` defaults to `default_curated_root()` which is
+        # `cwd / kb/curated`. The test changes cwd to make that resolve.
+        # Simpler: pass curated_root explicitly in the test via
+        # paths.default_curated_root being monkeypatched, but the simplest
+        # is to write under the cwd-relative path the helper uses.
+    return query.load_kb(kb_root)
+
+
+def test_non_operator_pack_basic_appearances(tmp_path: Path) -> None:
+    """A tier-C wiki-only NPC with two stage appearances. The pack
+    should carry entity_id + entity_type + entity_appearances + at
+    least one candidate_stage scored against the claim. Handbook /
+    card / relation_hints stay empty (no game-data dossier exists)."""
+    entity = {
+        "id": "ent_dab856",
+        "name": "作家",
+        "entity_type": "npc",
+        "char_id": None,
+        "appellation": None,
+        "aliases": ["作家", "歌唱家", "extended_char_zuo_jia"],
+        "sources": ["auto_from_wiki"],
+        "wiki_stem": "extended_char_zuo_jia",
+    }
+    entity_summary = {
+        "ent_dab856": [
+            {"event_id": "act31side", "stage_idx": 0, "source": "summary",
+             "tier": "named", "matched_aliases": ["作家"]},
+            {"event_id": "act99side", "stage_idx": 0, "source": "summary",
+             "tier": "named", "matched_aliases": ["歌唱家"]},
+        ],
+    }
+    kb = _kb_with_entity(
+        tmp_path,
+        entity=entity,
+        entity_summary=entity_summary,
+        events=[
+            ("act31side", "苦难摇篮", [
+                ("ch01", "作家在酒馆里讲述塔拉的故事，听众围坐。"),
+                ("ch02", "不相关的剧情段落。"),
+            ]),
+            ("act99side", "多索雷斯假日", [
+                ("ch01", "无关章节，与作家无关。"),
+            ]),
+        ],
+    )
+    pack = build_source_pack(
+        kb, claim="作家讲述塔拉的故事", entity_id="ent_dab856"
+    )
+    # Envelope tells the caller this is a tier-C path.
+    assert pack.entity_id == "ent_dab856"
+    assert pack.entity_type == "npc"
+    assert pack.entity_name == "作家"
+    assert pack.char_id is None
+    # Operator-only fields are empty for non-operators by design.
+    assert pack.handbook == ()
+    assert pack.card is None
+    assert pack.relation_hints == ()
+    # Appearances are surfaced for navigation (both stages).
+    apps = {(a.event_id, a.stage_idx) for a in pack.entity_appearances}
+    assert apps == {("act31side", 0), ("act99side", 0)}
+    # The overlap-relevant stage made the cut.
+    assert pack.candidate_stages, "expected at least one candidate stage"
+    top = pack.candidate_stages[0]
+    assert top.event_id == "act31side"
+    assert top.stage_idx == 0
+    assert "entity_appearance" in top.selected_via
+
+
+def test_non_operator_pack_missing_entity_returns_unresolved(tmp_path: Path) -> None:
+    kb_root = tmp_path / "kb"
+    kb_root.mkdir(parents=True, exist_ok=True)
+    _write_indexes(kb_root)
+    kb = query.load_kb(kb_root)
+    pack = build_source_pack(kb, claim="X", entity_id="ent_ghost00")
+    assert pack.entity_id == "ent_ghost00"
+    assert pack.entity_type is None
+    assert any(
+        u.surface == "ent_ghost00" and u.reason == "missing_entity"
+        for u in pack.unresolved
+    )
+
+
+def test_entity_id_for_operator_routes_to_char_path(chen_kb: query.KB) -> None:
+    """Passing an operator's entity_id (== char_id for operators) must
+    produce the same dossier as the existing char_id call. This is the
+    operator-byte-identical regression check for the new dispatcher."""
+    # The chen_kb fixture writes char_010_chen as an operator manifest
+    # but no entities.jsonl row — so we hand-augment by attaching one.
+    ent = {
+        "id": "char_010_chen", "name": "陈", "entity_type": "operator",
+        "char_id": "char_010_chen", "appellation": None,
+        "aliases": ["陈"], "sources": ["character_table"],
+    }
+    paths.entities_jsonl_path(chen_kb.root).write_text(
+        json.dumps(ent, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    kb = query.load_kb(chen_kb.root)
+    via_char_id = build_source_pack(
+        kb, claim="陈", char_id="char_010_chen",
+    )
+    via_entity_id = build_source_pack(
+        kb, claim="陈", entity_id="char_010_chen",
+    )
+    # The operator-routed pack should be functionally identical.
+    assert via_entity_id.char_id == via_char_id.char_id == "char_010_chen"
+    assert via_entity_id.entity_id == "char_010_chen"
+    assert via_entity_id.entity_type == "operator"
+    assert len(via_entity_id.handbook) == len(via_char_id.handbook)
+
+
+def test_non_operator_pack_round_trips_to_json(tmp_path: Path) -> None:
+    entity = {
+        "id": "ent_aaaaaa",
+        "name": "测试NPC",
+        "entity_type": "npc",
+        "char_id": None,
+        "appellation": None,
+        "aliases": ["测试NPC"],
+        "sources": ["auto_from_wiki"],
+    }
+    entity_summary = {
+        "ent_aaaaaa": [
+            {"event_id": "act31side", "stage_idx": 0, "source": "summary",
+             "tier": "named", "matched_aliases": ["测试NPC"]},
+        ],
+    }
+    kb = _kb_with_entity(
+        tmp_path,
+        entity=entity,
+        entity_summary=entity_summary,
+        events=[("act31side", "测试事件", [
+            ("ch01", "测试NPC出现在剧情中。"),
+        ])],
+    )
+    pack = build_source_pack(kb, claim="测试", entity_id="ent_aaaaaa")
+    blob = source_pack.to_json_dict(pack)
+    s = json.dumps(blob, ensure_ascii=False)
+    reloaded = json.loads(s)
+    assert reloaded["entity_id"] == "ent_aaaaaa"
+    assert reloaded["entity_type"] == "npc"
+    assert len(reloaded["entity_appearances"]) == 1
+    # Round-trip back to dataclasses.
+    pack2 = source_pack.from_json_dict(reloaded)
+    assert pack2.entity_id == "ent_aaaaaa"
+    assert len(pack2.entity_appearances) == 1
+    assert pack2.entity_appearances[0].event_id == "act31side"

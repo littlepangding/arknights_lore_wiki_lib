@@ -1,11 +1,27 @@
 """Source pack — central evidence bundle for claim grounding.
 
-Given a claim (and optional `char_id` + wiki citation string), assembles
-every piece of deterministic evidence the auditor needs to verify the
-claim, into one JSON-serializable structure. The auditor's LLM step
-(Plan B2) grounds *solely* against the pack — the LLM is not allowed
-to "go look elsewhere," and its cited quote is code-rechecked against
-the pack's lines before the verdict is accepted.
+Given a claim (and optional `char_id` or `entity_id` + wiki citation
+string), assembles every piece of deterministic evidence the auditor
+needs to verify the claim, into one JSON-serializable structure. The
+auditor's LLM step (Plan B2) grounds *solely* against the pack — the
+LLM is not allowed to "go look elsewhere," and its cited quote is
+code-rechecked against the pack's lines before the verdict is
+accepted.
+
+`build_source_pack` dispatches on the anchor's entity tier:
+
+  - **Operator** (`char_id=...` or `entity_id` resolves to an
+    operator row): the original code path. `handbook` / `card` /
+    `relation_hints` carry the dossier; `candidate_stages` is anchored
+    on `safe_appearances` for the operator family.
+  - **Non-operator** (`entity_id` resolves to npc / organization /
+    location / group / protagonist / unknown): `candidate_stages` is
+    anchored on the entity's appearance index
+    (`entity_to_events_summary`); `curated_dossier` carries any
+    sections present under `kb/curated/chars/<entity_id>/`;
+    `entity_appearances` is the navigation index. `handbook` / `card`
+    / `relation_hints` stay empty by design — non-operators have no
+    game-data handbook to read.
 
 What the pack contains, in order of trust:
 
@@ -174,6 +190,40 @@ class UnresolvedRef:
     reason: str
 
 
+# Non-operator dossier — populated only when the pack is anchored on a
+# non-operator entity (tier B/C/D). For operators these stay empty and
+# the `handbook` / `card` / `relation_hints` fields carry the dossier.
+
+
+@dataclass(frozen=True)
+class DossierSection:
+    """One section of a curator-written dossier at
+    `kb/curated/chars/<entity_id>/<section>.md` (the 博士 pattern). Same
+    role as `HandbookSection` for operators — the LLM may quote the
+    text directly as evidence."""
+
+    entity_id: str
+    entity_name: str
+    section: str  # profile | archive | voice_about | ... (paths.ENTITY_SECTIONS)
+    text: str
+    line_count: int
+    char_count: int
+
+
+@dataclass(frozen=True)
+class EntityAppearanceRef:
+    """One row from `entity_to_events_summary`. `stage_idx=None` means
+    the entity was named in the event-scoped summary `events/<id>.md`
+    but didn't surface in any per-stage summary. Carries the surface
+    aliases that matched so the LLM can see which name was used."""
+
+    event_id: str
+    event_name: Optional[str]
+    stage_idx: Optional[int]
+    tier: str  # "named" today; reserved for future tiers
+    matched_aliases: tuple[str, ...]
+
+
 @dataclass(frozen=True)
 class SourcePack:
     claim: str
@@ -189,6 +239,14 @@ class SourcePack:
     unresolved: tuple[UnresolvedRef, ...]
     warnings: tuple[str, ...]
     budget: dict
+    # Non-operator dossier — populated for tier B/C/D. Operators leave
+    # these empty (their dossier lives in `handbook` + `card`).
+    entity_id: Optional[str] = None
+    entity_type: Optional[str] = None
+    entity_name: Optional[str] = None
+    entity_aliases: tuple[str, ...] = ()
+    curated_dossier: tuple[DossierSection, ...] = ()
+    entity_appearances: tuple[EntityAppearanceRef, ...] = ()
 
 
 def to_json_dict(pack: SourcePack) -> dict:
@@ -227,6 +285,37 @@ def from_json_dict(data: dict) -> SourcePack:
         ),
         warnings=tuple(data.get("warnings") or ()),
         budget=data.get("budget") or {},
+        entity_id=data.get("entity_id"),
+        entity_type=data.get("entity_type"),
+        entity_name=data.get("entity_name"),
+        entity_aliases=tuple(data.get("entity_aliases") or ()),
+        curated_dossier=tuple(
+            _dossier_section_from_dict(d) for d in data.get("curated_dossier") or ()
+        ),
+        entity_appearances=tuple(
+            _entity_appearance_from_dict(a) for a in data.get("entity_appearances") or ()
+        ),
+    )
+
+
+def _dossier_section_from_dict(d: dict) -> "DossierSection":
+    return DossierSection(
+        entity_id=d["entity_id"],
+        entity_name=d["entity_name"],
+        section=d["section"],
+        text=d["text"],
+        line_count=d["line_count"],
+        char_count=d["char_count"],
+    )
+
+
+def _entity_appearance_from_dict(d: dict) -> "EntityAppearanceRef":
+    return EntityAppearanceRef(
+        event_id=d["event_id"],
+        event_name=d.get("event_name"),
+        stage_idx=d.get("stage_idx"),
+        tier=d["tier"],
+        matched_aliases=tuple(d.get("matched_aliases") or ()),
     )
 
 
@@ -298,6 +387,7 @@ def build_source_pack(
     claim: str,
     *,
     char_id: Optional[str] = None,
+    entity_id: Optional[str] = None,
     citation: Optional[str] = None,
     max_stages: int = DEFAULT_MAX_STAGES,
     max_stage_chars: int = DEFAULT_MAX_STAGE_CHARS,
@@ -309,14 +399,42 @@ def build_source_pack(
     land in the bundle. Leave unset for free-form Q&A grounding (the
     pack then carries only what `citation` + literal-overlap surfaces).
 
+    `entity_id` (alternative to `char_id`) anchors the pack on any
+    entity in the registry — operators included. When the resolved
+    entity is `entity_type='operator'` the call routes through the
+    `char_id` path with no behavior change. For non-operator tiers
+    (curated NPCs / wiki-only / discovered) the pack carries
+    `entity_appearances` + `curated_dossier` instead of handbook + card
+    + relations (those stay empty for non-operators by design — there
+    is no game-data handbook to read).
+
     `citation` is the wiki's raw `（出自…）` string (optional). Parsed
     best-effort; whatever resolves becomes a Priority-A candidate
     stage / handbook ref. Whatever doesn't is recorded in `unresolved`.
 
     Budget knobs: at most `max_stages` chunks in `candidate_stages`,
-    each truncated to ≤`max_stage_chars` characters. Handbook sections
-    are not budget-capped — they're small by design.
+    each truncated to ≤`max_stage_chars` characters. Handbook /
+    dossier sections are not budget-capped — they're small by design.
     """
+    # `entity_id` dispatch: route operators to the existing char_id
+    # path so callers can pass any entity_id uniformly. Non-operator
+    # entities take the dedicated branch below; everything else stays
+    # on the original code path so operator audits are byte-identical.
+    if entity_id and not char_id:
+        row = kb.entities_by_id.get(entity_id)
+        if row is None:
+            return _empty_pack_for_missing_entity(claim, entity_id)
+        etype = row.get("entity_type")
+        if etype == "operator":
+            char_id = row.get("char_id") or entity_id
+        else:
+            return _build_non_operator_pack(
+                kb, claim, row,
+                citation=citation,
+                max_stages=max_stages,
+                max_stage_chars=max_stage_chars,
+            )
+
     warnings: list[str] = []
     unresolved: list[UnresolvedRef] = []
 
@@ -350,6 +468,12 @@ def build_source_pack(
         "handbook_chars_emitted": sum(h.char_count for h in handbook),
     }
 
+    # When the caller passed a `char_id` directly, surface it as the
+    # entity_id too so the pack envelope is uniform (entity_id is set
+    # for every successful pack, regardless of dispatch path).
+    op_entity_id = char_id if char_id else None
+    op_entity_type = "operator" if char_id else None
+
     return SourcePack(
         claim=claim,
         char_id=char_id,
@@ -364,6 +488,175 @@ def build_source_pack(
         unresolved=tuple(unresolved),
         warnings=tuple(warnings),
         budget=budget,
+        entity_id=op_entity_id,
+        entity_type=op_entity_type,
+        entity_name=char_name,
+        entity_aliases=char_aliases,
+    )
+
+
+# --- non-operator pack (tier B / C / D) ---------------------------------
+
+
+def _empty_pack_for_missing_entity(claim: str, entity_id: str) -> SourcePack:
+    """Return-shape preserving error path when the caller asked for a
+    pack against an `entity_id` that isn't in the registry. The single
+    unresolved row carries the surface for the auditor to surface."""
+    return SourcePack(
+        claim=claim,
+        char_id=None,
+        char_name=None,
+        char_aliases=(),
+        char_family=(),
+        claimed_source=None,
+        candidate_stages=(),
+        handbook=(),
+        card=None,
+        relation_hints=(),
+        unresolved=(UnresolvedRef(
+            surface=entity_id, context="entity_id", reason="missing_entity",
+        ),),
+        warnings=(),
+        budget={
+            "max_stages": 0,
+            "max_stage_chars": 0,
+            "stages_emitted": 0,
+            "stage_chars_emitted": 0,
+            "handbook_chars_emitted": 0,
+        },
+        entity_id=entity_id,
+        entity_type=None,
+        entity_name=None,
+        entity_aliases=(),
+    )
+
+
+def _build_non_operator_pack(
+    kb: KB,
+    claim: str,
+    row: dict,
+    *,
+    citation: Optional[str],
+    max_stages: int,
+    max_stage_chars: int,
+) -> SourcePack:
+    """Pack for a tier-B/C/D entity (curated NPC / wiki-only / discovered).
+
+    Stage pool is the entity's appearance index
+    (`kb.entity_to_events_summary[entity_id]`) rather than operator
+    safe-appearances. Overlap ranking + windowing reuses the operator
+    helpers so the cite-grounding contract stays uniform across tiers.
+
+    Handbook / card / relation_hints stay empty by design — non-
+    operators have no game-data handbook to read. Curated dossier
+    sections at `kb/curated/chars/<entity_id>/` are loaded when present
+    (the 博士 pattern — `ent_76be2e/profile.md` etc.).
+
+    `citation` is currently unused on the non-operator path — citation
+    resolution is operator-anchored today. A future revision can wire
+    `_resolve_citation` here once the cite vocabulary covers NPCs.
+    """
+    from libs.kb.query import get_entity_section  # local: avoid cycles
+    from libs.kb.paths import ENTITY_SECTIONS
+
+    entity_id = row["id"]
+    entity_type = row.get("entity_type", "unknown")
+    entity_name = row.get("name")
+    entity_aliases = tuple(row.get("aliases") or ())
+
+    warnings: list[str] = []
+    unresolved: list[UnresolvedRef] = []
+
+    # 1. Appearances — every summary edge for this entity.
+    raw_apps = kb.entity_to_events_summary.get(entity_id, [])
+    appearances: list[EntityAppearanceRef] = []
+    for a in raw_apps:
+        ev = kb.event_manifests.get(a["event_id"]) or {}
+        appearances.append(EntityAppearanceRef(
+            event_id=a["event_id"],
+            event_name=ev.get("name"),
+            stage_idx=a.get("stage_idx"),
+            tier=a.get("tier", "named"),
+            matched_aliases=tuple(a.get("matched_aliases") or ()),
+        ))
+
+    # 2. Candidate stages — overlap-rank the entity's stage-scoped
+    #    appearances against the claim. Event-scoped rows (stage_idx
+    #    is None) don't contribute stage chunks but stay in
+    #    `entity_appearances` for navigation.
+    tokens = _claim_tokens(claim)
+    pattern = _compile_token_pattern(tokens)
+    stage_keys: list[tuple[str, int]] = []
+    seen_keys: set[tuple[str, int]] = set()
+    for a in raw_apps:
+        sidx = a.get("stage_idx")
+        if sidx is None:
+            continue
+        key = (a["event_id"], sidx)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        stage_keys.append(key)
+
+    # Materialize first, score by overlap_score on the windowed slice;
+    # keep top-N by overlap then by deterministic order for stability.
+    materialized: list[StageRef] = []
+    for ev_id, sidx in stage_keys:
+        ref = _materialize_stage(
+            kb, ev_id, sidx, pattern, max_stage_chars,
+            ("entity_appearance",),
+        )
+        if ref is not None:
+            materialized.append(ref)
+    materialized.sort(
+        key=lambda r: (-r.overlap_score, r.event_id, r.stage_idx)
+    )
+    candidate_stages = tuple(materialized[:max_stages])
+
+    # 3. Curated dossier — `kb/curated/chars/<entity_id>/*.md` when
+    #    present. ENTITY_SECTIONS pins the canonical order.
+    dossier: list[DossierSection] = []
+    for section in ENTITY_SECTIONS:
+        text = get_entity_section(entity_id, section)
+        if text is None:
+            continue
+        dossier.append(DossierSection(
+            entity_id=entity_id,
+            entity_name=entity_name or entity_id,
+            section=section,
+            text=text,
+            line_count=_line_count(text),
+            char_count=len(text),
+        ))
+
+    budget = {
+        "max_stages": max_stages,
+        "max_stage_chars": max_stage_chars,
+        "stages_emitted": len(candidate_stages),
+        "stage_chars_emitted": sum(s.char_count for s in candidate_stages),
+        "dossier_chars_emitted": sum(d.char_count for d in dossier),
+    }
+
+    return SourcePack(
+        claim=claim,
+        char_id=None,
+        char_name=None,
+        char_aliases=(),
+        char_family=(),
+        claimed_source=None,
+        candidate_stages=candidate_stages,
+        handbook=(),
+        card=None,
+        relation_hints=(),
+        unresolved=tuple(unresolved),
+        warnings=tuple(warnings),
+        budget=budget,
+        entity_id=entity_id,
+        entity_type=entity_type,
+        entity_name=entity_name,
+        entity_aliases=entity_aliases,
+        curated_dossier=tuple(dossier),
+        entity_appearances=tuple(appearances),
     )
 
 
