@@ -1,7 +1,7 @@
 import os
 import argparse
 
-from libs import bases
+from libs.core import bases
 from libs.ui import (
     output_char_wikis,
     get_char_name_and_display_second,
@@ -11,7 +11,7 @@ from libs.ui import (
     output_story_index_page,
     get_char_name_from_story,
 )
-from libs.game_data import (
+from libs.core.game_data import (
     extract_data_from_story_review_table,
     get_all_char_info,
 )

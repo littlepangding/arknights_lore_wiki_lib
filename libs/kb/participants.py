@@ -50,7 +50,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Literal
 
-from libs.bases import extract_tagged_contents
+from libs.core.bases import extract_tagged_contents
 from libs.kb import paths
 from libs.kb.indexer import (
     build_alias_inputs,

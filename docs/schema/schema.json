@@ -134,7 +134,7 @@
         "queries_via": "kb_query event stage <event_id> <idx> --text",
         "where": [
           "源：ArknightsGameData/zh_CN/gamedata/story/... 下的原始脚本",
-          "由 libs/game_data.py → clean_script 清洗",
+          "由 libs/core/game_data.py → clean_script 清洗",
           "KB：data/kb/events/<event_id>/stage_NN_<slug>.txt"
         ]
       }
@@ -273,9 +273,9 @@
         "kind": "workflow",
         "summary": "用 KB 校验生成的 wiki 页（故事页 / 角色页）。两路互补的信号一起跑。",
         "details": "信号 1 —— 实体覆盖度 diff（便宜，没 LLM）：捕捉缺失的角色 / 场景。\n信号 2 —— 单条断言的 LLM 裁定（有依据 / 无依据 / 不确定）：捕捉双方都提到的实体之间的错误归因 + 幻觉。\n带预算上限：≤30 条断言、≤15 个缺失候选、每次 LLM 调用 3 节 × 8K 字符、单活动 ~150K token 软上限。",
-        "queries_via": "scripts/kb_audit_wiki.py --target story|char <id>",
+        "queries_via": "scripts/kb/audit_wiki.py --target story|char <id>",
         "where": [
-          "代码：scripts/kb_audit_wiki.py · 提示词 P3 / P4 在 docs/PROMPTS.md",
+          "代码：scripts/kb/audit_wiki.py · 提示词 P3 / P4 在 docs/PROMPTS.md",
           "锚点：干员客观履历卡、出场关系、已烤摘要、原文章节"
         ]
       }

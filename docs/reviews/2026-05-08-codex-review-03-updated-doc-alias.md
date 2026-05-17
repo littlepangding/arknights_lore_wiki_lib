@@ -7,7 +7,7 @@ Scope reviewed:
 - `docs/AGENTS_GUIDE.md` (revised)
 - `docs/REQUIREMENTS.md` (revised)
 - root `AGENTS.md` / `CLAUDE.md` routing update
-- current alias-related code in `libs/game_data.py`, `scripts/get_char_wiki_v3.py`, `scripts/find_chars_in_new_stories.py`
+- current alias-related code in `libs/core/game_data.py`, `scripts/get_char_wiki_v3.py`, `scripts/find_chars_in_new_stories.py`
 
 This review focuses on one question:
 
@@ -98,7 +98,7 @@ Those are not fringe cases; they include many lore-important NPCs / titles / gro
 - `博士`
 - `皇帝的利刃`
 
-The current repo already has a concept for non-playable entities: `get_char_file_name()` falls back to `extended_char_<hash>` when a name is not in `char_name_info`. See `libs/game_data.py:351-356`.
+The current repo already has a concept for non-playable entities: `get_char_file_name()` falls back to `extended_char_<hash>` when a name is not in `char_name_info`. See `libs/core/game_data.py:351-356`.
 
 The revised KB design drops that idea entirely. As written, it has no obvious home for:
 
@@ -123,7 +123,7 @@ Recommendation:
 - `itemDesc`
 - `nationId`
 
-See `libs/game_data.py:68-75`.
+See `libs/core/game_data.py:68-75`.
 
 So even if the updated design intends to use minimal game-data-native aliases, the current parser path is not equipped for it yet.
 

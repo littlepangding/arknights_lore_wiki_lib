@@ -19,7 +19,7 @@ All paths/commands assume cwd is `arknights_lore_wiki_lib/`.
 
 ## Preconditions
 
-1. **Working directory.** `arknights_lore_wiki_lib/` (the lib repo root). Verify `[ -f scripts/kb_audit_wiki.py ]`. `keys.json` is read via a relative path; running from elsewhere will fail.
+1. **Working directory.** `arknights_lore_wiki_lib/` (the lib repo root). Verify `[ -f scripts/kb/audit_wiki.py ]`. `keys.json` is read via a relative path; running from elsewhere will fail.
 2. **`.venv/`** present. If not: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 3. **Target page exists.** `arknights_lore_wiki/data/char_v3/<file>.txt`. If missing, the user is probably asking about an event/story page instead — `kb_audit_wiki` only handles char_v3 today (story audits are a future scope).
 4. **KB is built.** `data/kb/` (raw) + `kb_summaries/` (event summaries) + `kb_relations/chars/` (typed bake) exist. If any is empty, route the user to `refresh-kb` first.
@@ -35,12 +35,12 @@ TARGET="<lore_wiki_path>/data/char_v3/<file>.txt"   # absolute path
 ls -la "$TARGET"                                      # must exist
 ```
 
-If the user named a char by display name (e.g. "audit chen"), the page filename is the `char_id` for playable operators (`char_010_chen.txt`). For non-playable chars, `get_simple_filename(name)` gives the filename — read `libs/bases.py:get_simple_filename` if you need to resolve.
+If the user named a char by display name (e.g. "audit chen"), the page filename is the `char_id` for playable operators (`char_010_chen.txt`). For non-playable chars, `get_simple_filename(name)` gives the filename — read `libs/core/bases.py:get_simple_filename` if you need to resolve.
 
 Quick health check before paying for any LLM call:
 
 ```bash
-.venv/bin/python -m scripts.kb_health --no-staleness | python3 -c "
+.venv/bin/python -m scripts.kb.health --no-staleness | python3 -c "
 import json, sys
 h = json.load(sys.stdin)
 c = h['counts']
@@ -57,7 +57,7 @@ If the target char has alters (`char_010_chen` ↔ `char_1013_chen2` ↔ `char_1
 
 ```bash
 CHAR_ID="$(grep -oE '<ID>[^<]+' "$TARGET" | sed 's/<ID>//')"
-.venv/bin/python -m scripts.kb_query char alters "$CHAR_ID"
+.venv/bin/python -m scripts.kb.query char alters "$CHAR_ID"
 ```
 
 ### Step 2 — Deterministic audit (no LLM)
@@ -65,7 +65,7 @@ CHAR_ID="$(grep -oE '<ID>[^<]+' "$TARGET" | sed 's/<ID>//')"
 Run `kb_audit_wiki` in `--dry-run` mode. This walks the five code passes + parses the claim list, but skips every LLM call. Output is a report at `tmp/audit/<basename>_<ts>.md` describing what *would* be audited.
 
 ```bash
-.venv/bin/python -m scripts.kb_audit_wiki --target "$TARGET" --dry-run
+.venv/bin/python -m scripts.kb.audit_wiki --target "$TARGET" --dry-run
 ```
 
 Read the report. The five passes surface:
@@ -101,7 +101,7 @@ If they want to reduce scope, add `--max-claims K` to the next step's call. If t
 Run the full audit (LLM hits):
 
 ```bash
-.venv/bin/python -m scripts.kb_audit_wiki --target "$TARGET" \
+.venv/bin/python -m scripts.kb.audit_wiki --target "$TARGET" \
     --max-claims "${K:-10}"                    # optional cap
     # --llm gai --model gemini-2.5-flash       # backend override
 ```
@@ -122,13 +122,13 @@ Walk the verdict table with the user. Flag:
 For any flagged claim where you want a second look, the agent can re-run with a richer pack:
 
 ```bash
-.venv/bin/python -m scripts.kb_source_pack \
+.venv/bin/python -m scripts.kb.source_pack \
     --claim "<the claim>" \
     --char-id "$CHAR_ID" \
     --citation "<raw 出自 string>" \
     --max-stages 5 --max-stage-chars 12000 \
     > tmp/audit/pack.json
-.venv/bin/python -m scripts.kb_audit_claim --pack-file tmp/audit/pack.json
+.venv/bin/python -m scripts.kb.audit_claim --pack-file tmp/audit/pack.json
 ```
 
 ### Step 4 — Cross-page consistency probe
@@ -137,7 +137,7 @@ For any flagged claim where you want a second look, the agent can re-run with a 
 
 ```bash
 STEM="$(basename "$TARGET" .txt)"      # e.g. char_2025_shu
-.venv/bin/python -m scripts.kb_consistency \
+.venv/bin/python -m scripts.kb.consistency \
     --head "$STEM" --markdown \
     > tmp/audit/${STEM}_consistency_$(date +%Y%m%d-%H%M%S).md
 ```
@@ -157,11 +157,11 @@ Walk the consistency findings with the user. Tell them: *"M cross-page questions
 For each approved question, run:
 
 ```bash
-.venv/bin/python -m scripts.kb_source_pack \
+.venv/bin/python -m scripts.kb.source_pack \
     --claim "<from suggested_source_pack.claim>" \
     --char-id "<from suggested_source_pack.char_id, if set>" \
     > tmp/audit/probe_pack_${N}.json
-.venv/bin/python -m scripts.kb_audit_claim --pack-file tmp/audit/probe_pack_${N}.json
+.venv/bin/python -m scripts.kb.audit_claim --pack-file tmp/audit/probe_pack_${N}.json
 ```
 
 The verdict goes into the consolidated report (Step 5). Probes the user dismisses are dropped — record the dismissal reason in the report so a future audit doesn't re-ask the same question.
@@ -193,7 +193,7 @@ Ask if they want to:
 Defaults come from `keys.json` (`llm_backend`, `llm_model`). Override per-step:
 
 ```bash
-.venv/bin/python -m scripts.kb_audit_wiki --target "$TARGET" \
+.venv/bin/python -m scripts.kb.audit_wiki --target "$TARGET" \
     --llm gai --model gemini-2.5-flash
 ```
 

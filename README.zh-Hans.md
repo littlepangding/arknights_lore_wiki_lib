@@ -13,7 +13,7 @@ LLM 调用全部外包给 Gemini CLI / Gemini SDK / Claude CLI，编排型 agent
 ```
 ArknightsGameData/        （上游 · 只读 —— 从游戏数据项目拉取）
         │
-        ▼  由 libs/game_data.py 解析
+        ▼  由 libs/core/game_data.py 解析
 本仓库（arknights_lore_wiki_lib/）
         │
         ▼  由 scripts/compile_website.py + 各 LLM 脚本写入
@@ -68,7 +68,7 @@ python3 -m venv .venv
 ### 2. 构建知识库（无 LLM）
 
 ```bash
-.venv/bin/python -m scripts.kb_build
+.venv/bin/python -m scripts.kb.build
 ```
 
 读 `ArknightsGameData/`（如果 `kb_summaries/` 已烤好，也会一并读取以构建 event-scoped 的 `summary` 角色↔活动边层 —— 没有任何 LLM 调用），把章节级和角色级的确定性 chunk 写到 `data/kb/` 下（gitignored），再写一组 JSON 索引。对当前语料约 10 秒跑完。幂等；默认开启 prune。
@@ -78,17 +78,17 @@ python3 -m venv .venv
 知识库为命令行消费而设计 —— 既可让 agent 用，也方便人手工查：
 
 ```bash
-.venv/bin/python -m scripts.kb_query event list --family activity
-.venv/bin/python -m scripts.kb_query event get act46side
-.venv/bin/python -m scripts.kb_query event stages act46side          # 列出本活动的所有 <章节>；先挑一节再读
-.venv/bin/python -m scripts.kb_query event chars act46side                       # 谁在这个活动里 —— 每行带 tier
-.venv/bin/python -m scripts.kb_query event chars act46side --min-tier speaker    # 只列真正有台词的角色
-.venv/bin/python -m scripts.kb_query event chars act46side --source deterministic # 只看 handbook-storyset 推导的精确链接
-.venv/bin/python -m scripts.kb_query char resolve 阿米娅
-.venv/bin/python -m scripts.kb_query char get char_002_amiya --section voice
-.venv/bin/python -m scripts.kb_query char appearances char_002_amiya             # 该角色出现在每个 (event, stage) 的分层视图
-.venv/bin/python -m scripts.kb_query char card char_002_amiya          # 确定性事实卡（基础档案 / 客观履历 / 皮肤 / 模组 / storyset）
-.venv/bin/python -m scripts.kb_query grep 巨枭 --in summaries          # 在已烤的活动摘要里搜索（信号高）；也可 --in events|chars|all
+.venv/bin/python -m scripts.kb.query event list --family activity
+.venv/bin/python -m scripts.kb.query event get act46side
+.venv/bin/python -m scripts.kb.query event stages act46side          # 列出本活动的所有 <章节>；先挑一节再读
+.venv/bin/python -m scripts.kb.query event chars act46side                       # 谁在这个活动里 —— 每行带 tier
+.venv/bin/python -m scripts.kb.query event chars act46side --min-tier speaker    # 只列真正有台词的角色
+.venv/bin/python -m scripts.kb.query event chars act46side --source deterministic # 只看 handbook-storyset 推导的精确链接
+.venv/bin/python -m scripts.kb.query char resolve 阿米娅
+.venv/bin/python -m scripts.kb.query char get char_002_amiya --section voice
+.venv/bin/python -m scripts.kb.query char appearances char_002_amiya             # 该角色出现在每个 (event, stage) 的分层视图
+.venv/bin/python -m scripts.kb.query char card char_002_amiya          # 确定性事实卡（基础档案 / 客观履历 / 皮肤 / 模组 / storyset）
+.venv/bin/python -m scripts.kb.query grep 巨枭 --in summaries          # 在已烤的活动摘要里搜索（信号高）；也可 --in events|chars|all
 ```
 
 默认输出 JSON；`--text` 在可行时返回原始 chunk。事实卡是确定性的（直接从 `character_table` + `handbook_info_table` 解析、每个字段标注来源），是检查百科页"基础信息"对不对的最便宜的核验锚点。
@@ -105,12 +105,12 @@ python3 -m venv .venv
 可选层 —— 小尺寸的中文摘要、入 git，作为导航辅助。两种粒度：每活动一份（默认）和每 `<章节>` 一份（`--stages`，输出到 `kb_summaries/stages/<event_id>/<NN>.md` —— 章节级检索层；约 1937 章节，全部单遍生成）。
 
 ```bash
-.venv/bin/python -m scripts.kb_summarize --event story_12fce_set_1   # 单个活动
-.venv/bin/python -m scripts.kb_summarize                              # 所有活动（消耗 token）
-.venv/bin/python -m scripts.kb_summarize --stages                     # 所有章节（最大的一次烤制，消耗 token）
-.venv/bin/python -m scripts.kb_summarize --stages --event act46side   # 仅烤某活动的所有章节
-.venv/bin/python -m scripts.kb_summarize --llm cli --model gemini-3.1-pro-preview
-.venv/bin/python -m scripts.kb_summarize --stages --estimate          # 干跑：还剩多少章节 / LLM 调用 / ≈ token
+.venv/bin/python -m scripts.kb.summarize --event story_12fce_set_1   # 单个活动
+.venv/bin/python -m scripts.kb.summarize                              # 所有活动（消耗 token）
+.venv/bin/python -m scripts.kb.summarize --stages                     # 所有章节（最大的一次烤制，消耗 token）
+.venv/bin/python -m scripts.kb.summarize --stages --event act46side   # 仅烤某活动的所有章节
+.venv/bin/python -m scripts.kb.summarize --llm cli --model gemini-3.1-pro-preview
+.venv/bin/python -m scripts.kb.summarize --stages --estimate          # 干跑：还剩多少章节 / LLM 调用 / ≈ token
 ```
 
 source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token）。真实运行时每个活动一行进度日志（`[i/N] <event_id>  done X/Y ev  ~tok_done/tok_total  elapsed  ETA ~…`），多小时的烤制不会沉默无声。如果模型返回的标签格式错乱，先做启发式修补（未闭合的末尾标签、全角括号、markdown 标签名等），修补失败才会重新提问；*每一次*模型响应的原文都会归档到 `llm_archive/<date>/` 下（gitignored —— 这些数据花钱了，而入 git 的 `.md` 只保留规范化的子集；`--no-archive` 可关闭，`--archive-dir` / `keys.json llm_archive_path` 可指定位置）。`--estimate` 不调用 LLM —— 仅打印计划运行的成本预测（要跑的活动数、单遍 vs 多遍、LLM 调用数、输入/输出/总字符 ≈ token），会响应 `--event` / `--force`。
@@ -120,14 +120,14 @@ source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token�
 一旦 `char_v3/<file>.txt` 已存在，可以用知识库去核对它，查找遗漏、归属错误、缺乏依据的论述。五道确定性 pass（`tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation`）+ 逐条论述的 LLM grounding + 跨页一致性探测 —— 全流程都有人工闸口，每个 LLM 调用都需要先确认：
 
 ```bash
-.venv/bin/python -m scripts.kb_health                                       # KB 构建到位了吗？数量 + 陈旧度
-.venv/bin/python -m scripts.kb_audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
+.venv/bin/python -m scripts.kb.health                                       # KB 构建到位了吗？数量 + 陈旧度
+.venv/bin/python -m scripts.kb.audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
                                                                             # 仅跑确定性 pass + 待审 claim/预算估算（不调 LLM）
-.venv/bin/python -m scripts.kb_audit_wiki --target ... --llm cli --model gemini-3-flash-preview
+.venv/bin/python -m scripts.kb.audit_wiki --target ... --llm cli --model gemini-3-flash-preview
                                                                             # 完整运行，包含逐条 claim 的 LLM 验证
-.venv/bin/python -m scripts.kb_source_pack --char char_010_chen --claim "<某条论述>" --citation "干员档案"  # 看一眼审核器会喂给 LLM 的证据包
-.venv/bin/python -m scripts.kb_audit_claim --pack <pack.json> --claim "..." --llm cli                       # 单独评一条 claim
-.venv/bin/python -m scripts.kb_consistency --head char_010_chen                                              # 跨页一致性探测（不调 LLM）
+.venv/bin/python -m scripts.kb.source_pack --char char_010_chen --claim "<某条论述>" --citation "干员档案"  # 看一眼审核器会喂给 LLM 的证据包
+.venv/bin/python -m scripts.kb.audit_claim --pack <pack.json> --claim "..." --llm cli                       # 单独评一条 claim
+.venv/bin/python -m scripts.kb.consistency --head char_010_chen                                              # 跨页一致性探测（不调 LLM）
 ```
 
 `kb_audit_wiki` 通过 `tmp/audit/manifest.json` hash 门控：同一目标在 `--force` 缺席时是 no-op。输出是一份 markdown 报告 `tmp/audit/<basename>_<timestamp>.md`（gitignored），每个 pass 一个章节。`kb_consistency` 跑三种确定性 seed —— `shared_named_entity_drift`、`hinted_relation_over_id`、`sibling_card_conflict` —— 把单页审核看不见的跨页矛盾捞出来。**整套流程仅做报告 —— `arknights_lore_wiki/` 不会被改写。** 交互式使用请调 `/audit-wiki-page`（见下），不要手动拼步骤。
@@ -148,9 +148,10 @@ source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token�
 
 ```
 libs/
-  bases.py        # 标签 schema、extract_tagged_contents、校验、get_value
-  game_data.py    # 解析 ArknightsGameData JSON；clean_script
-  llm_clients.py  # 统一的 Gemini CLI / SDK / Claude CLI 调度
+  core/           # 共享工具（wiki-gen 和 KB 都用）
+    bases.py        # 标签 schema、extract_tagged_contents、校验、get_value
+    game_data.py    # 解析 ArknightsGameData JSON；clean_script
+    llm_clients.py  # 统一的 Gemini CLI / SDK / Claude CLI 调度
   ui.py           # 把 data/*.txt 渲染成 docs/*.md（已发布的 wiki）
   kb/             # 知识库 package（paths, chunker, indexer, query, cards, entities,
                   #  participants, cooccurrence, relations, relations_bake, summarize,
@@ -159,9 +160,8 @@ scripts/
   find_new_stories.py + find_chars_in_new_stories.py  # 更新流程的辅助脚本
   get_story_wiki.py + get_char_wiki_v3.py             # LLM 生成器
   compile_website.py                                   # 渲染 wiki 文档
-  kb_build.py + kb_query.py + kb_summarize.py + kb_relations.py            # KB 构建 + 读取 CLI
-  kb_health.py + kb_source_pack.py + kb_audit_claim.py
-    + kb_audit_wiki.py + kb_consistency.py                                 # KB 审核 CLI
+  kb/             # KB CLI —— build / query / summarize / relations / health
+                  #  / source_pack / audit_claim / audit_wiki / consistency
 tests/             # pytest，只用 mock —— CI 中没有真实 LLM 调用
 docs/              # 设计历史（REQUIREMENTS、DESIGN、PROMPTS、DECISIONS、reviews/）
 ```

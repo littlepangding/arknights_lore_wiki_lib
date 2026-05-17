@@ -8,7 +8,7 @@ is reachable.
 
 Run from the lib repo root (so `keys.json` resolves):
 
-    .venv/bin/python -m scripts.kb_build
+    .venv/bin/python -m scripts.kb.build
 
 Pruning is part of the build contract: any `events/<id>/` or
 `chars/<id>/` directory left over from a previous build that is not in
@@ -26,8 +26,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from libs import game_data
-from libs.bases import try_get_value
+from libs.core import game_data
+from libs.core.bases import try_get_value
 from libs.kb import chunker, indexer, paths
 from libs.kb._io import atomic_write_json
 from libs.kb.paths import FAMILIES

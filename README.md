@@ -13,7 +13,7 @@ LLM work is offloaded to the Gemini CLI / Gemini SDK / Claude CLI so the orchest
 ```
 ArknightsGameData/        (upstream, read-only — pulled from the game data project)
         │
-        ▼  parsed by libs/game_data.py
+        ▼  parsed by libs/core/game_data.py
 this repo (arknights_lore_wiki_lib/)
         │
         ▼  written by scripts/compile_website.py + the LLM scripts
@@ -68,7 +68,7 @@ The skill enforces the human review gates and validation passes that the user re
 ### 2. Build the knowledge base (no LLM)
 
 ```bash
-.venv/bin/python -m scripts.kb_build
+.venv/bin/python -m scripts.kb.build
 ```
 
 Reads `ArknightsGameData/` (and, when present, the baked `kb_summaries/` for the event-scoped `summary` char↔event edge layer — no LLM call), writes deterministic per-stage and per-character chunks under `data/kb/` (gitignored), plus a handful of JSON indexes. Runs in ~10s against the live corpus. Idempotent; default-on prune.
@@ -78,17 +78,17 @@ Reads `ArknightsGameData/` (and, when present, the baked `kb_summaries/` for the
 The KB is designed for command-line consumption by an agent or a human:
 
 ```bash
-.venv/bin/python -m scripts.kb_query event list --family activity
-.venv/bin/python -m scripts.kb_query event get act46side
-.venv/bin/python -m scripts.kb_query event stages act46side          # per-chapter listing; pick a <章节> to read
-.venv/bin/python -m scripts.kb_query event chars act46side                       # who's in this event — each row has a tier
-.venv/bin/python -m scripts.kb_query event chars act46side --min-tier speaker    # only chars who actually had dialogue
-.venv/bin/python -m scripts.kb_query event chars act46side --source deterministic # only the exact handbook-storyset links
-.venv/bin/python -m scripts.kb_query char resolve 阿米娅
-.venv/bin/python -m scripts.kb_query char get char_002_amiya --section voice
-.venv/bin/python -m scripts.kb_query char appearances char_002_amiya             # every (event, stage) this char shows up in, tiered
-.venv/bin/python -m scripts.kb_query char card char_002_amiya          # deterministic fact card (basics / 客观履历 / skins / modules / storysets)
-.venv/bin/python -m scripts.kb_query grep 巨枭 --in summaries          # search the baked event summaries (high-signal); also --in events|chars|all
+.venv/bin/python -m scripts.kb.query event list --family activity
+.venv/bin/python -m scripts.kb.query event get act46side
+.venv/bin/python -m scripts.kb.query event stages act46side          # per-chapter listing; pick a <章节> to read
+.venv/bin/python -m scripts.kb.query event chars act46side                       # who's in this event — each row has a tier
+.venv/bin/python -m scripts.kb.query event chars act46side --min-tier speaker    # only chars who actually had dialogue
+.venv/bin/python -m scripts.kb.query event chars act46side --source deterministic # only the exact handbook-storyset links
+.venv/bin/python -m scripts.kb.query char resolve 阿米娅
+.venv/bin/python -m scripts.kb.query char get char_002_amiya --section voice
+.venv/bin/python -m scripts.kb.query char appearances char_002_amiya             # every (event, stage) this char shows up in, tiered
+.venv/bin/python -m scripts.kb.query char card char_002_amiya          # deterministic fact card (basics / 客观履历 / skins / modules / storysets)
+.venv/bin/python -m scripts.kb.query grep 巨枭 --in summaries          # search the baked event summaries (high-signal); also --in events|chars|all
 ```
 
 JSON output by default; `--text` returns raw chunks where applicable. The fact card is deterministic (parsed from `character_table` + `handbook_info_table`, every field tagged with its source) — it's the cheapest correctness anchor for checking a wiki page's basics.
@@ -105,12 +105,12 @@ JSON output by default; `--text` returns raw chunks where applicable. The fact c
 Optional layer — small zh summaries committed to git as a navigation aid. Two flavours: per-event (default) and per-`<章节>` (`--stages`, output under `kb_summaries/stages/<event_id>/<NN>.md` — the chapter-level retrieval layer; ~1937 stages, always single-pass).
 
 ```bash
-.venv/bin/python -m scripts.kb_summarize --event story_12fce_set_1   # one event
-.venv/bin/python -m scripts.kb_summarize                              # all events (token cost)
-.venv/bin/python -m scripts.kb_summarize --stages                     # all stages (token cost — biggest bake)
-.venv/bin/python -m scripts.kb_summarize --stages --event act46side   # just one event's chapters
-.venv/bin/python -m scripts.kb_summarize --llm cli --model gemini-3.1-pro-preview
-.venv/bin/python -m scripts.kb_summarize --stages --estimate          # dry-run: how many stages / LLM calls / ~tokens are left
+.venv/bin/python -m scripts.kb.summarize --event story_12fce_set_1   # one event
+.venv/bin/python -m scripts.kb.summarize                              # all events (token cost)
+.venv/bin/python -m scripts.kb.summarize --stages                     # all stages (token cost — biggest bake)
+.venv/bin/python -m scripts.kb.summarize --stages --event act46side   # just one event's chapters
+.venv/bin/python -m scripts.kb.summarize --llm cli --model gemini-3.1-pro-preview
+.venv/bin/python -m scripts.kb.summarize --stages --estimate          # dry-run: how many stages / LLM calls / ~tokens are left
 ```
 
 Source-hash cache: re-runs over unchanged events are no-ops (no token re-spend). A real run streams a per-event progress line (`[i/N] <event_id>  done X/Y ev  ~tok_done/tok_total  elapsed  ETA ~…`) so a multi-hour bake isn't silent. Malformed-tag responses are first repaired heuristically (unclosed trailing tag, full-width brackets, markdown labels) before any re-ask; the raw text of *every* model response is archived under `llm_archive/<date>/` (gitignored — they cost tokens and the committed `.md` keeps only a canonicalized subset; `--no-archive` to skip, `--archive-dir` / `keys.json llm_archive_path` to relocate). `--estimate` calls no LLM — it just prints the projected cost (events to run, single vs multi pass, LLM calls, input/output/total chars ≈ tokens) of the run that *would* happen; honors `--event` / `--force`.
@@ -120,14 +120,14 @@ Source-hash cache: re-runs over unchanged events are no-ops (no token re-spend).
 Once a `char_v3/<file>.txt` page exists, you can check it against the KB for omissions, wrong attributions, and ungrounded claims. Five deterministic passes (`tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation`) plus per-claim LLM grounding plus a cross-page consistency probe — gated end-to-end so each LLM call is confirmed before it runs:
 
 ```bash
-.venv/bin/python -m scripts.kb_health                                       # is the KB built? counts + staleness
-.venv/bin/python -m scripts.kb_audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
+.venv/bin/python -m scripts.kb.health                                       # is the KB built? counts + staleness
+.venv/bin/python -m scripts.kb.audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
                                                                             # deterministic passes + claim/budget estimate (no LLM)
-.venv/bin/python -m scripts.kb_audit_wiki --target ... --llm cli --model gemini-3-flash-preview
+.venv/bin/python -m scripts.kb.audit_wiki --target ... --llm cli --model gemini-3-flash-preview
                                                                             # full run incl. per-claim grounding
-.venv/bin/python -m scripts.kb_source_pack --char char_010_chen --claim "<one claim>" --citation "干员档案"  # what the auditor would feed the LLM
-.venv/bin/python -m scripts.kb_audit_claim --pack <pack.json> --claim "..." --llm cli                       # grade a single claim
-.venv/bin/python -m scripts.kb_consistency --head char_010_chen                                              # cross-page deterministic probe
+.venv/bin/python -m scripts.kb.source_pack --char char_010_chen --claim "<one claim>" --citation "干员档案"  # what the auditor would feed the LLM
+.venv/bin/python -m scripts.kb.audit_claim --pack <pack.json> --claim "..." --llm cli                       # grade a single claim
+.venv/bin/python -m scripts.kb.consistency --head char_010_chen                                              # cross-page deterministic probe
 ```
 
 `kb_audit_wiki` is hash-gated via `tmp/audit/manifest.json`: re-running the same target without `--force` is a no-op. Output is a markdown report at `tmp/audit/<basename>_<timestamp>.md` (gitignored) with one section per pass. `kb_consistency` runs three deterministic seeds — `shared_named_entity_drift`, `hinted_relation_over_id`, `sibling_card_conflict` — surfacing the cross-page contradictions a single-page audit can't see. **The whole flow is report-only — nothing in `arknights_lore_wiki/` is written.** For interactive use, invoke `/audit-wiki-page` (below) instead of running these by hand.
@@ -148,9 +148,10 @@ Each skill lives in its own folder under `.claude/skills/`. Read the `SKILL.md` 
 
 ```
 libs/
-  bases.py        # tag schema, extract_tagged_contents, validation, get_value
-  game_data.py    # parse ArknightsGameData JSON; clean_script
-  llm_clients.py  # unified Gemini CLI / SDK / Claude CLI dispatch
+  core/           # shared utilities (used by both wiki-gen and KB)
+    bases.py        # tag schema, extract_tagged_contents, validation, get_value
+    game_data.py    # parse ArknightsGameData JSON; clean_script
+    llm_clients.py  # unified Gemini CLI / SDK / Claude CLI dispatch
   ui.py           # render data/*.txt → docs/*.md for the published wiki
   kb/             # the knowledge-base package (paths, chunker, indexer, query, cards, entities,
                   #  participants, cooccurrence, relations, relations_bake, summarize,
@@ -159,9 +160,8 @@ scripts/
   find_new_stories.py + find_chars_in_new_stories.py  # update-flow helpers
   get_story_wiki.py + get_char_wiki_v3.py             # LLM generators
   compile_website.py                                   # render wiki docs
-  kb_build.py + kb_query.py + kb_summarize.py + kb_relations.py            # KB build + read CLIs
-  kb_health.py + kb_source_pack.py + kb_audit_claim.py
-    + kb_audit_wiki.py + kb_consistency.py                                 # KB audit CLIs
+  kb/             # KB CLIs — build / query / summarize / relations / health
+                  #  / source_pack / audit_claim / audit_wiki / consistency
 tests/             # pytest, mock-only — no real LLM calls in CI
 docs/              # design history (REQUIREMENTS, DESIGN, PROMPTS, DECISIONS, reviews/)
 ```

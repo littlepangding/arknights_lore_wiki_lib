@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable, Iterable
 
-from libs import game_data
+from libs.core import game_data
 from libs.kb import cards, paths
 from libs.kb._io import atomic_write_json, atomic_write_text, prune_stale_files
 from libs.kb.paths import Family, Section
@@ -230,7 +230,7 @@ def resolve_storysets(
     `linked` is the list of `{storySetName, storyTxt, linked_event_id,
     linked_stage_idx}` dicts to persist. `warnings` records any storyset
     whose `storyTxt` is missing from the story-review or hits >1 stages, so
-    `kb_build.py` can surface them to the user (per DESIGN.md "Risks" row 4).
+    `scripts/kb/build.py` can surface them to the user (per DESIGN.md "Risks" row 4).
     """
     linked: list[dict] = []
     warnings: list[dict] = []

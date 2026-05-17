@@ -2,7 +2,7 @@
 
 Every function takes a `KB` (loaded indexes + manifest cache) as its
 first arg and returns Python values. CLI wrappers in
-`scripts/kb_query.py` print JSON; nothing in this module touches stdout.
+`scripts/kb/query.py` print JSON; nothing in this module touches stdout.
 
 The resolver returns a tagged sum (`Resolved | Ambiguous | Missing`)
 rather than a plain `char_id`, because the corpus has 9 known duplicate

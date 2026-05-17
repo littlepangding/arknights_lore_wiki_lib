@@ -24,9 +24,9 @@ import argparse
 import os
 import sys
 
-from libs import bases
-from libs.bases import extract_tagged_contents, get_txt_files
-from libs.game_data import get_all_char_info, get_char_file_name
+from libs.core import bases
+from libs.core.bases import extract_tagged_contents, get_txt_files
+from libs.core.game_data import get_all_char_info, get_char_file_name
 
 
 def parse_alias_file(path):

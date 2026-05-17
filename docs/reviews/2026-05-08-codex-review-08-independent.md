@@ -14,7 +14,7 @@ Recommendation: either broaden the NPC-shaped candidate extractor beyond `[ä¸€-é
 
 ### [P2] `char appearances` still has two different CLI contracts in the docs
 
-`DESIGN.md` documents the public query API as `char_appearances(kb, char_id, ...)` and the CLI as `kb_query.py char appearances <char_id>` (`DESIGN.md:321-323`, `:528-530`). But `AGENTS_GUIDE.md` advertises `.venv/bin/python -m scripts.kb_query char appearances <char_id_or_name>` (`AGENTS_GUIDE.md:78`).
+`DESIGN.md` documents the public query API as `char_appearances(kb, char_id, ...)` and the CLI as `kb_query.py char appearances <char_id>` (`DESIGN.md:321-323`, `:528-530`). But `AGENTS_GUIDE.md` advertises `.venv/bin/python -m scripts.kb.query char appearances <char_id_or_name>` (`AGENTS_GUIDE.md:78`).
 
 That is a real contract mismatch for the agent-facing entry point. If name support is intended at the CLI wrapper level, the design doc should say so explicitly. If not, the guide should stop implying the command accepts unresolved names directly.
 

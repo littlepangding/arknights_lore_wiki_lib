@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from libs.bases import get_simple_filename
+from libs.core.bases import get_simple_filename
 
 
 KB_DIRNAME = "data/kb"
@@ -210,7 +210,7 @@ def cooccurrence_jsonl_path(kb_root: Path) -> Path:
 
 def relations_jsonl_path(kb_root: Path) -> Path:
     """Typed relation table — one assertion per line. Populated by a
-    future LLM bake (`scripts/kb_relations.py`); until then the file is
+    future LLM bake (`scripts/kb/relations.py`); until then the file is
     absent and `load_relations` returns `[]`."""
     return kb_root / "relations.jsonl"
 

@@ -37,7 +37,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Literal, Optional
 
-from libs.bases import extract_tagged_contents
+from libs.core.bases import extract_tagged_contents
 from libs.kb.audit_wiki import Severity, _BULLET_ITEM_RE, _NUMBERED_ITEM_RE
 from libs.kb.query import KB, get_card
 

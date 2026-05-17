@@ -8,18 +8,18 @@ fresh — no caching).
 Examples:
 
     # one-shot
-    .venv/bin/python -m scripts.kb_audit_claim \\
+    .venv/bin/python -m scripts.kb.audit_claim \\
         --claim "她仅凭书刀便令整座玉门瞬间断电" \\
         --char-id char_010_chen \\
         --citation "（出自：干员档案/赤刃明霄陈）"
 
     # frozen pack
-    .venv/bin/python -m scripts.kb_source_pack ... > /tmp/pack.json
+    .venv/bin/python -m scripts.kb.source_pack ... > /tmp/pack.json
     # (inspect /tmp/pack.json)
-    .venv/bin/python -m scripts.kb_audit_claim --pack-file /tmp/pack.json
+    .venv/bin/python -m scripts.kb.audit_claim --pack-file /tmp/pack.json
 
     # cost estimate, no LLM
-    .venv/bin/python -m scripts.kb_audit_claim --claim ... --dry-run
+    .venv/bin/python -m scripts.kb.audit_claim --claim ... --dry-run
 """
 
 from __future__ import annotations
@@ -29,11 +29,11 @@ import json
 import sys
 from pathlib import Path
 
-from libs.bases import set_llm_archive_dir, try_get_value
+from libs.core.bases import set_llm_archive_dir, try_get_value
 from libs.kb import audit_claim as audit_claim_lib
 from libs.kb import paths, query, source_pack
 from libs.kb._io import serialize_for_json
-from libs.llm_clients import add_llm_args, build_client_from_args
+from libs.core.llm_clients import add_llm_args, build_client_from_args
 
 
 def _build_pack_from_args(args: argparse.Namespace) -> source_pack.SourcePack:

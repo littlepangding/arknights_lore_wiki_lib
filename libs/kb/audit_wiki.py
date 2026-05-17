@@ -1,6 +1,6 @@
 """Char-wiki audit engine — five deterministic passes + claim parsing.
 
-The orchestrator (`scripts/kb_audit_wiki.py`) reads a `char_v3/<file>.txt`
+The orchestrator (`scripts/kb/audit_wiki.py`) reads a `char_v3/<file>.txt`
 wiki page, runs every pass here, and then feeds each `<剧情高光>` /
 `<战斗表现>` / `<trivia>` claim through `audit_claim` (one LLM call per
 claim, gated). The output is one markdown report per wiki page.
@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Optional
 
-from libs.bases import char_wiki_tags, extract_tagged_contents
+from libs.core.bases import char_wiki_tags, extract_tagged_contents
 from libs.kb.query import (
     KB,
     char_alters,

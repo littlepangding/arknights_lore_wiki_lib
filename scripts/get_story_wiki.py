@@ -2,7 +2,7 @@ import os
 import sys
 import argparse
 
-from libs.bases import (
+from libs.core.bases import (
     build_llm_kwargs,
     get_value,
     ckp_stamp,
@@ -11,7 +11,7 @@ from libs.bases import (
     STORY_LLM_TAGS,
 )
 
-from libs.game_data import (
+from libs.core.game_data import (
     get_all_text_from_event,
     extract_data_from_story_review_table,
 )

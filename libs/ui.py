@@ -1,5 +1,5 @@
 import os
-from libs.bases import (
+from libs.core.bases import (
     extract_tagged_contents,
     validate_and_rebuild,
     get_txt_files,

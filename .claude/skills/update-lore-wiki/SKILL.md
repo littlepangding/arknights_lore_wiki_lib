@@ -60,7 +60,7 @@ This runs `get_story_wiki.py` once per story id. The script skips ids already in
 ```
 .venv/bin/python -c "
 import os
-from libs.bases import validate_and_rebuild, story_wiki_tags, get_value
+from libs.core.bases import validate_and_rebuild, story_wiki_tags, get_value
 data = os.path.join(get_value('lore_wiki_path'), 'data', 'stories')
 import sys
 with open('tmp/stories_<BATCH_DATE>.txt') as f:
@@ -119,7 +119,7 @@ Each invocation of `get_char_wiki_v3.py` runs three LLM steps. Step 2 (per-event
 ```
 .venv/bin/python -c "
 import os
-from libs.bases import validate_and_rebuild, char_wiki_tags, get_value
+from libs.core.bases import validate_and_rebuild, char_wiki_tags, get_value
 data = os.path.join(get_value('lore_wiki_path'), 'data', 'char_v3')
 import sys, glob
 fails = []

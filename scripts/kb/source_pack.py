@@ -8,17 +8,17 @@ verdict.
 
 Examples:
 
-    .venv/bin/python -m scripts.kb_source_pack \\
+    .venv/bin/python -m scripts.kb.source_pack \\
         --claim "她仅凭书刀便令整座玉门瞬间断电" \\
         --char-id char_010_chen \\
         --citation "（出自：干员档案/赤刃明霄陈）"
 
-    .venv/bin/python -m scripts.kb_source_pack \\
+    .venv/bin/python -m scripts.kb.source_pack \\
         --claim "陈与林雨霞共骑一辆自行车" \\
         --char-id char_010_chen \\
         --citation "（出自：活动总结/多索雷斯假日）"
 
-    .venv/bin/python -m scripts.kb_source_pack \\
+    .venv/bin/python -m scripts.kb.source_pack \\
         --claim "年口中会做饭的弟弟是黍" \\
         --char-id char_2014_nian
 """
@@ -76,7 +76,7 @@ def main() -> int:
     if not kb_root.is_dir():
         sys.exit(
             f"kb_source_pack: kb root {kb_root} not found — "
-            "run `python -m scripts.kb_build` first"
+            "run `python -m scripts.kb.build` first"
         )
     summaries_root: Path | None = (
         Path(args.summaries_root) if args.summaries_root else paths.default_summaries_root()

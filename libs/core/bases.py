@@ -310,7 +310,7 @@ def _dispatch_legacy(backend, **kwargs):
     """Pop the (backend, **kwargs) signature shared by query_llm and
     query_llm_validated into an LLMClient + model pair."""
     # Imported here to avoid a circular import (llm_clients imports from this module).
-    from libs.llm_clients import make_client
+    from libs.core.llm_clients import make_client
 
     model = kwargs.pop("model", None)
     client_kwargs = {}
@@ -340,7 +340,7 @@ def query_llm_validated(
     backend, system_prompt, prompt_pre, prompt_post, text, required_tags, **kwargs
 ):
     """Like query_llm but retries once if the response is missing required tags."""
-    from libs.llm_clients import query_with_validated_tags
+    from libs.core.llm_clients import query_with_validated_tags
 
     client, model = _dispatch_legacy(backend, **kwargs)
     return query_with_validated_tags(

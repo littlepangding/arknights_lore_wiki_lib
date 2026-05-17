@@ -20,11 +20,11 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import Callable, Literal, Optional
 
-from libs.bases import extract_tagged_contents
+from libs.core.bases import extract_tagged_contents
 from libs.kb.citations import QUOTE_PAIRS as _CITATION_QUOTE_PAIRS
 from libs.kb.citations import SENTENCE_TERMINATOR_RE
 from libs.kb.source_pack import SourcePack
-from libs.llm_clients import LLMClient, query_with_validated_tags
+from libs.core.llm_clients import LLMClient, query_with_validated_tags
 
 
 # Fuzzy-match threshold for the post-LLM evidence recheck. The exact

@@ -17,7 +17,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Optional, Protocol
 
-from libs.bases import (
+from libs.core.bases import (
     DEFAULT_CLI_MODEL,
     DEFAULT_GAI_MODEL,
     LLMError,
@@ -259,7 +259,7 @@ def build_client_from_args(args) -> tuple[LLMClient, str]:
     claude / vice versa.
     """
     # Imported here to avoid a circular import (bases imports from this module).
-    from libs.bases import try_get_value
+    from libs.core.bases import try_get_value
 
     backend = args.llm or try_get_value("llm_backend", "cli")
 

@@ -1,6 +1,6 @@
 # LLM Prompts (Chinese)
 
-> Drafts of every Chinese prompt used by `libs/kb/summarize.py` and `scripts/kb_audit_wiki.py`. Reviewable in isolation. None of these have been run yet — they're proposals.
+> Drafts of every Chinese prompt used by `libs/kb/summarize.py` and `scripts/kb/audit_wiki.py`. Reviewable in isolation. None of these have been run yet — they're proposals.
 
 ## Conventions
 
@@ -97,7 +97,7 @@ Required output tags (validated): same as P1 (`一句话概要`, `核心剧情`,
 
 ---
 
-## P2 — Per-character typed relations (`scripts/kb_relations.py`, committed to `kb_relations/chars/<char_id>.jsonl`)
+## P2 — Per-character typed relations (`scripts/kb/relations.py`, committed to `kb_relations/chars/<char_id>.jsonl`)
 
 One LLM call per operator reads `profile.txt` + `archive.txt` + `voice.txt` and emits typed assertions against the entity layer. Output is JSONL (one assertion per line). The collated view at `data/kb/relations.jsonl` is built by `kb_build` from these per-char files plus the optional curated override at `<lore_wiki_path>/data/relations_curated.jsonl`.
 
@@ -185,7 +185,7 @@ Required tags: `一句话简介`, `所属势力`, `关键词`.
 
 ---
 
-## P3 — Audit a story summary (two-signal flow, `scripts/kb_audit_wiki.py --target story`)
+## P3 — Audit a story summary (two-signal flow, `scripts/kb/audit_wiki.py --target story`)
 
 The audit runs two complementary prompts (per `DESIGN.md` audit section). P3a verifies omission candidates surfaced by Signal 1 (entity-coverage diff). P3b verifies individual claims surfaced by Signal 2 (claim-level coverage). Same-stage candidates / claims may be batched into a single call but the schema is per-item.
 
@@ -274,7 +274,7 @@ Required tags: `判断`, `证据`, `说明`.
 
 ---
 
-## P4 — Audit a character wiki page (`scripts/kb_audit_wiki.py --target char`)
+## P4 — Audit a character wiki page (`scripts/kb/audit_wiki.py --target char`)
 
 Same shape as P3, but for `<剧情高光>` claims in a char wiki. Each claim is checked against the raw stages where the char is grep-mentioned.
 
