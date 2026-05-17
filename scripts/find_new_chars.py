@@ -1,6 +1,6 @@
 import os
-from libs import bases
-from libs.game_data import (
+from libs.core import bases
+from libs.core.game_data import (
     get_all_char_info,
 )
 

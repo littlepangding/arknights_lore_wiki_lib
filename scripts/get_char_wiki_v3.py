@@ -2,7 +2,7 @@ import os
 import argparse
 import shutil
 
-from libs.bases import (
+from libs.core.bases import (
     build_llm_kwargs,
     get_value,
     ckp_stamp,
@@ -13,7 +13,7 @@ from libs.bases import (
     CHAR_LLM_TAGS,
 )
 
-from libs.game_data import (
+from libs.core.game_data import (
     get_all_text_from_event,
     get_char_info_text_prompt,
     get_char_file_name,

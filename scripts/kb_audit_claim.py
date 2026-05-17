@@ -29,11 +29,11 @@ import json
 import sys
 from pathlib import Path
 
-from libs.bases import set_llm_archive_dir, try_get_value
+from libs.core.bases import set_llm_archive_dir, try_get_value
 from libs.kb import audit_claim as audit_claim_lib
 from libs.kb import paths, query, source_pack
 from libs.kb._io import serialize_for_json
-from libs.llm_clients import add_llm_args, build_client_from_args
+from libs.core.llm_clients import add_llm_args, build_client_from_args
 
 
 def _build_pack_from_args(args: argparse.Namespace) -> source_pack.SourcePack:

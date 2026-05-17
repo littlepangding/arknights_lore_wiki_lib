@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Optional
 
-from libs.bases import char_wiki_tags, extract_tagged_contents
+from libs.core.bases import char_wiki_tags, extract_tagged_contents
 from libs.kb.query import (
     KB,
     char_alters,

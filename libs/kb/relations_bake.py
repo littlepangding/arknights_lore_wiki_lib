@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
-from libs.bases import LLMError, LLMTerminalError, extract_tagged_contents
+from libs.core.bases import LLMError, LLMTerminalError, extract_tagged_contents
 from libs.kb import _io, paths
 from libs.kb.summarize import (
     EST_CHARS_PER_TOKEN,
@@ -48,7 +48,7 @@ from libs.kb.summarize import (
     est_tokens,
     hash_stage_texts,
 )
-from libs.llm_clients import LLMClient, query_with_validated_tags
+from libs.core.llm_clients import LLMClient, query_with_validated_tags
 
 
 # --- controlled vocabulary -------------------------------------------

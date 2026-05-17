@@ -1,7 +1,7 @@
 import os
 import json
 import re
-from libs.bases import (
+from libs.core.bases import (
     get_simple_filename,
 )
 from pypinyin import lazy_pinyin

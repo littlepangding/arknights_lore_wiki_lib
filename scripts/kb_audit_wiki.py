@@ -44,7 +44,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator, Optional
 
-from libs.bases import set_llm_archive_dir, try_get_value
+from libs.core.bases import set_llm_archive_dir, try_get_value
 from libs.kb import (
     audit_claim as audit_claim_lib,
     audit_wiki,
@@ -53,7 +53,7 @@ from libs.kb import (
     source_pack as source_pack_lib,
 )
 from libs.kb._io import atomic_write_json, atomic_write_text, read_json_or, serialize_for_json
-from libs.llm_clients import add_llm_args, build_client_from_args
+from libs.core.llm_clients import add_llm_args, build_client_from_args
 
 
 AUDIT_OUTPUT_ROOT = Path("tmp/audit")

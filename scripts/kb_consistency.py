@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 from typing import Iterable, Optional
 
-from libs.bases import try_get_value
+from libs.core.bases import try_get_value
 from libs.kb import consistency, paths, query
 from libs.kb._io import serialize_for_json
 from libs.kb.query import _operator_slug_root

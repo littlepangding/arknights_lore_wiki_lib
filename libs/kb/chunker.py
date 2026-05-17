@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable, Iterable
 
-from libs import game_data
+from libs.core import game_data
 from libs.kb import cards, paths
 from libs.kb._io import atomic_write_json, atomic_write_text, prune_stale_files
 from libs.kb.paths import Family, Section

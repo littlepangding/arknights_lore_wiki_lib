@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from libs import game_data
+from libs.core import game_data
 from libs.kb import chunker, paths
 
 

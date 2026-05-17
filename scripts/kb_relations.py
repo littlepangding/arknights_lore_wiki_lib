@@ -30,10 +30,10 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from libs.bases import set_llm_archive_dir, try_get_value
+from libs.core.bases import set_llm_archive_dir, try_get_value
 from libs.kb import indexer, paths, relations_bake
 from libs.kb.summarize import ProgressEvent
-from libs.llm_clients import add_llm_args, build_client_from_args
+from libs.core.llm_clients import add_llm_args, build_client_from_args
 
 
 def _fmt_dur(s: Optional[float]) -> str:

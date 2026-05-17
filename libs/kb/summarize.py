@@ -28,9 +28,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
-from libs.bases import LLMError, LLMTerminalError, validate_and_rebuild
+from libs.core.bases import LLMError, LLMTerminalError, validate_and_rebuild
 from libs.kb import _io, paths
-from libs.llm_clients import LLMClient, query_with_validated_tags
+from libs.core.llm_clients import LLMClient, query_with_validated_tags
 
 
 # --- thresholds (DESIGN.md §summarize.py multi-pass trigger) ----------------

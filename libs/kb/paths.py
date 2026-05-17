@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from libs.bases import get_simple_filename
+from libs.core.bases import get_simple_filename
 
 
 KB_DIRNAME = "data/kb"

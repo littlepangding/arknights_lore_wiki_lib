@@ -127,7 +127,7 @@ def build_real_kb(mini_gamedata_path: str) -> Callable[..., Path]:
     """Factory: chunk the mini fixture into a fresh KB on disk and run
     the indexer. Returns the kb_root path. Pass `curated={canonical:
     [aliases]}` to also write a `char_alias.txt` and index it."""
-    from libs import game_data
+    from libs.core import game_data
     from libs.kb import chunker, indexer
 
     def _build(kb_root: Path, *, curated: Mapping[str, list[str]] | None = None) -> Path:

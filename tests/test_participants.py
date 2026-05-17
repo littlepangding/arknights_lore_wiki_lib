@@ -15,7 +15,7 @@ import json
 
 import pytest
 
-from libs import game_data
+from libs.core import game_data
 from libs.kb import indexer, participants, paths, query
 
 

@@ -13,9 +13,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from libs.bases import LLMError, LLMTerminalError, RETRY_LIMIT
-from libs import llm_clients
-from libs.llm_clients import (
+from libs.core.bases import LLMError, LLMTerminalError, RETRY_LIMIT
+from libs.core import llm_clients
+from libs.core.llm_clients import (
     ClaudeCLIClient,
     DEFAULT_CLAUDE_CLI_PATH,
     DEFAULT_CLAUDE_MODEL,
@@ -328,7 +328,7 @@ def test_claude_cli_invalid_json_retries_then_raises(monkeypatch):
 def test_bases_query_llm_delegates_to_cli(monkeypatch):
     """bases.query_llm with backend='cli' should produce the same dispatch
     a direct GeminiCLIClient call would."""
-    from libs import bases
+    from libs.core import bases
 
     captured = {}
     def fake_run(argv, **kw):
@@ -344,7 +344,7 @@ def test_bases_query_llm_delegates_to_cli(monkeypatch):
 
 
 def test_bases_query_llm_delegates_to_gai():
-    from libs import bases
+    from libs.core import bases
 
     gai = _fake_gai_client("from gai")
     resp, out = bases.query_llm("gai", "S", "PRE", "POST", "T", gai_client=gai)
@@ -355,20 +355,20 @@ def test_bases_query_llm_delegates_to_gai():
 
 
 def test_bases_query_llm_unknown_backend():
-    from libs import bases
+    from libs.core import bases
     with pytest.raises(ValueError, match="unknown llm backend"):
         bases.query_llm("openai", "", "", "", "")
 
 
 def test_bases_query_llm_rejects_unexpected_kwargs():
-    from libs import bases
+    from libs.core import bases
     with pytest.raises(TypeError, match="unexpected query_llm kwargs"):
         bases.query_llm("cli", "", "", "", "", bogus_arg=1)
 
 
 def test_bases_query_llm_validated_passes_through(monkeypatch):
     """validated wrapper still works after the delegation refactor."""
-    from libs import bases
+    from libs.core import bases
 
     monkeypatch.setattr(
         llm_clients.subprocess, "run",
@@ -381,7 +381,7 @@ def test_bases_query_llm_validated_passes_through(monkeypatch):
 
 
 def test_bases_query_llm_validated_retries_on_missing_tag(monkeypatch):
-    from libs import bases
+    from libs.core import bases
 
     responses = ["<a>1</a>", "<a>1</a>\n<b>2</b>"]
     def fake_run(argv, **kw):
@@ -400,7 +400,7 @@ def test_bases_query_llm_validated_works_with_claude_backend(monkeypatch):
     even when llm_backend was 'claude'. The mismatched kwargs would now
     fail dispatch. After build_llm_kwargs, claude must work cleanly
     through the legacy entrypoint."""
-    from libs import bases
+    from libs.core import bases
 
     monkeypatch.setattr(
         llm_clients.shutil, "which", lambda name: f"/fake/bin/{name}"
@@ -416,7 +416,7 @@ def test_bases_query_llm_validated_works_with_claude_backend(monkeypatch):
 
 
 def test_bases_query_llm_validated_raises_after_retry(monkeypatch):
-    from libs import bases
+    from libs.core import bases
 
     monkeypatch.setattr(
         llm_clients.subprocess, "run",
@@ -432,7 +432,7 @@ def test_bases_query_llm_validated_raises_after_retry(monkeypatch):
 
 
 def test_repair_passthrough_when_already_clean():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     txt = "<a>1</a>\n<b>2</b>"
     out, missing = repair_tag_format(txt, ["a", "b"])
@@ -441,7 +441,7 @@ def test_repair_passthrough_when_already_clean():
 
 
 def test_repair_unclosed_trailing_tag():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     # the dominant real failure: model opens the last tag and just stops
     out, missing = repair_tag_format("<a>first</a>\n<b>second value", ["a", "b"])
@@ -451,7 +451,7 @@ def test_repair_unclosed_trailing_tag():
 
 
 def test_repair_fullwidth_brackets():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     out, missing = repair_tag_format("【a】one【/a】\n【b】two【/b】", ["a", "b"])
     assert missing == []
@@ -459,7 +459,7 @@ def test_repair_fullwidth_brackets():
 
 
 def test_repair_whitespace_inside_delimiters():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     out, missing = repair_tag_format("< a >one</ a >\n< b >two</ b >", ["a", "b"])
     assert missing == []
@@ -467,7 +467,7 @@ def test_repair_whitespace_inside_delimiters():
 
 
 def test_repair_markdown_label_for_trailing_tag():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     txt = "<a>summary text</a>\n**b**\nvalue one；value two"
     out, missing = repair_tag_format(txt, ["a", "b"])
@@ -476,7 +476,7 @@ def test_repair_markdown_label_for_trailing_tag():
 
 
 def test_repair_colon_label_inline():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     out, missing = repair_tag_format("<a>x</a>\nb：alpha；beta；gamma", ["a", "b"])
     assert missing == []
@@ -484,7 +484,7 @@ def test_repair_colon_label_inline():
 
 
 def test_repair_does_not_grab_bare_prose_line():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     # "b" appears as a prose word with no decoration/colon — must NOT be
     # mistaken for the tag body; b is genuinely missing.
@@ -493,7 +493,7 @@ def test_repair_does_not_grab_bare_prose_line():
 
 
 def test_repair_reports_still_missing():
-    from libs.bases import repair_tag_format
+    from libs.core.bases import repair_tag_format
 
     out, missing = repair_tag_format("<a>only a</a>", ["a", "b"])
     assert missing == ["b"]
@@ -519,7 +519,7 @@ def test_validated_tags_repair_avoids_a_second_call(monkeypatch):
 
 
 def test_archive_llm_output_disabled_by_default(tmp_path, monkeypatch):
-    from libs import bases
+    from libs.core import bases
 
     # ensure it's off (other tests / runtime may have set it)
     monkeypatch.setattr(bases, "_llm_archive_dir", None)
@@ -528,7 +528,7 @@ def test_archive_llm_output_disabled_by_default(tmp_path, monkeypatch):
 
 
 def test_archive_llm_output_writes_when_enabled(tmp_path, monkeypatch):
-    from libs import bases
+    from libs.core import bases
 
     monkeypatch.setattr(bases, "_llm_archive_dir", str(tmp_path))
     p = bases.archive_llm_output("act46side", "the raw model output", kind="try1")
@@ -540,7 +540,7 @@ def test_archive_llm_output_writes_when_enabled(tmp_path, monkeypatch):
 
 
 def test_archive_llm_output_never_raises_on_bad_dir(monkeypatch):
-    from libs import bases
+    from libs.core import bases
 
     # a path under a file → makedirs fails; must swallow and return None
     monkeypatch.setattr(bases, "_llm_archive_dir", "/dev/null/nope")
@@ -587,14 +587,14 @@ def test_query_with_validated_tags_archives_both_attempts_on_retry(monkeypatch):
 def _stub_keys(monkeypatch, mapping):
     """Replace bases.try_get_value with a dict lookup so build_llm_kwargs
     sees a controlled keys.json without touching the real file."""
-    from libs import bases
+    from libs.core import bases
     monkeypatch.setattr(
         bases, "try_get_value", lambda key, default=None: mapping.get(key, default)
     )
 
 
 def test_build_llm_kwargs_cli_default(monkeypatch):
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {"llm_backend": "cli"})
     backend, kwargs, model = build_llm_kwargs()
     assert backend == "cli"
@@ -603,7 +603,7 @@ def test_build_llm_kwargs_cli_default(monkeypatch):
 
 
 def test_build_llm_kwargs_cli_custom_model(monkeypatch):
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {"llm_backend": "cli", "llm_model": "gemini-3-pro"})
     backend, kwargs, model = build_llm_kwargs()
     assert kwargs["model"] == "gemini-3-pro"
@@ -614,7 +614,7 @@ def test_build_llm_kwargs_omits_backend_key(monkeypatch):
     """Bug fix: `backend` must NOT be in the splat-kwargs dict, otherwise
     `query_llm_validated(backend, ..., **kwargs)` raises 'multiple values
     for argument backend'."""
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
 
     monkeypatch.setattr(
         llm_clients.shutil, "which", lambda name: f"/fake/bin/{name}"
@@ -631,7 +631,7 @@ def test_build_llm_kwargs_omits_backend_key(monkeypatch):
         llm_clients.subprocess, "run",
         lambda argv, **kw: _completed(stdout=_claude_json("<a>1</a>")),
     )
-    from libs import bases
+    from libs.core import bases
     out = bases.query_llm_validated(
         backend, "S", "PRE ", "", "T", required_tags=["a"], **kwargs
     )
@@ -641,7 +641,7 @@ def test_build_llm_kwargs_omits_backend_key(monkeypatch):
 def test_build_llm_kwargs_claude_passes_clean_kwargs(monkeypatch):
     """Regression for P1: legacy script entrypoint must NOT mix a
     gai_client into kwargs when backend is claude."""
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {"llm_backend": "claude"})
     backend, kwargs, model = build_llm_kwargs()
     assert backend == "claude"
@@ -650,7 +650,7 @@ def test_build_llm_kwargs_claude_passes_clean_kwargs(monkeypatch):
 
 
 def test_build_llm_kwargs_claude_honors_claude_model(monkeypatch):
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {
         "llm_backend": "claude",
         "claude_model": "claude-sonnet-4-6",
@@ -663,7 +663,7 @@ def test_build_llm_kwargs_claude_honors_claude_model(monkeypatch):
 def test_build_llm_kwargs_claude_falls_back_to_llm_model(monkeypatch):
     """Regression for P3: when only llm_model is set, claude/gai must
     pick it up rather than dropping to the built-in default."""
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {
         "llm_backend": "claude",
         "llm_model": "shared-override",
@@ -673,7 +673,7 @@ def test_build_llm_kwargs_claude_falls_back_to_llm_model(monkeypatch):
 
 
 def test_build_llm_kwargs_claude_cli_path_threaded(monkeypatch):
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {
         "llm_backend": "claude",
         "claude_cli_path": "/opt/claude/bin/claude",
@@ -683,14 +683,14 @@ def test_build_llm_kwargs_claude_cli_path_threaded(monkeypatch):
 
 
 def test_build_llm_kwargs_explicit_args_win(monkeypatch):
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {"llm_backend": "claude", "claude_model": "from-keys"})
     _, _, model = build_llm_kwargs(llm_arg="claude", model_arg="from-arg")
     assert model == "from-arg"
 
 
 def test_build_llm_kwargs_unknown_backend(monkeypatch):
-    from libs.bases import build_llm_kwargs
+    from libs.core.bases import build_llm_kwargs
     _stub_keys(monkeypatch, {"llm_backend": "openai"})
     with pytest.raises(ValueError, match="unknown llm backend"):
         build_llm_kwargs()
