@@ -160,8 +160,8 @@ scripts/
   find_new_stories.py + find_chars_in_new_stories.py  # 更新流程的辅助脚本
   get_story_wiki.py + get_char_wiki_v3.py             # LLM 生成器
   compile_website.py                                   # 渲染 wiki 文档
-  kb/             # KB CLI —— build / query / summarize / relations / health
-                  #  / source_pack / audit_claim / audit_wiki / consistency
+  kb/             # KB CLI —— build / query / lookup / summarize / relations
+                  #  / health / source_pack / audit_claim / audit_wiki / consistency
 kb/                # KB 在硬盘上的产物（单一顶层锚点）
   data/             # 确定性原始 chunk + 索引（gitignored）
   curated/          # 人工编辑的 override（入 git）

@@ -160,8 +160,8 @@ scripts/
   find_new_stories.py + find_chars_in_new_stories.py  # update-flow helpers
   get_story_wiki.py + get_char_wiki_v3.py             # LLM generators
   compile_website.py                                   # render wiki docs
-  kb/             # KB CLIs — build / query / summarize / relations / health
-                  #  / source_pack / audit_claim / audit_wiki / consistency
+  kb/             # KB CLIs — build / query / lookup / summarize / relations
+                  #  / health / source_pack / audit_claim / audit_wiki / consistency
 kb/                # KB on-disk artifacts (single top-level anchor)
   data/             # deterministic raw chunks + indexes  (gitignored)
   curated/          # hand-edited overrides              (committed)

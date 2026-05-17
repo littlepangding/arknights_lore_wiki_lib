@@ -58,7 +58,7 @@ scripts/
   get_story_wiki.py               # LLM: 1 event -> data/stories/<id>.txt
   get_char_wiki_v3.py             # LLM (3-step, checkpointed): 1 char -> data/char_v3/<file>.txt
   compile_website.py              # render docs/, build indexes, emit README "what's new" snippet
-  kb/                             # KB CLIs (build / query / summarize / relations / health / source_pack / audit_claim / audit_wiki / consistency)
+  kb/                             # KB CLIs (build / query / lookup / summarize / relations / health / source_pack / audit_claim / audit_wiki / consistency)
 kb/                               # KB on-disk artifacts (single top-level anchor)
   data/                           # deterministic raw chunks + indexes  (gitignored)
   curated/                        # hand-edited overrides              (committed)
