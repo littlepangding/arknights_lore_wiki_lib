@@ -117,6 +117,13 @@ USER_PROMPT_AUDIT = """以下是关于明日方舟一条维基描述的核查任
 - 如果片段与描述存在事实矛盾，判"无依据"并在<说明>里点明矛盾。
 - 不要把对片段的合理时间/因果归纳判为"无依据"。
 - 当待核查描述是一段叙事散文（包含多个具体事实），请在<说明>中分别点出哪些事实有依据、哪些无依据、哪些不确定，并优先指出可能存在的事件张冠李戴（例如将甲活动的剧情挪到乙活动里叙述）。不要只给整段一个笼统判断。
+
+【判断带的区分（务必区分"不确定"与"无依据"）】
+- 例 A：描述声称"魔王承诺成为锚点"，但提供的原文片段中根本没有出现"锚点"二字，也没有任何与锚点对应的承诺。
+  → 正确判定：**不确定**（片段不足以核实，不能据此否认事实）。
+- 例 B：描述声称"魔王承诺成为锚点"，而提供的原文片段中魔王明确做出了另一种承诺（例如"承诺成为引路人"），与描述存在事实矛盾。
+  → 正确判定：**无依据**（片段与描述相矛盾）。
+- 区分要点：片段"未提及"≠"片段说相反"。前者是不确定，后者才是无依据。
 """
 
 
@@ -195,6 +202,29 @@ _POSITIVE_TOKENS = ("有依据", "支持")
 # like `这条描述并不是有依据的` or `没有任何依据` where the negation and
 # the keyword are interleaved with prose.
 _NEGATION_CHARS = frozenset("没不未非绝")
+
+
+# Markers in the LLM's <说明> that classify a 无依据 verdict as
+# "片段不足/未提及" (absence) rather than "与片段矛盾" (contradiction).
+# Per the prompt contract, absence-only findings should be 不确定, not
+# 无依据. We post-route when the LLM violated this rule.
+_ABSENCE_MARKERS: tuple[str, ...] = (
+    "未出现", "未包含", "未提及", "未见", "并未描述", "未直接",
+    "未明确", "无法核实", "资料不足", "片段不足", "片段未",
+    "未在", "没有出现", "没有提及", "没有描述", "无相关描述",
+    "未涉及", "片段中找不到", "片段中无", "未予以描述",
+)
+
+# Markers that indicate a real contradiction with the pack (the LLM
+# is correctly judging 无依据). When present, the downgrade is
+# SUPPRESSED — `事实矛盾` / `相反` / `与原文不符` mean the pack says
+# the opposite, which is a valid 无依据. Kept narrow to avoid eating
+# absence-talk: bare `却` or `实际上` are too broad and appear in
+# `片段提到X，却没有提到Y`-style absence notes too.
+_CONTRADICTION_MARKERS: tuple[str, ...] = (
+    "矛盾", "相反", "事实不符", "事实矛盾", "与原文不符",
+    "与片段不符", "明确指出", "原文写道", "原文明确", "而非",
+)
 
 
 def _normalize_verdict(raw: str) -> Verdict:
@@ -529,6 +559,19 @@ def parse_response(
     evidence_raw = evidence_blocks[0] if evidence_blocks else ""
     note = note_blocks[0].strip() if note_blocks else None
     quote = _clean_quote(evidence_raw)
+
+    # Post-LLM verdict-band routing: the prompt asks the LLM to judge
+    # `不确定` (not `无依据`) when the pack is silent on the topic, but
+    # gemini-flash frequently violates this. If the verdict is `无依据`
+    # AND the note phrases the finding as absence-from-pack (e.g.
+    # "片段未提及锚点") without any contradiction marker, route to
+    # `不确定` and emit a warning so the auditor sees the auto-downgrade.
+    if verdict == "无依据" and note:
+        has_absence = any(m in note for m in _ABSENCE_MARKERS)
+        has_contradiction = any(m in note for m in _CONTRADICTION_MARKERS)
+        if has_absence and not has_contradiction:
+            verdict = "不确定"
+            warnings.append("verdict_downgraded_to_uncertain")
 
     grounding = _find_grounding(pack, quote) if quote else None
     quote_in_pack = grounding is not None

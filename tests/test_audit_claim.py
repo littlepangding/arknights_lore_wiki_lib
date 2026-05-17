@@ -229,6 +229,75 @@ def test_normalize_verdict_negative_phrasings() -> None:
     assert f("无法判断") == "不确定"
 
 
+def test_verdict_downgrade_无依据_to_不确定_on_absence() -> None:
+    """P0b: gemini-flash frequently violates the prompt rule "if the
+    pack doesn't mention the topic, judge 不确定 (not 无依据)". When
+    the verdict is 无依据 and the note phrases the finding as
+    absence-from-pack (`未出现`, `未提及`, `无法核实`, ...) without
+    any contradiction marker, route to 不确定 and emit a warning.
+    Real case: cetsyr 剧情高光/5 'note: 原文片段未出现锚点表述...
+    无法核实'."""
+    pack = _make_pack(stages=[("main_15", 6, "ch06", "无关情节占位。")])
+    body = """<判断>
+无依据
+</判断>
+
+<证据>
+无
+</证据>
+
+<说明>
+原文片段中未出现"锚点"表述，未包含主动切断连接的行为，无法核实该描述。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.verdict == "不确定"
+    assert "verdict_downgraded_to_uncertain" in v.parse_warnings
+
+
+def test_verdict_downgrade_skipped_on_contradiction() -> None:
+    """If the note contains a contradiction marker (`事实矛盾`, `相反`,
+    `明确指出`, `而非`, ...), do NOT downgrade — the LLM has caught a
+    real contradiction with the pack. Real case: cqbw Scout 假死."""
+    pack = _make_pack(stages=[("main_8", 32, "ch32",
+        "W: 我是被迫取走了他的命。Scout 已经死了。")])
+    body = """<判断>
+无依据
+</判断>
+
+<证据>
+W: 我是被迫取走了他的命。
+</证据>
+
+<说明>
+原文明确指出Scout已死，而非描述所说的"假死"，存在事实矛盾。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.verdict == "无依据"
+    assert "verdict_downgraded_to_uncertain" not in v.parse_warnings
+
+
+def test_verdict_downgrade_only_applies_to_无依据() -> None:
+    """The downgrade gate only triggers when the verdict is 无依据.
+    A 有依据 verdict whose note happens to contain absence-flavored
+    phrasing (e.g. about a different sub-fact in a prose claim) must
+    NOT be touched."""
+    pack = _make_pack(stages=[("main_5", 5, "ch05", "陈：你来啦。")])
+    body = """<判断>
+有依据
+</判断>
+
+<证据>
+陈：你来啦。
+</证据>
+
+<说明>
+描述主体有依据；不过片段未提及次要细节A。
+</说明>"""
+    v = audit_claim.parse_response(pack, body)
+    assert v.verdict == "有依据"
+    assert "verdict_downgraded_to_uncertain" not in v.parse_warnings
+
+
 def test_parse_response_malformed_verdict() -> None:
     pack = _make_pack()
     body = """<判断>
