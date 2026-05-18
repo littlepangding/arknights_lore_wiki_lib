@@ -18,17 +18,15 @@ real artifacts. Build with ``.venv/bin/python -m scripts.kb.build``."""
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
-from libs.kb import query, relations, summary_qa
+from libs.kb import paths, query, relations, summary_qa
 
 
-_KB_ROOT = Path(__file__).resolve().parent.parent / "kb" / "data"
+_KB_ROOT = paths.default_kb_root()
 
 pytestmark = pytest.mark.skipif(
-    not (_KB_ROOT / "manifest.json").is_file(),
+    not paths.kb_manifest_path(_KB_ROOT).is_file(),
     reason=(
         f"live KB not built at {_KB_ROOT}; run "
         "`.venv/bin/python -m scripts.kb.build` to enable golden tests"
@@ -52,8 +50,8 @@ def test_si_chen_alias_resolves_to_curated_npc(live_kb):
     resolution is the contract, not appearance count."""
     res = query.resolve_name(live_kb, "司辰")
     assert isinstance(res, query.ResolvedName)
+    assert res.entity_type == "npc"
     row = live_kb.entities_by_id[res.entity_id]
-    assert row["entity_type"] == "npc"
     assert "entities_curated.jsonl" in row.get("sources", [])
 
 
@@ -97,8 +95,8 @@ def test_rhodes_island_resolves_as_curated_entity(live_kb):
     break."""
     res = query.resolve_name(live_kb, "罗德岛")
     assert isinstance(res, query.ResolvedName)
+    assert res.entity_type == "organization"
     row = live_kb.entities_by_id[res.entity_id]
-    assert row["entity_type"] in {"npc", "organization"}
     assert "entities_curated.jsonl" in row.get("sources", [])
 
 
@@ -113,8 +111,11 @@ def test_chen_resolves_directly_to_operator(live_kb):
     res = query.resolve_name(live_kb, "陈")
     assert isinstance(res, query.ResolvedName)
     assert res.entity_id == "char_010_chen"
-    chen_entities = [e for e in live_kb.entities if e["name"] == "陈"]
-    assert {e["id"] for e in chen_entities} == {"char_010_chen"}
+    # The alias index is what `resolve_name` consults; pinning it
+    # directly catches a tier-D noise entity whose surface name `陈`
+    # would otherwise re-introduce the ambiguity the floor was meant
+    # to suppress.
+    assert live_kb.entity_alias_to_ids["陈"] == ["char_010_chen"]
 
 
 # --- one story-summary omission audit ---------------------------------
