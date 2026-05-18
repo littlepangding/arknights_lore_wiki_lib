@@ -1,14 +1,15 @@
-{"head": "char_1016_agoat2", "type": "identifies_as", "tail": "char_180_amgoat", "tail_name": "阿黛尔", "notes": "本名"}
-{"head": "char_1016_agoat2", "type": "family_of", "tail": "ent_61fd8f", "tail_name": "玛格娜", "notes": "母亲"}
-{"head": "char_1016_agoat2", "type": "family_of", "tail": "ent_cbe598", "tail_name": "卡提亚", "notes": "父亲"}
-{"head": "char_1016_agoat2", "type": "subordinate_of", "tail": "ent_bcdc6f", "tail_name": "凯勒", "notes": "学生"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "ent_bcdc6f", "tail_name": "凯勒", "notes": "导师，研究伙伴"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "ent_644897", "tail_name": "卡恩", "notes": "学术前辈，父母旧友"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_166_skfire", "tail_name": "天火", "notes": "学姐"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "ent_b8d7a8", "tail_name": "多利", "notes": "兽主，以粉色小羊形象出现"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_193_frostl", "tail_name": "霜叶"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_185_frncat", "tail_name": "慕斯"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_183_skgoat", "tail_name": "地灵"}
-{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯"}
+{"head": "char_1016_agoat2", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_1016_agoat2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛继续接受治疗，并视需求参与包括天灾研究在内的多项活动。"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_166_skfire", "tail_name": "天火", "source_section": "档案资料二", "quote": "天火学姐说，他们差点因为我又在荒野里迷路吓个半死……", "notes": "学姐"}
+{"head": "char_1016_agoat2", "type": "identifies_as", "tail": null, "tail_name": "阿黛尔", "source_section": "档案资料三", "quote": "——阿黛尔", "ambiguous_candidates": ["char_180_amgoat", "ent_bcdc6f"], "notes": "本名"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "ent_644897", "tail_name": "卡恩", "source_section": "档案资料三", "quote": "真正让我释然的，卡恩前辈，是您的努力所带来的真相……", "notes": "前辈"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "ent_bcdc6f", "tail_name": "凯勒", "source_section": "档案资料三", "quote": "真正让我释然的，卡恩前辈，是您的努力所带来的真相，和凯勒老师最后的坦诚。", "notes": "老师"}
+{"head": "char_1016_agoat2", "type": "family_of", "tail": "ent_61fd8f", "tail_name": "玛格娜", "source_section": "档案资料三", "quote": "你也是玛格娜和卡提亚的孩子……", "notes": "母亲"}
+{"head": "char_1016_agoat2", "type": "family_of", "tail": "ent_cbe598", "tail_name": "卡提亚", "source_section": "档案资料三", "quote": "你也是玛格娜和卡提亚的孩子……", "notes": "父亲"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "前辈，我回来啦，这些是带给你们的礼物，我等下拿去送给凯尔希医生和阿米娅。"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "前辈，我回来啦，这些是带给你们的礼物，我等下拿去送给凯尔希医生和阿米娅。"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_193_frostl", "tail_name": "霜叶", "source_section": "语音", "quote": "霜叶最近常去慕斯的读书会，地灵前辈和普罗旺斯姐姐仍在大地上奔走……"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_185_frncat", "tail_name": "慕斯", "source_section": "语音", "quote": "霜叶最近常去慕斯的读书会，地灵前辈和普罗旺斯姐姐仍在大地上奔走……"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_183_skgoat", "tail_name": "地灵", "source_section": "语音", "quote": "霜叶最近常去慕斯的读书会，地灵前辈和普罗旺斯姐姐仍在大地上奔走……", "notes": "前辈"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "source_section": "语音", "quote": "霜叶最近常去慕斯的读书会，地灵前辈和普罗旺斯姐姐仍在大地上奔走……", "notes": "姐姐"}
+{"head": "char_1016_agoat2", "type": "ally_of", "tail": "ent_b8d7a8", "tail_name": "多利", "source_section": "语音", "quote": "噗，我猜，这一定又是多利的恶作剧啦。"}

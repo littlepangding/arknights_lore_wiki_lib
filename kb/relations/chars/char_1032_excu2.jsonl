@@ -1,6 +1,8 @@
-{"head": "char_1032_excu2", "type": "identifies_as", "tail": "char_279_excu", "tail_name": "费德里科·吉亚洛", "notes": "本名"}
-{"head": "char_1032_excu2", "type": "identifies_as", "tail": "ent_a2ce3a", "tail_name": "圣徒", "notes": "由教宗亲自授予的千年首位非常规封号"}
-{"head": "char_1032_excu2", "type": "subordinate_of", "tail": "ent_6a3d5d", "tail_name": "伊万杰利斯塔十一世", "notes": "拉特兰教宗，授予其圣徒头衔并指派任务"}
-{"head": "char_1032_excu2", "type": "family_of", "tail": "char_245_cello", "tail_name": "阿尔图罗", "notes": "远亲，亦为其主导追捕的拉特兰通缉对象"}
-{"head": "char_1032_excu2", "type": "ally_of", "tail": "char_4015_spuria", "tail_name": "空构", "notes": "拉特兰公证所及罗德岛同僚"}
-{"head": "char_1032_excu2", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "语音提及协作应对灾异，代指“魔王”"}
+{"head": "char_1032_excu2", "type": "identifies_as", "tail": "char_279_excu", "tail_name": "费德里科·吉亚洛", "source_section": "干员招聘文本", "quote": "圣徒费德里科·吉亚洛，在这里被称呼为送葬人。", "notes": "本名"}
+{"head": "char_1032_excu2", "type": "identifies_as", "tail": "char_279_excu", "tail_name": "送葬人", "source_section": "基础档案", "quote": "【代号】送葬人", "notes": "代号"}
+{"head": "char_1032_excu2", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_1032_excu2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "干员送葬人现仍旧依合约为罗德岛提供服务", "notes": "合作干员"}
+{"head": "char_1032_excu2", "type": "subordinate_of", "tail": "ent_6a3d5d", "tail_name": "伊万杰利斯塔十一世", "source_section": "客观履历", "quote": "由现任拉特兰教宗伊万杰利斯塔十一世亲自授予“圣徒”封号。", "notes": "由其授勋"}
+{"head": "char_1032_excu2", "type": "ally_of", "tail": "char_4015_spuria", "tail_name": "空构", "source_section": "档案资料一", "quote": "“上次任务的时候，费德里科用铳直接把靠近他的敌人都砸晕了。”干员空构给出评价", "notes": "同僚"}
+{"head": "char_1032_excu2", "type": "family_of", "tail": "ent_a974f7", "tail_name": "尤利娅", "source_section": "语音", "quote": "尤利娅、克莱芒——报错，上述名字不应出现在牺牲者名单中", "notes": "母亲"}
+{"head": "char_1032_excu2", "type": "family_of", "tail": "ent_620e42", "tail_name": "克莱芒", "source_section": "语音", "quote": "尤利娅、克莱芒——报错，上述名字不应出现在牺牲者名单中", "notes": "父亲"}

@@ -1,2 +1,7 @@
-{"head": "char_450_necras", "type": "family_of", "tail": "char_261_sddrag", "tail_name": "拉芙希妮", "notes": "双胞胎妹妹"}
-{"head": "char_450_necras", "type": "family_of", "tail": "char_261_sddrag", "tail_name": "苇草", "notes": "双胞胎妹妹"}
+{"head": "char_450_necras", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_450_necras", "type": "family_of", "tail": "char_261_sddrag", "tail_name": "苇草", "source_section": "档案资料四", "quote": "不幸的是，我们是一对父母早亡的双胞胎", "notes": "双胞胎妹妹"}
+{"head": "char_450_necras", "type": "subordinate_of", "tail": "ent_100e18", "tail_name": "沃里克伯爵", "source_section": "档案资料一", "quote": "“老师”，是的，我是她的老师，是她最信任、最依赖、最不可或缺的人。", "notes": "受其培养"}
+{"head": "char_450_necras", "type": "ally_of", "tail": "ent_33b188", "tail_name": "威灵顿公爵", "source_section": "档案资料四", "quote": "我也不是在指责威灵顿公爵。……与他打交道也许疲惫，但并不痛苦。", "notes": "合作关系"}
+{"head": "char_450_necras", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "那位凯尔希医生的眼神很是凶锐，每当她盯着我，我都觉得她是想把我钉死在甲板上。"}
+{"head": "char_450_necras", "type": "ally_of", "tail": "ent_69c845", "tail_name": "维娜", "source_section": "档案资料三", "quote": "作为罗德岛的维娜......我无话可说。"}
+{"head": "char_450_necras", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "罗德岛有条件地同意与其建立一定程度的合作关系。", "notes": "合作关系"}

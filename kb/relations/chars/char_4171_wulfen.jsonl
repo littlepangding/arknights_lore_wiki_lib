@@ -1,3 +1,4 @@
-{"head": "char_4171_wulfen", "type": "ally_of", "tail": "char_183_skgoat", "tail_name": "地灵"}
-{"head": "char_4171_wulfen", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉"}
-{"head": "char_4171_wulfen", "type": "family_of", "tail": "ent_b50dde", "tail_name": "奶奶", "notes": "祖母"}
+{"head": "char_4171_wulfen", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "其后，经过交涉，作为特种干员加入罗德岛"}
+{"head": "char_4171_wulfen", "type": "ally_of", "tail": "char_183_skgoat", "tail_name": "地灵", "source_section": "档案资料一", "quote": "地灵、艾雅法拉还有其他一些学者干员偶尔会召开交流会…钼铅得知后，主动申请参加了交流会。"}
+{"head": "char_4171_wulfen", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "source_section": "档案资料一", "quote": "地灵、艾雅法拉还有其他一些学者干员偶尔会召开交流会…钼铅得知后，主动申请参加了交流会。"}
+{"head": "char_4171_wulfen", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "语音", "quote": "我来自哥伦比亚，喜欢探险和收藏矿石，还有……"}

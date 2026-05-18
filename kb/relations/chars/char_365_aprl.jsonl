@@ -1,3 +1,4 @@
-{"head": "char_365_aprl", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "notes": "经常相谈甚欢"}
-{"head": "char_365_aprl", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "notes": "经常相谈甚欢"}
-{"head": "char_365_aprl", "type": "ally_of", "tail": "char_236_rope", "tail_name": "暗索", "notes": "教其化妆"}
+{"head": "char_365_aprl", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "原雷姆必拓猎人，因感染矿石病而失业，辗转加入罗德岛。"}
+{"head": "char_365_aprl", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "source_section": "档案资料一", "quote": "经常能看到与宴和梓兰相谈甚欢的场景。"}
+{"head": "char_365_aprl", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "档案资料一", "quote": "经常能看到与宴和梓兰相谈甚欢的场景。"}
+{"head": "char_365_aprl", "type": "mentor_of", "tail": "char_236_rope", "tail_name": "暗索", "source_section": "语音", "quote": "之前借给暗索了。嗯？啊，因为我说要教她化妆呢。", "notes": "教化妆"}

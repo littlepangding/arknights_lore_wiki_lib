@@ -1,4 +1,7 @@
-{"head": "char_164_nightm", "type": "identifies_as", "tail": "char_164_nightm", "tail_name": "葛罗莉亚", "notes": "本名及主人格"}
-{"head": "char_164_nightm", "type": "identifies_as", "tail": "char_164_nightm", "tail_name": "瑞贝尔·帕斯贝莱蒂·葛罗莉亚", "notes": "登记姓名"}
-{"head": "char_164_nightm", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "负责医师，签发医疗监控协议"}
-{"head": "char_164_nightm", "type": "subordinate_of", "tail": "char_181_flower", "tail_name": "莱娜", "notes": "协议监护人"}
+{"head": "char_164_nightm", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛某调理机构中担任职员。"}
+{"head": "char_164_nightm", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_164_nightm", "type": "identifies_as", "tail": "char_164_nightm", "tail_name": "瑞贝尔·帕斯贝莱蒂·葛罗莉亚", "source_section": "客观履历", "quote": "登记姓名为瑞贝尔·帕斯贝莱蒂·葛罗莉亚", "notes": "登记姓名"}
+{"head": "char_164_nightm", "type": "identifies_as", "tail": "char_164_nightm", "tail_name": "葛罗莉亚", "source_section": "语音", "quote": "我的名字是葛罗莉亚，如果能叫我的名字，我会很高兴的......", "notes": "本名"}
+{"head": "char_164_nightm", "type": "subordinate_of", "tail": "char_181_flower", "tail_name": "莱娜", "source_section": "客观履历", "quote": "该干员适用于特殊监护管理办法，协议已由监护者莱娜签字确认", "notes": "监护者"}
+{"head": "char_164_nightm", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料二", "quote": "其母在当地某公立医院任职。", "notes": "母亲"}
+{"head": "char_164_nightm", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料三", "quote": "根据干员葛罗莉亚的自述，由其父留下的法杖似乎本身亦具备一定的法术效能。", "notes": "父亲"}

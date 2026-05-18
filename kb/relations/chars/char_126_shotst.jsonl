@@ -1,2 +1,2 @@
-{"head": "char_126_shotst", "type": "member_of", "tail": "char_158_milu", "tail_name": "守林人", "notes": "前卡西米尔守林人"}
-{"head": "char_126_shotst", "type": "identifies_as", "tail": "char_158_milu", "tail_name": "守林人", "notes": "来自森林的弓箭手"}
+{"head": "char_126_shotst", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_126_shotst", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛接受治疗的同时，作为狙击干员活跃在第一线。"}

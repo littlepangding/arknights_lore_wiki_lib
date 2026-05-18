@@ -1,3 +1,1 @@
-{"head": "char_129_bluep", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "负责研究蓝毒的毒物能力并进行采样"}
-{"head": "char_129_bluep", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "notes": "古米曾称赞其甜点手艺"}
-{"head": "char_129_bluep", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "幽灵鲨", "notes": "两人初次见面时曾打过招呼"}
+{"head": "char_129_bluep", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为狙击干员于罗德岛干员组任职，并定期为医疗组提供毒理学相关研究的协助。"}

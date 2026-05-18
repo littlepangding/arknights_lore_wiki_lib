@@ -1,3 +1,7 @@
-{"head": "char_430_fartth", "type": "ally_of", "tail": "char_420_flamtl", "tail_name": "焰尾", "notes": "红松骑士团同伴"}
-{"head": "char_430_fartth", "type": "ally_of", "tail": "char_431_ashlok", "tail_name": "灰毫", "notes": "红松骑士团同伴"}
-{"head": "char_430_fartth", "type": "ally_of", "tail": "char_496_wildmn", "tail_name": "野鬃", "notes": "红松骑士团同伴"}
+{"head": "char_430_fartth", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "红松骑士团与罗德岛达成合作关系，远牙骑士也作为合作者来到罗德岛"}
+{"head": "char_430_fartth", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_430_fartth", "type": "ally_of", "tail": "char_420_flamtl", "tail_name": "焰尾", "source_section": "晋升记录", "quote": "焰尾邀请了她。她们同为感染者骑士，拥有相同的处境，并且红松骑士团接纳了她成为同伴"}
+{"head": "char_430_fartth", "type": "ally_of", "tail": "char_420_flamtl", "tail_name": "索娜", "source_section": "语音", "quote": "我赞同索娜的想法，也愿意为此而战斗......", "notes": "焰尾的本名"}
+{"head": "char_430_fartth", "type": "ally_of", "tail": "char_496_wildmn", "tail_name": "野鬃", "source_section": "晋升记录", "quote": "尽管有时野鬃和灰毫的争吵会令她头痛，但就算是这样，她也会沉默地跟随同伴一起行动。"}
+{"head": "char_430_fartth", "type": "ally_of", "tail": "char_496_wildmn", "tail_name": "艾沃娜", "source_section": "语音", "quote": "艾沃娜和灰毫，有时会很吵闹，会害我听不清风声。", "notes": "野鬃的本名"}
+{"head": "char_430_fartth", "type": "ally_of", "tail": "char_431_ashlok", "tail_name": "灰毫", "source_section": "语音", "quote": "艾沃娜和灰毫，有时会很吵闹，会害我听不清风声。"}

@@ -1,5 +1,7 @@
-{"head": "char_4141_marcil", "type": "ally_of", "tail": "ent_a9eb71", "tail_name": "法琳", "notes": "最重要的朋友"}
-{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_4142_laios", "tail_name": "莱欧斯", "notes": "队友"}
-{"head": "char_4141_marcil", "type": "subordinate_of", "tail": "char_4142_laios", "tail_name": "莱欧斯", "notes": "莱欧斯为小队队长"}
-{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_4144_chilc", "tail_name": "齐尔查克", "notes": "队友"}
-{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_4143_sensi", "tail_name": "森西", "notes": "队友"}
+{"head": "char_4141_marcil", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛寻找返回原本所在地的方法，并为罗德岛提供医疗、法术方面的协助。"}
+{"head": "char_4141_marcil", "type": "subordinate_of", "tail": "char_4142_laios", "tail_name": "莱欧斯", "source_section": "语音", "quote": "我们的队长一直是莱欧斯呀。", "notes": "队长"}
+{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_4144_chilc", "tail_name": "齐尔查克", "source_section": "档案资料三", "quote": "齐尔查克嘴上不说，我们在迷宫里的路线和日程的规划都是他做的……", "notes": "队员"}
+{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_4143_sensi", "tail_name": "森西", "source_section": "语音", "quote": "为什么莱欧斯和森西还要把刚刚打倒的魔物做来吃？！", "notes": "队员"}
+{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "source_section": "档案资料四", "quote": "她想和刻俄柏还有在罗德岛治病的人们长长久久地相见。"}
+{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_336_folivo", "tail_name": "稀音", "source_section": "档案资料三", "quote": "或者是学着用照相机，跟着稀音一坐一整天"}
+{"head": "char_4141_marcil", "type": "ally_of", "tail": "char_366_acdrop", "tail_name": "酸糖", "source_section": "档案资料一", "quote": "酸糖评价她“看起来好像有跳街舞的天赋”，并已经邀请她一起参加街头活动"}

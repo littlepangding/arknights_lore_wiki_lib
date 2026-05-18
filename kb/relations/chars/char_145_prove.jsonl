@@ -1,1 +1,2 @@
-{"head": "char_145_prove", "type": "ally_of", "tail": "char_144_red", "tail_name": "红", "notes": "对其有无法抑制的生理性畏惧"}
+{"head": "char_145_prove", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为狙击干员于罗德岛干员组任职，并提供天灾区调查与天灾预警等相关服务。"}
+{"head": "char_145_prove", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}

@@ -1,2 +1,4 @@
-{"head": "char_4062_totter", "type": "identifies_as", "tail": "char_4062_totter", "tail_name": "托特尔", "notes": "原名"}
-{"head": "char_4062_totter", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "notes": "曾借书给铅踝，并期待再次交流"}
+{"head": "char_4062_totter", "type": "identifies_as", "tail": "char_4062_totter", "tail_name": "托特尔", "source_section": "客观履历", "quote": "铅踝，原名托特尔，居住在维多利亚边境深林中的半隐退雇佣兵…", "notes": "原名"}
+{"head": "char_4062_totter", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "客观履历", "quote": "居住在维多利亚边境深林中的半隐退雇佣兵，为了偿还人情选择离开山林…", "notes": "隐居及长期活动地"}
+{"head": "char_4062_totter", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在事件结束后，他选择作为狙击手偶尔参与罗德岛的外勤工作。", "notes": "外勤干员"}
+{"head": "char_4062_totter", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "source_section": "语音", "quote": "真理小姐借给我的，据说是首很美的诗，写的是圣骏堡的冬天。", "notes": "借予书籍并交流文学的同伴"}

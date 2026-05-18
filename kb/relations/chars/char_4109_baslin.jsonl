@@ -1,6 +1,10 @@
-{"head": "char_4109_baslin", "type": "identifies_as", "tail": "char_4109_baslin", "tail_name": "米夏埃尔", "notes": "本名"}
-{"head": "char_4109_baslin", "type": "subordinate_of", "tail": "ent_4952a3", "tail_name": "赫琳玛特", "notes": "莱塔尼亚女皇，深律为其密使"}
-{"head": "char_4109_baslin", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "在罗德岛有深入交谈，并向他人推荐与她交流"}
-{"head": "char_4109_baslin", "type": "ally_of", "tail": "ent_3fe7ff", "tail_name": "费德里科", "notes": "在罗德岛的熟人"}
-{"head": "char_4109_baslin", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "入职初期曾向其请教沟通技巧"}
-{"head": "char_4109_baslin", "type": "ally_of", "tail": "char_4047_pianst", "tail_name": "车尔尼", "notes": "入职初期曾向其请教沟通技巧"}
+{"head": "char_4109_baslin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "与罗德岛签订协议，专司莱塔尼亚宫廷和罗德岛之间的沟通事务。"}
+{"head": "char_4109_baslin", "type": "subordinate_of", "tail": "ent_4952a3", "tail_name": "赫琳玛特", "source_section": "语音", "quote": "我受莱塔尼亚女皇赫琳玛特所托来此，希望接下来能与您保持友好交流。", "notes": "金色女皇"}
+{"head": "char_4109_baslin", "type": "subordinate_of", "tail": "ent_dac72b", "tail_name": "莉泽洛特", "source_section": "语音", "quote": "这块响板是初次觐见时莉泽洛特赏赐的礼物", "notes": "女皇"}
+{"head": "char_4109_baslin", "type": "identifies_as", "tail": "char_4109_baslin", "tail_name": "米夏埃尔", "source_section": "档案资料二", "quote": "‘米夏埃尔’在莱塔尼亚之外大摇大摆地出现，多少有些不成体统", "notes": "真名/官廷名号"}
+{"head": "char_4109_baslin", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_4109_baslin", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "深律曾经和凯尔希医生有过长达十数分钟的谈话"}
+{"head": "char_4109_baslin", "type": "ally_of", "tail": "char_4047_pianst", "tail_name": "车尔尼", "source_section": "档案资料一", "quote": "我问了芙蓉医生和车尔尼老师，和莱塔尼亚贵族沟通有什么需要注意的地方"}
+{"head": "char_4109_baslin", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "档案资料一", "quote": "我问了芙蓉医生和车尔尼老师，和莱塔尼亚贵族沟通有什么需要注意的地方"}
+{"head": "char_4109_baslin", "type": "ally_of", "tail": "ent_3fe7ff", "tail_name": "费德里科", "source_section": "语音", "quote": "刚刚过去的是费德里科吧……他也是那种好好说话仿佛会有害健康的人。"}
+{"head": "char_4109_baslin", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "语音", "quote": "梓兰小姐让我帮岛上的孩子们排了一曲合奏"}

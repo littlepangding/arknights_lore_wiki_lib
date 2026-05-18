@@ -1,1 +1,4 @@
-{"head": "char_510_amedic", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "协助搭建医疗部班底"}
+{"head": "char_510_amedic", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "触痕，罗德岛精英医疗干员，植物学、医学专家"}
+{"head": "char_510_amedic", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_510_amedic", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "在此期间，她遇见了凯尔希。", "notes": "早年于哥伦比亚结识"}
+{"head": "char_510_amedic", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "触痕正式成为罗德岛医疗干员，协助凯尔希搭建医疗部班底。", "notes": "协助其组建医疗部"}

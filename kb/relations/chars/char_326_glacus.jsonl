@@ -1,8 +1,8 @@
-{"head": "char_326_glacus", "type": "ally_of", "tail": "char_110_deepcl", "tail_name": "深海色", "notes": "友人"}
-{"head": "char_326_glacus", "type": "ally_of", "tail": "char_129_bluep", "tail_name": "蓝毒", "notes": "友人"}
-{"head": "char_326_glacus", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "notes": "技术讨论及作战建议对象"}
-{"head": "char_326_glacus", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "notes": "技术讨论对象"}
-{"head": "char_326_glacus", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "引荐人及技术讨论对象"}
-{"head": "char_326_glacus", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "notes": "对其怀抱敬畏态度"}
-{"head": "char_326_glacus", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "曾提议其单独行动"}
-{"head": "char_326_glacus", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
+{"head": "char_326_glacus", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "机缘巧合下加入罗德岛，现为雷神工业先端武器测评师。"}
+{"head": "char_326_glacus", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "source_section": "档案资料二", "quote": "只有在与火神小姐、梅尔小姐与可露希尔小姐讨论有关科技与机器的话题时...才会积极表达自己的见解。"}
+{"head": "char_326_glacus", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "source_section": "档案资料二", "quote": "只有在与火神小姐、梅尔小姐与可露希尔小姐讨论有关科技与机器的话题时...才会积极表达自己的见解。"}
+{"head": "char_326_glacus", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "也是因为可露希尔小姐的引荐，干员格劳克斯才成为了雷神工业武器测评师的一员"}
+{"head": "char_326_glacus", "type": "ally_of", "tail": "char_129_bluep", "tail_name": "蓝毒", "source_section": "档案资料四", "quote": "少数几位愿意试吃蓝毒小姐的甜点的干员之一。"}
+{"head": "char_326_glacus", "type": "ally_of", "tail": "char_110_deepcl", "tail_name": "深海色", "source_section": "档案资料四", "quote": "与干员深海色互为友人，不过多数时候只是默默看着深海色小姐作画。"}
+{"head": "char_326_glacus", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "source_section": "档案资料四", "quote": "对干员斯卡蒂似乎怀抱着某种敬畏的态度。", "notes": "敬畏"}
+{"head": "char_326_glacus", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "只是我没敢和凯尔希医生提......"}

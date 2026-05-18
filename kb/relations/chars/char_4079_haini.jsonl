@@ -1,3 +1,6 @@
-{"head": "char_4079_haini", "type": "identifies_as", "tail": "char_4079_haini", "tail_name": "卢契拉", "notes": "本名"}
-{"head": "char_4079_haini", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "notes": "通过观测与记录协助消灭海嗣"}
-{"head": "char_4079_haini", "type": "rival_of", "tail": "ent_90ee2d", "tail_name": "帕波斯", "notes": "因海霓而被捕"}
+{"head": "char_4079_haini", "type": "identifies_as", "tail": "char_4079_haini", "tail_name": "卢契拉", "source_section": "客观履历", "quote": "卢契拉，阿戈尔人，隶属技术院设施管理所", "notes": "本名"}
+{"head": "char_4079_haini", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现以“海霓”为代号，登记为罗德岛合作干员。"}
+{"head": "char_4079_haini", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "还有干员……每天给凯尔希医生写至少三封邮件强调险情。"}
+{"head": "char_4079_haini", "type": "ally_of", "tail": "ent_69c888", "tail_name": "卡西娅", "source_section": "档案资料四", "quote": "岗位上调来了新人，叫卢契拉……卡西娅的笔记", "notes": "阿戈尔时期的同事"}
+{"head": "char_4079_haini", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "为了认知模块不被我聊过载，可露希尔已经开始攻坚了。"}
+{"head": "char_4079_haini", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "source_section": "语音", "quote": "我的本职就是观察和记录，为彻底消灭海嗣储备足够的数据。", "notes": "敌对生物"}

@@ -1,5 +1,4 @@
-{"head": "char_4067_lolxh", "type": "subordinate_of", "tail": "ent_8651f5", "tail_name": "无限", "notes": "师父"}
-{"head": "char_4067_lolxh", "type": "ally_of", "tail": "ent_f4ccae", "tail_name": "小白", "notes": "同伴"}
-{"head": "char_4067_lolxh", "type": "ally_of", "tail": "ent_f4633f", "tail_name": "阿根", "notes": "同伴"}
-{"head": "char_4067_lolxh", "type": "ally_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "notes": "推荐人"}
-{"head": "char_4067_lolxh", "type": "identifies_as", "tail": "char_4198_christ", "tail_name": "黑猫", "notes": "干员原形"}
+{"head": "char_4067_lolxh", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经过考核后，正式成为罗德岛的近卫干员。"}
+{"head": "char_4067_lolxh", "type": "ally_of", "tail": "ent_f4ccae", "tail_name": "小白", "source_section": "档案资料一", "quote": "随他一起来到罗德岛的，还有他的朋友小白与阿根..."}
+{"head": "char_4067_lolxh", "type": "ally_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "source_section": "客观履历", "quote": "罗小黑，经老鲤推荐而来的菲林小朋友...", "notes": "推荐人"}
+{"head": "char_4067_lolxh", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎国", "source_section": "国家", "quote": "yan"}

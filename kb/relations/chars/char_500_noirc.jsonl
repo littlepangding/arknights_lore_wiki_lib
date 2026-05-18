@@ -1,2 +1,4 @@
-{"head": "char_500_noirc", "type": "ally_of", "tail": "char_502_nblade", "tail_name": "夜刀", "notes": "十分在意夜刀的感受"}
-{"head": "char_500_noirc", "type": "ally_of", "tail": "char_503_rang", "tail_name": "巡林者", "notes": "提及过巡林者分享的战术"}
+{"head": "char_500_noirc", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "罗德岛的基础干员之一，上战场冲在最前线保护队友，回到方舟上退居后勤默默工作的实干型角色。"}
+{"head": "char_500_noirc", "type": "ally_of", "tail": "char_502_nblade", "tail_name": "夜刀", "source_section": "档案资料三", "quote": "黑角的性格中，唯一有些令人在意的地方，就是他似乎有些畏惧夜刀。", "notes": "不想惹她生气"}
+{"head": "char_500_noirc", "type": "ally_of", "tail": "char_503_rang", "tail_name": "巡林者", "source_section": "语音", "quote": "原来如此，巡林者老爷子提过的战术就是这个啊！"}
+{"head": "char_500_noirc", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "哎哎，凯尔希医生应该不让您喝这么多酒的吧？"}

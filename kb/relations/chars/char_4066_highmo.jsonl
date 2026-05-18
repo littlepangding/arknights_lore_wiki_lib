@@ -1,4 +1,8 @@
-{"head": "char_4066_highmo", "type": "ally_of", "tail": "char_437_mizuki", "tail_name": "水月", "notes": "提议罗德岛接纳其为干员，并一同行动"}
-{"head": "char_4066_highmo", "type": "ally_of", "tail": null, "tail_name": "郁金香", "ambiguous_candidates": ["char_513_apionr", "char_608_acpion"], "notes": "曾将其作为伤员送回罗德岛本舰"}
-{"head": "char_4066_highmo", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "出面担保其安全性并批准其入职"}
-{"head": "char_4066_highmo", "type": "subordinate_of", "tail": "ent_bb4236", "tail_name": "主教", "notes": "曾指引其加入海嗣集体，并交付其代号"}
+{"head": "char_4066_highmo", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "批准其成为外勤干员，于伊比利亚地区周边支援各项任务。"}
+{"head": "char_4066_highmo", "type": "origin_from", "tail": "ent_830f95", "tail_name": "伊比利亚", "source_section": "基础档案", "quote": "【出身地】伊比利亚"}
+{"head": "char_4066_highmo", "type": "ally_of", "tail": "char_437_mizuki", "tail_name": "水月", "source_section": "档案资料一", "quote": "郁金香和水月他们就给我们送这么个大礼来……"}
+{"head": "char_4066_highmo", "type": "ally_of", "tail": null, "tail_name": "郁金香", "source_section": "档案资料一", "quote": "郁金香和水月他们就给我们送这么个大礼来……", "ambiguous_candidates": ["char_513_apionr", "char_608_acpion"]}
+{"head": "char_4066_highmo", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料一", "quote": "要不是阿米娅出面使用她的能力担保海沫……"}
+{"head": "char_4066_highmo", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料二", "quote": "一去不回的父亲"}
+{"head": "char_4066_highmo", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料二", "quote": "郁郁而终的母亲"}
+{"head": "char_4066_highmo", "type": "subordinate_of", "tail": null, "tail_name": "主教", "source_section": "档案资料三", "quote": "主教爷爷就这么向我走来……我想要，加入这片星光。", "ambiguous_candidates": ["ent_71887a", "ent_bb4236"], "notes": "档案中被称为“主教爷爷”的人"}

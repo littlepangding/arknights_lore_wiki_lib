@@ -1,1 +1,3 @@
-{"head": "char_141_nights", "type": "ally_of", "tail": "char_185_frncat", "tail_name": "慕斯", "notes": "喜爱慕斯等菲林同族"}
+{"head": "char_141_nights", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_141_nights", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在多次越狱后终获自由身，化名逃遁，并辗转加入罗德岛。"}
+{"head": "char_141_nights", "type": "ally_of", "tail": "char_185_frncat", "tail_name": "慕斯", "source_section": "档案资料四", "quote": "因为这个原因，夜烟很喜欢同样可爱的菲林同族们，比如慕斯。", "notes": "菲林同族"}

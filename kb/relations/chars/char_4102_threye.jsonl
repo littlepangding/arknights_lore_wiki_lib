@@ -1,1 +1,4 @@
-{"head": "char_4102_threye", "type": "ally_of", "tail": "char_2012_typhon", "tail_name": "提丰", "notes": "曾在冰原救下被邪魔重伤的提丰，并保持关注"}
+{"head": "char_4102_threye", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现与罗德岛达成协议，为罗德岛在萨米及其北方冰原上的相关事务提供帮助。"}
+{"head": "char_4102_threye", "type": "origin_from", "tail": "ent_4aa276", "tail_name": "萨米", "source_section": "基础档案", "quote": "【出身地】萨米"}
+{"head": "char_4102_threye", "type": "ally_of", "tail": "char_2012_typhon", "tail_name": "提丰", "source_section": "档案资料三", "quote": "凛视只是守在女孩身边，照顾着她……救下对方的那一刻，她真的什么都没看到吗？", "notes": "救命恩人"}
+{"head": "char_4102_threye", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "Logos", "source_section": "档案资料四", "quote": "对于一位意图改变的萨卡兹同族，我愿示以尊重。", "notes": "同族干员，表示尊重"}

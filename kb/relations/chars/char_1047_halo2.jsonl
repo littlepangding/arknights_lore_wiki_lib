@@ -1,5 +1,10 @@
-{"head": "char_1047_halo2", "type": "family_of", "tail": "char_274_astesi", "tail_name": "星极", "notes": "双胞胎姐姐"}
-{"head": "char_1047_halo2", "type": "family_of", "tail": "ent_f422d2", "tail_name": "佛朗索瓦·乌比卡", "notes": "父亲"}
-{"head": "char_1047_halo2", "type": "identifies_as", "tail": "char_135_halo", "tail_name": "埃琳娜·乌比卡", "notes": "本名"}
-{"head": "char_1047_halo2", "type": "subordinate_of", "tail": "char_249_mlyss", "tail_name": "缪尔赛思", "notes": "莱茵生命能量科主任"}
-{"head": "char_1047_halo2", "type": "ally_of", "tail": "char_174_slbell", "tail_name": "初雪", "notes": "好友"}
+{"head": "char_1047_halo2", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_1047_halo2", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "客观履历", "quote": "莱茵生命能量科研究员，埃琳娜·乌比卡博士，如今作为谢拉格观测站的能量组组长活跃在研究一线。"}
+{"head": "char_1047_halo2", "type": "identifies_as", "tail": "char_135_halo", "tail_name": "埃琳娜·乌比卡", "source_section": "客观履历", "quote": "莱茵生命能量科研究员，埃琳娜·乌比卡博士，如今作为谢拉格观测站的能量组组长活跃在研究一线。", "notes": "本名"}
+{"head": "char_1047_halo2", "type": "family_of", "tail": "char_274_astesi", "tail_name": "星极", "source_section": "临床诊断分析", "quote": "经比对分析，星源及其姐姐星极的血检样本对照数据呈明显差异", "notes": "姐姐"}
+{"head": "char_1047_halo2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员语音", "quote": "罗德岛的工作轻松多了，你不知道我在观测站有多忙！"}
+{"head": "char_1047_halo2", "type": "identifies_as", "tail": "char_135_halo", "tail_name": "埃琳娜", "source_section": "档案资料二", "quote": "记录者：埃琳娜", "notes": "本名"}
+{"head": "char_1047_halo2", "type": "ally_of", "tail": "ent_082e5c", "tail_name": "卡罗琳", "source_section": "档案资料二", "quote": "本周和我一起值夜班的是卡罗琳前辈，没有她我可能就不会加入这个项目了。", "notes": "前辈"}
+{"head": "char_1047_halo2", "type": "ally_of", "tail": "ent_088d6d", "tail_name": "恩雅", "source_section": "档案资料三", "quote": "我想，恩雅说的很对......", "notes": "初雪本名"}
+{"head": "char_1047_halo2", "type": "family_of", "tail": "char_274_astesi", "tail_name": "阿丝忒希娅·乌比卡", "source_section": "晋升记录", "quote": "爱你的 阿丝忒希娅·乌比卡", "notes": "姐姐星极本名"}
+{"head": "char_1047_halo2", "type": "ally_of", "tail": "char_174_slbell", "tail_name": "初雪", "source_section": "干员语音", "quote": "初雪是一位很好的朋友。"}

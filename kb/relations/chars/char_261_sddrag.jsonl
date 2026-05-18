@@ -1,4 +1,5 @@
-{"head": "char_261_sddrag", "type": "rival_of", "tail": "char_222_bpipe", "tail_name": "风笛", "notes": "档案规定两人禁止在无陪同下单独见面"}
-{"head": "char_261_sddrag", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "对其身份进行高度保密，并限制其与特定干员接触"}
-{"head": "char_261_sddrag", "type": "ally_of", "tail": "char_112_siege", "tail_name": "推进之王", "notes": "维多利亚王权血脉相关者，双方互有关注"}
-{"head": "char_261_sddrag", "type": "ally_of", "tail": "char_157_dagda", "tail_name": "达格达", "notes": "格拉斯哥帮成员，对苇草有印象"}
+{"head": "char_261_sddrag", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛收容的病人苇草，愿意为信任的人提供私人援助。"}
+{"head": "char_261_sddrag", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_261_sddrag", "type": "origin_from", "tail": "ent_65eeb9", "tail_name": "德拉克", "source_section": "基础档案", "quote": "【种族】德拉克", "notes": "象征武力与渴望的王室血脉"}
+{"head": "char_261_sddrag", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "只有一个办法。别让任何人找到她。 ——凯尔希"}
+{"head": "char_261_sddrag", "type": "ally_of", "tail": "char_298_susuro", "tail_name": "苏苏洛", "source_section": "临床诊断分析", "quote": "实在是太严重了，苇草小姐的感染状况绝对不容乐观！…… ——医疗干员苏苏洛", "notes": "医疗干员"}

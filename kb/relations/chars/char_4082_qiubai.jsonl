@@ -1,6 +1,8 @@
-{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_362_saga", "tail_name": "嵯峨", "notes": "曾共同卷入西北山村事件"}
-{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_4083_chimes", "tail_name": "铎铃", "notes": "曾共同卷入西北山村事件"}
-{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_473_mberry", "tail_name": "桑葚", "notes": "曾共同卷入西北山村事件"}
-{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_4080_lin", "tail_name": "林", "notes": "在玉门有过往来"}
-{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_2024_chyue", "tail_name": "重岳", "notes": "即宗师，曾指点其武功，于其有恩"}
-{"head": "char_4082_qiubai", "type": "rival_of", "tail": "char_2024_chyue", "tail_name": "重岳", "notes": "即宗师，其领兵清剿水寨，有杀父之仇"}
+{"head": "char_4082_qiubai", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4082_qiubai", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后接受罗德岛的合作邀请，为罗德岛在炎国境内的各项事务提供支持。"}
+{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_362_saga", "tail_name": "嵯峨", "source_section": "档案资料一", "quote": "仇白便与干员嵯峨、干员铎铃、干员桑葚等人共同卷入过发生在西北山村的另外一起事件"}
+{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_4083_chimes", "tail_name": "铎铃", "source_section": "档案资料一", "quote": "仇白便与干员嵯峨、干员铎铃、干员桑葚等人共同卷入过发生在西北山村的另外一起事件"}
+{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_473_mberry", "tail_name": "桑葚", "source_section": "档案资料一", "quote": "仇白便与干员嵯峨、干员铎铃、干员桑葚等人共同卷入过发生在西北山村的另外一起事件"}
+{"head": "char_4082_qiubai", "type": "ally_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "档案资料一", "quote": "也与干员重岳、干员林在玉门有过往来"}
+{"head": "char_4082_qiubai", "type": "ally_of", "tail": null, "tail_name": "林", "source_section": "档案资料一", "quote": "也与干员重岳、干员林在玉门有过往来", "ambiguous_candidates": ["char_4080_lin", "ent_7b7416"]}
+{"head": "char_4082_qiubai", "type": "rival_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "语音", "quote": "宗师于我有仇，也有恩。仇，我以我的方式报了，恩，我也记得", "notes": "重岳曾参与清剿仇白出身的水寨"}

@@ -1,5 +1,4 @@
-{"head": "char_362_saga", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "在游历大炎期间结识"}
-{"head": "char_362_saga", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "notes": "在罗德岛重逢的旧识"}
-{"head": "char_362_saga", "type": "ally_of", "tail": "char_2015_dusk", "tail_name": "夕", "notes": "曾在其画作中游历多年"}
-{"head": "char_362_saga", "type": "subordinate_of", "tail": "ent_453e3c", "tail_name": "住持", "notes": "师父，其成长的寺庙住持"}
-{"head": "char_362_saga", "type": "family_of", "tail": "ent_453e3c", "tail_name": "住持", "notes": "被其收养并抚养长大，视如祖孙"}
+{"head": "char_362_saga", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "随后通过测试加入罗德岛。"}
+{"head": "char_362_saga", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "客观履历", "quote": "在此之前似乎已与罗德岛干员炎熔建立关系。"}
+{"head": "char_362_saga", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "source_section": "档案资料四", "quote": "嵯峨进入罗德岛后，第一时间就是找到了正在训练的炎熔和克洛丝。"}
+{"head": "char_362_saga", "type": "ally_of", "tail": "char_2015_dusk", "tail_name": "夕", "source_section": "档案资料四", "quote": "你可以问问那位足不出户的夕小姐，如果你敢的话。", "notes": "曾游历于夕的画卷世界中"}

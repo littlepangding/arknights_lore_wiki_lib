@@ -1,2 +1,9 @@
-{"head": "char_4191_tippi", "type": "family_of", "tail": "ent_c8e983", "tail_name": "雅拉", "notes": "奶奶"}
-{"head": "char_4191_tippi", "type": "ally_of", "tail": "ent_48517a", "tail_name": "莫伊拉", "notes": "片场好友"}
+{"head": "char_4191_tippi", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_4191_tippi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "作为特种干员为罗德岛提供服务。"}
+{"head": "char_4191_tippi", "type": "family_of", "tail": "ent_c8e983", "tail_name": "雅拉", "source_section": "档案资料二", "quote": "原来她亲爱的雅拉奶奶和我们的不少干员也关系匪浅。", "notes": "祖母"}
+{"head": "char_4191_tippi", "type": "ally_of", "tail": "ent_48517a", "tail_name": "莫伊拉", "source_section": "档案资料三", "quote": "那位凶手，正是和蒂比在片场关系相当不错的一位好友，莫伊拉。", "notes": "好友"}
+{"head": "char_4191_tippi", "type": "subordinate_of", "tail": "ent_719ffb", "tail_name": "格蕾塔", "source_section": "语音", "quote": "格蕾塔女士说可以自由发挥我才去她剧组的，结果又被骗！", "notes": "雇主/导演"}
+{"head": "char_4191_tippi", "type": "ally_of", "tail": "char_241_panda", "tail_name": "食铁兽", "source_section": "档案资料四", "quote": "食铁兽和罗比菈塔也能理解为何蒂比会选择继续留在这里", "notes": "前蓝卡坞同事"}
+{"head": "char_4191_tippi", "type": "ally_of", "tail": "char_484_robrta", "tail_name": "罗比菈塔", "source_section": "档案资料四", "quote": "食铁兽和罗比菈塔也能理解为何蒂比会选择继续留在这里", "notes": "前蓝卡坞同事"}
+{"head": "char_4191_tippi", "type": "ally_of", "tail": "char_250_phatom", "tail_name": "卢西恩", "source_section": "语音", "quote": "遇到Miss.Christine和卢西恩，让我有了不少新点子。", "notes": "熟识"}
+{"head": "char_4191_tippi", "type": "ally_of", "tail": "char_4198_christ", "tail_name": "Miss.Christine", "source_section": "语音", "quote": "遇到Miss.Christine和卢西恩，让我有了不少新点子。", "notes": "熟识"}

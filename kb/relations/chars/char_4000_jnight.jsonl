@@ -1,3 +1,4 @@
-{"head": "char_4000_jnight", "type": "subordinate_of", "tail": "char_496_wildmn", "tail_name": "野鬃", "notes": "主人，将其修复并重启"}
-{"head": "char_4000_jnight", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "负责改造与升级"}
-{"head": "char_4000_jnight", "type": "subordinate_of", "tail": "char_242_otter", "tail_name": "梅尔", "notes": "负责改造与升级"}
+{"head": "char_4000_jnight", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "“正义骑士号”原为红松骑士团成员，目前授权给罗德岛使用。"}
+{"head": "char_4000_jnight", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【产地】哥伦比亚"}
+{"head": "char_4000_jnight", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "客观履历", "quote": "“正义骑士号”是由卡西米尔工程师客制化后的……"}
+{"head": "char_4000_jnight", "type": "subordinate_of", "tail": "char_496_wildmn", "tail_name": "野鬃", "source_section": "语音", "quote": "正义号的主人，野鬃骑士艾沃娜将正义号从已经废弃的状态重新启动并修好。", "notes": "主人"}

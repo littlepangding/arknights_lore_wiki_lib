@@ -1,5 +1,8 @@
-{"head": "char_4098_vvana", "type": "identifies_as", "tail": "char_4098_vvana", "tail_name": "烛骑士", "notes": "曾用的竞技骑士封号"}
-{"head": "char_4098_vvana", "type": "ally_of", "tail": "ent_580e0b", "tail_name": "玛嘉烈·临光", "notes": "好友，由其举荐加入罗德岛"}
-{"head": "char_4098_vvana", "type": "ally_of", "tail": "ent_5b3f20", "tail_name": "玛恩纳·临光", "notes": "曾同行回到卡西米尔"}
-{"head": "char_4098_vvana", "type": "family_of", "tail": "ent_fe469a", "tail_name": "罗素", "notes": "养母，卡西米尔大骑士长"}
-{"head": "char_4098_vvana", "type": "ally_of", "tail": "ent_d15ba8", "tail_name": "布兰特·赖纳", "notes": "莱塔尼亚亲友，金律法卫"}
+{"head": "char_4098_vvana", "type": "identifies_as", "tail": "char_4098_vvana", "tail_name": "烛骑士", "source_section": "客观履历", "quote": "薇薇安娜·德罗斯特，……前卡西米尔人气竞技骑士。", "notes": "竞技骑士封号"}
+{"head": "char_4098_vvana", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在罗德岛登记为合作干员。"}
+{"head": "char_4098_vvana", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_4098_vvana", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "客观履历", "quote": "前卡西米尔人气竞技骑士。", "notes": "曾长期在此生活并成名"}
+{"head": "char_4098_vvana", "type": "family_of", "tail": "ent_fe469a", "tail_name": "罗素", "source_section": "档案资料二", "quote": "她的养母，大骑士长罗素虽在薇薇安娜到达大骑士领的那一天就与她共进了午餐", "notes": "养母"}
+{"head": "char_4098_vvana", "type": "ally_of", "tail": "ent_580e0b", "tail_name": "玛嘉烈·临光", "source_section": "档案资料二", "quote": "玛嘉烈提到她在切尔诺伯格直面整合运动的时光……都让薇薇安娜很好奇。", "notes": "挚友"}
+{"head": "char_4098_vvana", "type": "ally_of", "tail": "ent_5b3f20", "tail_name": "玛恩纳·临光", "source_section": "档案资料二", "quote": "当她将……消息告知玛恩纳后，两人同行回到了卡西米尔并……告知了玛嘉烈。", "notes": "同行/盟友"}
+{"head": "char_4098_vvana", "type": "ally_of", "tail": "ent_d15ba8", "tail_name": "布兰特·赖纳", "source_section": "晋升记录", "quote": "经身份核实，发件人金律法卫布兰特·赖纳为收件人亲友。", "notes": "亲友"}

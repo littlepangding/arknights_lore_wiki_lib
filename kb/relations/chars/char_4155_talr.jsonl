@@ -1,4 +1,6 @@
-{"head": "char_4155_talr", "type": "identifies_as", "tail": "char_4155_talr", "tail_name": "卢奇诺·德蒙塔诺", "notes": "本名"}
-{"head": "char_4155_talr", "type": "identifies_as", "tail": "ent_6d7a98", "tail_name": "卢奇诺", "notes": "本名"}
-{"head": "char_4155_talr", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰"}
-{"head": "char_4155_talr", "type": "ally_of", "tail": "char_254_vodfox", "tail_name": "巫恋"}
+{"head": "char_4155_talr", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_4155_talr", "type": "identifies_as", "tail": "char_4155_talr", "tail_name": "卢奇诺·德蒙塔诺", "source_section": "客观履历", "quote": "干员裁度，本名卢奇诺·德蒙塔诺", "notes": "本名"}
+{"head": "char_4155_talr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经由叙拉古办事处推介至罗德岛交流访问", "notes": "交流访问"}
+{"head": "char_4155_talr", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "档案资料一", "quote": "在他们共同完成几篇文章和试做了几件样衣之后，梓兰立刻开始宣扬一些“新风貌、新时尚”", "notes": "合作推广时尚新风"}
+{"head": "char_4155_talr", "type": "family_of", "tail": "ent_54ea2f", "tail_name": "翁贝托", "source_section": "档案资料二", "quote": "老翁贝托从狼那里学会了全部的裁缝手艺…想着以后要把自己的手艺全部教给他", "notes": "祖父"}
+{"head": "char_4155_talr", "type": "ally_of", "tail": "char_254_vodfox", "tail_name": "巫恋", "source_section": "档案资料二", "quote": "那天巫恋弄丢的布偶娃娃出现在你床头的时候，你为什么吓得连耳朵都竖不起来了？", "notes": "提及，互动"}

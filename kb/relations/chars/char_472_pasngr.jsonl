@@ -1,3 +1,5 @@
-{"head": "char_472_pasngr", "type": "identifies_as", "tail": "ent_c36fa8", "tail_name": "沙卒", "notes": "在萨尔贡时期的名号"}
-{"head": "char_472_pasngr", "type": "subordinate_of", "tail": "ent_76797a", "tail_name": "索恩", "notes": "曾为索恩教授的研究助手"}
-{"head": "char_472_pasngr", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "旧识与救命恩人"}
+{"head": "char_472_pasngr", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_472_pasngr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "并以工程部干员的身份活跃在各项行动中。"}
+{"head": "char_472_pasngr", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料四", "quote": "异客曾说，凯尔希医生是他的救命恩人。"}
+{"head": "char_472_pasngr", "type": "ally_of", "tail": "char_379_sesa", "tail_name": "慑砂", "source_section": "档案资料四", "quote": "他甚至热衷于帮助慑砂拼凑真相，并暗示其真相的种种可能。"}
+{"head": "char_472_pasngr", "type": "subordinate_of", "tail": "ent_c57add", "tail_name": "老伊辛", "source_section": "晋升记录", "quote": "老伊辛赐予了我这个能力", "notes": "赐予其能力的萨尔贡长者"}

@@ -1,11 +1,9 @@
-{"head": "char_4093_frston", "type": "identifies_as", "tail": "ent_7f24be", "tail_name": "特雷弗·弗里斯顿", "notes": "其内部搭载的完整人格身份"}
-{"head": "char_4093_frston", "type": "identifies_as", "tail": "char_4093_frston", "tail_name": "弗里斯顿", "notes": "本人更认可的自称，抗拒“-3”后缀"}
-{"head": "char_4093_frston", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "对其负有直接责任的决策者"}
-{"head": "char_4093_frston", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "主导其研发、组装与维护的工程师"}
-{"head": "char_4093_frston", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_4093_frston", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_4093_frston", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "notes": "聘请其为研究室顾问并进行学术交流"}
-{"head": "char_4093_frston", "type": "ally_of", "tail": "char_285_medic2", "tail_name": "Lancet-2", "notes": "同为罗德岛智能作业平台"}
-{"head": "char_4093_frston", "type": "ally_of", "tail": "char_286_cast3", "tail_name": "Castle-3", "notes": "同为罗德岛智能作业平台"}
-{"head": "char_4093_frston", "type": "ally_of", "tail": "char_376_therex", "tail_name": "THRM-EX", "notes": "同为罗德岛智能作业平台"}
-{"head": "char_4093_frston", "type": "ally_of", "tail": "char_4000_jnight", "tail_name": "正义骑士号", "notes": "同为罗德岛智能作业平台"}
+{"head": "char_4093_frston", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "基础档案", "quote": "制造商：罗德岛"}
+{"head": "char_4093_frston", "type": "identifies_as", "tail": "ent_7f24be", "tail_name": "特雷弗·弗里斯顿", "source_section": "档案资料三", "quote": "我们需要特雷弗·弗里斯顿的知识。……我会说服他，毕竟他就是那样的人。", "notes": "人格程式原型及核心数据来源"}
+{"head": "char_4093_frston", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "客观履历", "quote": "Friston-3由可露希尔亲自主持概念设计、落地组装与测试应用", "notes": "设计者与直接上级"}
+{"head": "char_4093_frston", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "我还要去一趟凯尔希的办公室，想必她又在无谓地熬夜。", "notes": "由其带回罗德岛并负责"}
+{"head": "char_4093_frston", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "source_section": "档案资料二", "quote": "我已经聘请Friston-3先生为罗德岛生物工程研究室的特别顾问", "notes": "受聘为生物工程特别顾问"}
+{"head": "char_4093_frston", "type": "ally_of", "tail": "char_285_medic2", "tail_name": "Lancet-2", "source_section": "语音", "quote": "我会将作战计划布置给THRM-EX和Lancet-2。", "notes": "同为罗德岛智能作业平台"}
+{"head": "char_4093_frston", "type": "ally_of", "tail": "char_376_therex", "tail_name": "THRM-EX", "source_section": "语音", "quote": "我会将作战计划布置给THRM-EX和Lancet-2。", "notes": "同为罗德岛智能作业平台"}
+{"head": "char_4093_frston", "type": "ally_of", "tail": "char_286_cast3", "tail_name": "Castle-3", "source_section": "档案资料二", "quote": "Castle-3大哥经历得多所以懂的也多……", "notes": "同为罗德岛智能作业平台"}
+{"head": "char_4093_frston", "type": "ally_of", "tail": "char_4000_jnight", "tail_name": "正义骑士号", "source_section": "语音", "quote": "欸，“正义骑士号”，THRM-EX，你们干嘛？", "notes": "罗德岛智能作业平台同伴"}

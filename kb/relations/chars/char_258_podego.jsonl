@@ -1,2 +1,4 @@
-{"head": "char_258_podego", "type": "subordinate_of", "tail": "char_181_flower", "tail_name": "调香师", "notes": "同事兼学徒"}
-{"head": "char_258_podego", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师"}
+{"head": "char_258_podego", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "波登可是以普通流程应聘进入罗德岛的干员"}
+{"head": "char_258_podego", "type": "subordinate_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "客观履历", "quote": "在调香师主管的庭院里负责照看温室与花卉培植。", "notes": "主管为调香师"}
+{"head": "char_258_podego", "type": "subordinate_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "档案资料三", "quote": "成为调香师的同事兼学徒其实完全是一场意外。", "notes": "调香师的学徒"}
+{"head": "char_258_podego", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "档案资料三", "quote": "成为调香师的同事兼学徒其实完全是一场意外。", "notes": "调香师的同事"}

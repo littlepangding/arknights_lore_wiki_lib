@@ -1,4 +1,6 @@
-{"head": "char_214_kafka", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "引荐人，被卡夫卡视为首位深交的朋友"}
-{"head": "char_214_kafka", "type": "ally_of", "tail": "char_264_f12yin", "tail_name": "山", "notes": "一同登记加入罗德岛"}
-{"head": "char_214_kafka", "type": "ally_of", "tail": "char_451_robin", "tail_name": "罗宾", "notes": "一同登记加入罗德岛"}
-{"head": "char_214_kafka", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "notes": "关系良好，任务空闲时常去其庭院"}
+{"head": "char_214_kafka", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "前哥伦比亚某城园艺师，经赫默引荐加入罗德岛。"}
+{"head": "char_214_kafka", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_214_kafka", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "档案资料四", "quote": "如果说博士是她的第二个朋友，那么偶然认识的赫默就是第一个。", "notes": "第一个朋友"}
+{"head": "char_214_kafka", "type": "ally_of", "tail": "char_264_f12yin", "tail_name": "山", "source_section": "档案资料二", "quote": "在完成山和罗宾以及睡莲的注册后，她是打算离去的，不过被赫默留了下来。", "notes": "同行注册"}
+{"head": "char_214_kafka", "type": "ally_of", "tail": "char_451_robin", "tail_name": "罗宾", "source_section": "档案资料二", "quote": "在完成山和罗宾以及睡莲的注册后，她是打算离去的，不过被赫默留了下来。", "notes": "同行注册"}
+{"head": "char_214_kafka", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "晋升记录", "quote": "她往往会出现在调香师的庭院中，她们现在的关系十分良好。", "notes": "关系良好"}

@@ -1,2 +1,6 @@
-{"head": "char_464_cement", "type": "identifies_as", "tail": "char_464_cement", "tail_name": "夏娜·穆伊曼"}
-{"head": "char_464_cement", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲"}
+{"head": "char_464_cement", "type": "identifies_as", "tail": "char_464_cement", "tail_name": "夏娜·穆伊曼", "source_section": "客观履历", "quote": "夏娜·穆伊曼，雷姆必拓夏娜工程小队负责人……代号“洋灰”。", "notes": "本名"}
+{"head": "char_464_cement", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为非常驻工程顾问参与罗德岛相关任务，代号“洋灰”。", "notes": "非常驻工程顾问"}
+{"head": "char_464_cement", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "提请修正四处，已向可露希尔确认，判定无误，可执行。", "notes": "工程业务确认"}
+{"head": "char_464_cement", "type": "ally_of", "tail": "char_181_flower", "tail_name": "莱娜", "source_section": "档案资料一", "quote": "感谢莱娜和波登可的邀请，遗憾的是，自己因工程排期紧张、无法在罗德岛本舰久留......", "notes": "受邀交流"}
+{"head": "char_464_cement", "type": "ally_of", "tail": "char_258_podego", "tail_name": "波登可", "source_section": "档案资料一", "quote": "感谢莱娜和波登可的邀请，遗憾的是，自己因工程排期紧张、无法在罗德岛本舰久留......", "notes": "受邀交流"}
+{"head": "char_464_cement", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "临床诊断分析", "quote": "“上次嘉维尔试了，她用上了双手。”“那洋灰......力气还蛮大的。”", "notes": "同僚"}

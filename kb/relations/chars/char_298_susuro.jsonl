@@ -1,3 +1,5 @@
-{"head": "char_298_susuro", "type": "ally_of", "tail": "char_117_myrrh", "tail_name": "末药", "notes": "罗德岛医疗组同伴"}
-{"head": "char_298_susuro", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "罗德岛医疗组同伴"}
-{"head": "char_298_susuro", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "notes": "罗德岛医疗组同伴"}
+{"head": "char_298_susuro", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛担任医疗干员，是总部后勤医疗体系内的坚实力量。"}
+{"head": "char_298_susuro", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_298_susuro", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "语音", "quote": "比起赫默医生和闪灵医生，我的能力还差的很远吧…", "notes": "医疗组同僚"}
+{"head": "char_298_susuro", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "source_section": "语音", "quote": "比起赫默医生和闪灵医生，我的能力还差的很远吧…", "notes": "医疗组同僚"}
+{"head": "char_298_susuro", "type": "ally_of", "tail": "char_117_myrrh", "tail_name": "末药", "source_section": "语音", "quote": "嗯，这些作战记录的笔记我得多抄录几份，给末药她们带去。", "notes": "医疗组同僚"}

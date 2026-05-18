@@ -1,2 +1,4 @@
-{"head": "char_405_absin", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "在其指导下接受训练与测试"}
-{"head": "char_405_absin", "type": "rival_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": "导致其家乡毁灭与双亲离世的敌对组织"}
+{"head": "char_405_absin", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_405_absin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "自愿申请加入罗德岛。"}
+{"head": "char_405_absin", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料二", "quote": "在接受训练与测试期间，苦艾在各方面的表现都令作为教官的杜宾感到满意。", "notes": "教官"}
+{"head": "char_405_absin", "type": "rival_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "source_section": "档案资料一", "quote": "在整合运动的占领下，切尔诺伯格逐步陷入混乱的过程。"}

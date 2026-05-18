@@ -1,6 +1,7 @@
-{"head": "char_1024_hbisc2", "type": "family_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "胞妹"}
-{"head": "char_1024_hbisc2", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "医疗部主管"}
-{"head": "char_1024_hbisc2", "type": "subordinate_of", "tail": null, "tail_name": "Pith", "ambiguous_candidates": ["char_509_acast", "char_612_accast"], "notes": "曾跟随学习的医疗前辈"}
-{"head": "char_1024_hbisc2", "type": "subordinate_of", "tail": "ent_6f4edd", "tail_name": "行板", "notes": "罗德岛夕照区办事处负责人"}
-{"head": "char_1024_hbisc2", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "notes": "医疗部同事"}
-{"head": "char_1024_hbisc2", "type": "identifies_as", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "异格前代号"}
+{"head": "char_1024_hbisc2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "作为罗德岛新一代的年轻力量，从A1预备组走出来的这些孩子的成长，大家都是看在眼里的。"}
+{"head": "char_1024_hbisc2", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_1024_hbisc2", "type": "identifies_as", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "基础档案", "quote": "【代号】芙蓉", "notes": "过去的代号/异格前身份"}
+{"head": "char_1024_hbisc2", "type": "family_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "档案资料三", "quote": "炎熔也多次找到过我们，请我们多加留意芙蓉的身心状况。", "notes": "妹妹"}
+{"head": "char_1024_hbisc2", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "source_section": "临床诊断分析", "quote": "“芙蓉小姐在健康管理方面很专业，对自己也很严格。”——安赛尔"}
+{"head": "char_1024_hbisc2", "type": "ally_of", "tail": null, "tail_name": "Pith", "source_section": "档案资料一", "quote": "之前那个整天跟在干员Pith身后问这问那的小跟班，如今也担起了......前辈角色。", "ambiguous_candidates": ["char_509_acast", "char_612_accast"], "notes": "曾作为其跟班学习"}
+{"head": "char_1024_hbisc2", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "目前已有的研究成果得到了凯尔希医生的高度认可。"}

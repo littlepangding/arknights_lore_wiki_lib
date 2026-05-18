@@ -1,5 +1,7 @@
-{"head": "char_4125_rdoc", "type": "identifies_as", "tail": "char_4125_rdoc", "tail_name": "古斯塔夫·卡特伯", "notes": "本名"}
-{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_457_blitz", "tail_name": "闪击", "notes": "彩虹小队队友"}
-{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_4126_fuze", "tail_name": "导火索", "notes": "彩虹小队队友"}
-{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_4123_ela", "tail_name": "艾拉", "notes": "彩虹小队队友"}
-{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_458_rfrost", "tail_name": "霜华", "notes": "彩虹小队队友"}
+{"head": "char_4125_rdoc", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "在事件结束后登记在罗德岛合作人员的名单里。", "notes": "合作人员"}
+{"head": "char_4125_rdoc", "type": "identifies_as", "tail": "char_4125_rdoc", "tail_name": "古斯塔夫·卡特伯", "source_section": "档案资料一", "quote": "干员古斯塔夫·卡特伯，代号医生，彩虹小队成员……", "notes": "本名"}
+{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_457_blitz", "tail_name": "闪击", "source_section": "档案资料四", "quote": "在战斗中，医生不像闪击那样挡在所有人身前……", "notes": "彩虹小队队友"}
+{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_4126_fuze", "tail_name": "导火索", "source_section": "档案资料四", "quote": "……不像导火索那样引发令人目眩的爆炸……", "notes": "彩虹小队队友"}
+{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_4123_ela", "tail_name": "艾拉", "source_section": "档案资料四", "quote": "……不像艾拉那样用艺术家般的思路达成目标……", "notes": "彩虹小队队友"}
+{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_458_rfrost", "tail_name": "霜华", "source_section": "档案资料四", "quote": "……甚至不像霜华，在意想不到的地点给人“惊喜”。", "notes": "彩虹小队队友"}
+{"head": "char_4125_rdoc", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "晋升记录", "quote": "要不是可露希尔觉得不对，医生带着上战场的就不是激素手枪……", "notes": "负责装备维护与审核"}

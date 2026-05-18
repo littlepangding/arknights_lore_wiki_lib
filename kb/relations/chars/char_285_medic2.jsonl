@@ -1,1 +1,4 @@
-{"head": "char_285_medic2", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "由其进行客制化改造并派遣执行任务"}
+{"head": "char_285_medic2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛医疗机器人Lancet-2，被工程师可露希尔派遣来执行战地医疗任务。"}
+{"head": "char_285_medic2", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【产地】哥伦比亚"}
+{"head": "char_285_medic2", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "客观履历", "quote": "Lancet-2是可露希尔客制化后的雷神存在者™S Typer 62六轮作业平台", "notes": "负责客制化改造的工程师"}
+{"head": "char_285_medic2", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "不然凯尔希医生又要向你说教了。", "notes": "罗德岛医疗部门负责人"}

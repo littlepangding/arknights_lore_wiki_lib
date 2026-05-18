@@ -1,4 +1,6 @@
-{"head": "char_499_kaitou", "type": "identifies_as", "tail": "char_499_kaitou", "tail_name": "海因茨", "notes": "本名与表面身份"}
-{"head": "char_499_kaitou", "type": "ally_of", "tail": "char_183_skgoat", "tail_name": "地灵", "notes": "常探讨矿物与地质知识"}
-{"head": "char_499_kaitou", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "notes": "常交流相关学识"}
-{"head": "char_499_kaitou", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "为其贸易订单提供协助"}
+{"head": "char_499_kaitou", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_499_kaitou", "type": "identifies_as", "tail": "char_499_kaitou", "tail_name": "海因茨", "source_section": "客观履历", "quote": "海因茨，宝石鉴定师……折光，该代号出现在一系列宝石盗窃案的犯罪预告中。", "notes": "曾用名/鉴定师身份"}
+{"head": "char_499_kaitou", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "来到罗德岛的宝石鉴定师坦然地选择了沿用这一代号。"}
+{"head": "char_499_kaitou", "type": "ally_of", "tail": "char_183_skgoat", "tail_name": "地灵", "source_section": "档案资料四", "quote": "罗德岛干员们时常能看到他与地灵这样出身莱塔尼亚的地质学者长谈"}
+{"head": "char_499_kaitou", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "source_section": "档案资料四", "quote": "有时还能邀请到忙碌的艾雅法拉加入交流。"}
+{"head": "char_499_kaitou", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料四", "quote": "偶尔为可露希尔千奇百怪的贸易订单提供协助。", "notes": "业务协助"}

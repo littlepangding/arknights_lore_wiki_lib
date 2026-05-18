@@ -1,2 +1,6 @@
-{"head": "char_341_sntlla", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "为其晶化眼睛提供治疗方案与建议的负责人"}
-{"head": "char_341_sntlla", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "建立信任并使其放下偏见的罗德岛领导者"}
+{"head": "char_341_sntlla", "type": "origin_from", "tail": "ent_4aa276", "tail_name": "萨米", "source_section": "基础档案", "quote": "【出身地】萨米"}
+{"head": "char_341_sntlla", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在矿石病病情延缓后将罗德岛当作自己的部族，从此获得了新生。"}
+{"head": "char_341_sntlla", "type": "rival_of", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "档案资料二", "quote": "她近乎歇斯底里，不计代价地袭击乌萨斯人"}
+{"head": "char_341_sntlla", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "晋升记录", "quote": "在和罗德岛医疗部的最高负责人，也就是凯尔希进行交流后…"}
+{"head": "char_341_sntlla", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料四", "quote": "当寒檀看见阿米娅微笑着和她握手时…"}
+{"head": "char_341_sntlla", "type": "subordinate_of", "tail": "ent_639c90", "tail_name": "雪祀", "source_section": "档案资料三", "quote": "部族的雪祀亲自将她抚育成人，并将部族的萨满传承、源石技艺都教授给了她。", "notes": "由其抚育成人并教授技艺"}

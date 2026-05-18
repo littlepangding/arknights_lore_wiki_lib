@@ -1,2 +1,5 @@
-{"head": "char_421_crow", "type": "family_of", "tail": "ent_c48d20", "tail_name": "潘乔", "notes": "养父"}
-{"head": "char_421_crow", "type": "family_of", "tail": "char_486_takila", "tail_name": "龙舌兰", "notes": "义兄"}
+{"head": "char_421_crow", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "多索雷斯事件后，与龙舌兰一同来到罗德岛……最终同意其加入罗德岛。"}
+{"head": "char_421_crow", "type": "family_of", "tail": "ent_c48d20", "tail_name": "潘乔", "source_section": "客观履历", "quote": "父亲死后被父亲战友潘乔收养，成为其养女", "notes": "养父"}
+{"head": "char_421_crow", "type": "family_of", "tail": "char_486_takila", "tail_name": "龙舌兰", "source_section": "档案资料三", "quote": "作为羽毛笔的义兄，他知道自己这个妹妹", "notes": "义兄"}
+{"head": "char_421_crow", "type": "subordinate_of", "tail": "ent_c48d20", "tail_name": "潘乔", "source_section": "档案资料三", "quote": "一旦她选择了加入计划，我们就不能忽视她作为一名反抗多索雷斯市政府的战士的身份", "notes": "听从养父指挥参与计划"}
+{"head": "char_421_crow", "type": "subordinate_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "语音", "quote": "博士，你好，我是陈小姐推荐来的，名字是拉菲艾拉", "notes": "受陈推荐加入罗德岛"}

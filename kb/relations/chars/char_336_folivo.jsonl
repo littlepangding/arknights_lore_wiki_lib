@@ -1,2 +1,3 @@
-{"head": "char_336_folivo", "type": "ally_of", "tail": "ent_bec5dd", "tail_name": "镜头", "notes": "摄影辅助机器人，被其视为最好的朋友与家人"}
-{"head": "char_336_folivo", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "为“镜头”安装发声设备并提供技术改造"}
+{"head": "char_336_folivo", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "同时为罗德岛提供野地考察与战场侦察服务。"}
+{"head": "char_336_folivo", "type": "family_of", "tail": "ent_bec5dd", "tail_name": "镜头", "source_section": "档案资料四", "quote": "稀音说，她相信自己的伙伴，“镜头”就是自己最好的家人之一。", "notes": "视其为最好的家人之一"}
+{"head": "char_336_folivo", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "“镜头”就被可露希尔改造成了能说话的摄影辅助设备。", "notes": "可露希尔协助改造并维护其设备"}

@@ -1,4 +1,5 @@
-{"head": "char_469_indigo", "type": "identifies_as", "tail": "ent_4fe363", "tail_name": "艾莉亚", "notes": "本名"}
-{"head": "char_469_indigo", "type": "ally_of", "tail": "char_129_bluep", "tail_name": "蓝毒", "notes": "好友"}
-{"head": "char_469_indigo", "type": "ally_of", "tail": "char_326_glacus", "tail_name": "格劳克斯", "notes": "游历时相识"}
-{"head": "char_469_indigo", "type": "subordinate_of", "tail": "ent_c9a31a", "tail_name": "老师", "notes": "灯塔见习看守人师徒"}
+{"head": "char_469_indigo", "type": "origin_from", "tail": "ent_830f95", "tail_name": "伊比利亚", "source_section": "基础档案", "quote": "【出身地】伊比利亚"}
+{"head": "char_469_indigo", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后经蓝毒介绍，入职罗德岛。"}
+{"head": "char_469_indigo", "type": "ally_of", "tail": "char_129_bluep", "tail_name": "蓝毒", "source_section": "档案资料二", "quote": "她是我的好友，我也并非这样的人。"}
+{"head": "char_469_indigo", "type": "ally_of", "tail": "char_326_glacus", "tail_name": "格劳克斯", "source_section": "客观履历", "quote": "在游历期间，与正执行外勤任务的蓝毒和格劳克斯相识。"}
+{"head": "char_469_indigo", "type": "subordinate_of", "tail": null, "tail_name": "老师", "source_section": "档案资料三", "quote": "在灯塔里，她遇见了她的老师，一位上了年纪、寡言但风趣的黎博利。", "ambiguous_candidates": ["ent_21ad57", "ent_39bbf6", "ent_c9a31a"], "notes": "师徒关系"}

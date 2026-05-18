@@ -1,3 +1,5 @@
-{"head": "char_206_gnosis", "type": "ally_of", "tail": "char_172_svrash", "tail_name": "银灰", "notes": "合作伙伴、儿时好友"}
-{"head": "char_206_gnosis", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "notes": "曾有过学术合作的学者"}
-{"head": "char_206_gnosis", "type": "identifies_as", "tail": "char_206_gnosis", "tail_name": "诺希斯", "notes": "本名"}
+{"head": "char_206_gnosis", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为罗德岛主要研究室的一员，活跃于科研一线。"}
+{"head": "char_206_gnosis", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_206_gnosis", "type": "identifies_as", "tail": "char_206_gnosis", "tail_name": "诺希斯", "source_section": "档案资料一", "quote": "据说，灵知这个代号的来源，是他的本名，诺希斯，意为知识、洞察。", "notes": "本名"}
+{"head": "char_206_gnosis", "type": "ally_of", "tail": "char_172_svrash", "tail_name": "银灰", "source_section": "档案资料一", "quote": "让人难以想象，他竟然是喀兰贸易的另一个创始人，银灰的合作伙伴。"}
+{"head": "char_206_gnosis", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "source_section": "语音", "quote": "她是个优秀的学者，我们曾经有过一些合作"}

@@ -1,6 +1,8 @@
-{"head": "char_265_sophia", "type": "identifies_as", "tail": "char_265_sophia", "tail_name": "佐菲娅", "notes": "本名"}
-{"head": "char_265_sophia", "type": "family_of", "tail": "char_148_nearl", "tail_name": "临光", "notes": "侄女"}
-{"head": "char_265_sophia", "type": "family_of", "tail": "char_423_blemsh", "tail_name": "瑕光", "notes": "侄女"}
-{"head": "char_265_sophia", "type": "family_of", "tail": "char_4064_mlynar", "tail_name": "玛恩纳", "notes": "亲戚"}
-{"head": "char_265_sophia", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "隶属于其领导的教官阵容"}
-{"head": "char_265_sophia", "type": "ally_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "教官同事，曾有分歧后达成和解"}
+{"head": "char_265_sophia", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_265_sophia", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现加入杜宾为首的教官阵容，日常以训练干员为主，必要时才会参加各项任务。", "notes": "教官"}
+{"head": "char_265_sophia", "type": "identifies_as", "tail": "char_265_sophia", "tail_name": "佐菲娅", "source_section": "客观履历", "quote": "鞭刃佐菲娅，前卡西米尔竞技骑士，亲缘关系上是干员临光及瑕光的姑母…", "notes": "本名"}
+{"head": "char_265_sophia", "type": "family_of", "tail": "char_148_nearl", "tail_name": "临光", "source_section": "客观履历", "quote": "亲缘关系上是干员临光及瑕光的姑母，曾打入特锦赛十六强…", "notes": "姑母"}
+{"head": "char_265_sophia", "type": "family_of", "tail": "char_423_blemsh", "tail_name": "瑕光", "source_section": "客观履历", "quote": "亲缘关系上是干员临光及瑕光的姑母，曾打入特锦赛十六强…", "notes": "姑母"}
+{"head": "char_265_sophia", "type": "family_of", "tail": "char_4064_mlynar", "tail_name": "玛恩纳", "source_section": "档案资料三", "quote": "她的想法和临光和瑕光真正的直系亲属，玛恩纳叔叔反倒有一些相近…", "notes": "亲属"}
+{"head": "char_265_sophia", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "客观履历", "quote": "现加入杜宾为首的教官阵容，日常以训练干员为主，必要时才会参加各项任务。", "notes": "教官组"}
+{"head": "char_265_sophia", "type": "ally_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料二", "quote": "在那之后，二人反而关系变得相当不错，时而能够看到在一起讨论战术或者只是一起吃饭的身影。", "notes": "同事"}

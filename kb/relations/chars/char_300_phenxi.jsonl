@@ -1,4 +1,7 @@
-{"head": "char_300_phenxi", "type": "subordinate_of", "tail": "ent_950cfc", "tail_name": "安多恩", "notes": "曾隶属于其担任队长的特勤小队"}
-{"head": "char_300_phenxi", "type": "ally_of", "tail": "char_213_mostma", "tail_name": "莫斯提马", "notes": "搭档、行动监管对象及前队友"}
-{"head": "char_300_phenxi", "type": "ally_of", "tail": "char_4193_lemuen", "tail_name": "蕾缪安", "notes": "前特勤小队队友"}
-{"head": "char_300_phenxi", "type": "identifies_as", "tail": "char_300_phenxi", "tail_name": "苦难陈述者", "notes": "曾用职务代号"}
+{"head": "char_300_phenxi", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_300_phenxi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现依据罗德岛与拉特兰教廷的合作协议，从罗德岛获得补给，并提供相关服务。"}
+{"head": "char_300_phenxi", "type": "subordinate_of", "tail": "ent_10983e", "tail_name": "拉特兰教廷", "source_section": "客观履历", "quote": "现依据罗德岛与拉特兰教廷的合作协议，从罗德岛获得补给，并提供相关服务。"}
+{"head": "char_300_phenxi", "type": "subordinate_of", "tail": "ent_950cfc", "tail_name": "安多恩", "source_section": "档案资料四", "quote": "据信，该小队队长当时由一名名叫安多恩的萨科塔担任", "notes": "前特勤小队队长"}
+{"head": "char_300_phenxi", "type": "ally_of", "tail": "char_213_mostma", "tail_name": "莫斯提马", "source_section": "档案资料一", "quote": "干员菲亚梅塔通常和莫斯提马一起行动，她声称自己是莫斯提马的监管人", "notes": "行动搭档及监管对象"}
+{"head": "char_300_phenxi", "type": "ally_of", "tail": "char_4193_lemuen", "tail_name": "蕾缪安", "source_section": "档案资料四", "quote": "小队成员之一蕾缪安入院至今，队员莫斯提马因堕天离开拉特兰，队员菲亚梅塔随后离开。", "notes": "前特勤小队队友"}
+{"head": "char_300_phenxi", "type": "identifies_as", "tail": "char_300_phenxi", "tail_name": "苦难陈述者", "source_section": "语音", "quote": "不许叫我“苦难陈述者”，“神选监工”和“燃烧使者”也不行！", "notes": "公证所曾用代号"}

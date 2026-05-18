@@ -1,11 +1,13 @@
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": null, "tail_name": "Touch", "ambiguous_candidates": ["char_510_amedic", "char_613_acmedc"]}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": null, "tail_name": "Raidian", "ambiguous_candidates": ["char_4195_radian", "char_614_acsupo"], "notes": "曾经的通讯员"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "notes": "特殊行动第三小队通讯员"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "Logos"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "ent_a467da", "tail_name": "Ace"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "ent_4866c5", "tail_name": "Outcast"}
-{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_391_rosmon", "tail_name": "迷迭香"}
+{"head": "char_4204_mantra", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "真言，罗德岛精英干员。"}
+{"head": "char_4204_mantra", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "客观履历", "quote": "受凯尔希邀请加入巴别塔"}
+{"head": "char_4204_mantra", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "客观履历", "quote": "受凯尔希邀请加入巴别塔"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "阿米娅也一样。这过程类似于在无休止的坠落中寻找能将自己安全托举的对象。"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": null, "tail_name": "Raidian", "source_section": "档案资料三", "quote": "那时候我还是你的通讯员。", "ambiguous_candidates": ["char_4195_radian", "char_614_acsupo"], "notes": "前特殊行动第三小队通讯员"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "source_section": "档案资料二", "quote": "导致通讯员极境被迫独自行动", "notes": "现任特殊行动第三小队通讯员"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "档案资料一", "quote": "没关系，我和煌会帮助她的^_^"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_391_rosmon", "tail_name": "迷迭香", "source_section": "语音", "quote": "煌和迷迭香都各自保存了一些其他人的旧物。"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "Logos", "source_section": "档案资料三", "quote": "旁边，Logos路过。他抛下一句“我也知道”"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "source_section": "档案资料三", "quote": "径直走向工作间尽头正在对咖啡机进行“人道主义改造”的Mechanist。"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "ent_a467da", "tail_name": "Ace", "source_section": "档案资料二", "quote": "协助Ace成功转移人质56名"}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": null, "tail_name": "Touch", "source_section": "档案资料一", "quote": "我的源石技艺对你的情况没有帮助，抱歉，Mantra。", "ambiguous_candidates": ["char_510_amedic", "char_613_acmedc"]}
+{"head": "char_4204_mantra", "type": "ally_of", "tail": "ent_4866c5", "tail_name": "Outcast", "source_section": "语音", "quote": "如果这场战斗里能有Outcast来机动配合，敌方动作应该能被更利落地打断。"}

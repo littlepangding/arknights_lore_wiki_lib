@@ -1,2 +1,2 @@
-{"head": "char_4172_xingzh", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌"}
-{"head": "char_4172_xingzh", "type": "family_of", "tail": "char_017_huang", "tail_name": "煌", "notes": "同一天出生的\"双胞胎妹妹\""}
+{"head": "char_4172_xingzh", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎国", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4172_xingzh", "type": "family_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "档案资料一", "quote": "“是......我妹吧。终于忙完了手头的事，准备跟我一起回一趟维多利亚。”", "notes": "孪生姐妹"}

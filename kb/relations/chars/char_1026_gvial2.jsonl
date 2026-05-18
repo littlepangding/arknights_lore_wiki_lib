@@ -1,6 +1,6 @@
-{"head": "char_1026_gvial2", "type": "ally_of", "tail": "char_411_tomimi", "tail_name": "特米米", "notes": "同乡，对其事迹推波助澜"}
-{"head": "char_1026_gvial2", "type": "ally_of", "tail": "char_416_zumama", "tail_name": "森蚺", "notes": "又名祖玛玛，为其制作全套战斗装备"}
-{"head": "char_1026_gvial2", "type": "ally_of", "tail": "ent_a820a0", "tail_name": "依娜姆", "notes": "同乡，现任阿卡胡拉王酋"}
-{"head": "char_1026_gvial2", "type": "ally_of", "tail": "char_4054_malist", "tail_name": "至简", "notes": "协助其组织际崖城杜林人撤离"}
-{"head": "char_1026_gvial2", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "医疗部直属上级"}
-{"head": "char_1026_gvial2", "type": "identifies_as", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "notes": "干员本体代号"}
+{"head": "char_1026_gvial2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "我是罗德岛的医生兼战士，嘉维尔。"}
+{"head": "char_1026_gvial2", "type": "ally_of", "tail": "char_411_tomimi", "tail_name": "特米米", "source_section": "语音", "quote": "祖玛玛会造机器，特米米会管理人才，依娜姆的王酋好像也当得像模像样......我的朋友们都很厉害嘛！", "notes": "朋友"}
+{"head": "char_1026_gvial2", "type": "ally_of", "tail": "char_416_zumama", "tail_name": "祖玛玛", "source_section": "语音", "quote": "祖玛玛会造机器，特米米会管理人才，依娜姆的王酋好像也当得像模像样......我的朋友们都很厉害嘛！", "notes": "朋友"}
+{"head": "char_1026_gvial2", "type": "ally_of", "tail": "ent_a820a0", "tail_name": "依娜姆", "source_section": "语音", "quote": "祖玛玛会造机器，特米米会管理人才，依娜姆的王酋好像也当得像模像样......我的朋友们都很厉害嘛！", "notes": "朋友"}
+{"head": "char_1026_gvial2", "type": "ally_of", "tail": "char_416_zumama", "tail_name": "森蚺", "source_section": "档案资料一", "quote": "于是森蚺用最好的材料赶制了一整套装备，从武器到盔甲再到配饰应有尽有。", "notes": "为她制作装备的同伴"}
+{"head": "char_1026_gvial2", "type": "identifies_as", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "基础档案", "quote": "【代号】嘉维尔", "notes": "异格干员的本名身份"}

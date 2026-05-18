@@ -1,5 +1,10 @@
-{"head": "char_4207_branch", "type": "identifies_as", "tail": "char_4207_branch", "tail_name": "别乔克", "notes": "常用名"}
-{"head": "char_4207_branch", "type": "ally_of", "tail": "char_193_frostl", "tail_name": "霜叶", "notes": "在罗德岛结交的同伴"}
-{"head": "char_4207_branch", "type": "family_of", "tail": "ent_acb645", "tail_name": "娜迦", "notes": "奶奶（实为“圣愚”）"}
-{"head": "char_4207_branch", "type": "ally_of", "tail": "ent_7474b1", "tail_name": "阿洛伊泽"}
-{"head": "char_4207_branch", "type": "ally_of", "tail": null, "tail_name": "Raidian", "ambiguous_candidates": ["char_4195_radian", "char_614_acsupo"]}
+{"head": "char_4207_branch", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛接受治疗，同时……作为罗德岛的外勤干员参与感染者救助工作。"}
+{"head": "char_4207_branch", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4207_branch", "type": "identifies_as", "tail": "char_4207_branch", "tail_name": "别乔克", "source_section": "客观履历", "quote": "折桠，常用名别乔克，曾为乌萨斯远北中心矿区工人", "notes": "常用名"}
+{"head": "char_4207_branch", "type": "family_of", "tail": "ent_acb645", "tail_name": "娜迦", "source_section": "晋升记录", "quote": "我终于，看清……那个人，就是娜迦奶奶！她好像，只是，出门了一会儿，就回来了。", "notes": "奶奶"}
+{"head": "char_4207_branch", "type": "ally_of", "tail": "char_193_frostl", "tail_name": "霜叶", "source_section": "档案资料二", "quote": "表达自我的方式……不止一种。我理解她，她也理解我。我不觉得她身上有什么“障碍”。"}
+{"head": "char_4207_branch", "type": "ally_of", "tail": null, "tail_name": "Raidian", "source_section": "档案资料四", "quote": "Raidian握住了折桠紧攥着枯草的手，说：“我们天黑后就出发。”", "ambiguous_candidates": ["char_4195_radian", "char_614_acsupo"]}
+{"head": "char_4207_branch", "type": "ally_of", "tail": "ent_bd0684", "tail_name": "雷尔金", "source_section": "语音", "quote": "雷尔金，他见到了太多……很复杂的事，最后，也变得，复杂。"}
+{"head": "char_4207_branch", "type": "ally_of", "tail": null, "tail_name": "阿洛伊泽", "source_section": "档案资料四", "quote": "幸存的矿工们……将作为“证人”，在阿洛伊泽的保护下，进入圣骏堡。", "ambiguous_candidates": ["ent_130f83", "ent_7474b1"]}
+{"head": "char_4207_branch", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料一", "quote": "在折桠正式办理入职手续之前……这份申请由阿米娅亲自签字批准。", "notes": "罗德岛领袖"}
+{"head": "char_4207_branch", "type": "subordinate_of", "tail": "char_4204_mantra", "tail_name": "Mantra", "source_section": "档案资料一", "quote": "Mantra就为她申请了特别心理干预治疗与心理康复课程", "notes": "心理干预负责人"}

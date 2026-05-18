@@ -1,3 +1,7 @@
-{"head": "char_486_takila", "type": "identifies_as", "tail": "char_486_takila", "tail_name": "埃内斯托·萨拉斯", "notes": "本名"}
-{"head": "char_486_takila", "type": "subordinate_of", "tail": "ent_1cbd16", "tail_name": "坎黛拉·桑切斯", "notes": "前下属"}
-{"head": "char_486_takila", "type": "family_of", "tail": "ent_c88e16", "tail_name": "拉菲艾拉", "notes": "义妹"}
+{"head": "char_486_takila", "type": "identifies_as", "tail": "char_486_takila", "tail_name": "埃内斯托·萨拉斯", "source_section": "客观履历", "quote": "本名埃内斯托·萨拉斯", "notes": "本名"}
+{"head": "char_486_takila", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后经由干员陈引荐，通过测试加入罗德岛。"}
+{"head": "char_486_takila", "type": "family_of", "tail": "char_421_crow", "tail_name": "羽毛笔", "source_section": "档案资料三", "quote": "当有调酒师，尤其是他的义妹，羽毛笔在时", "notes": "义妹"}
+{"head": "char_486_takila", "type": "subordinate_of", "tail": "ent_1cbd16", "tail_name": "坎黛拉·桑切斯", "source_section": "客观履历", "quote": "干员龙舌兰确实不愧为多索雷斯市长女士手下不可多得的外交人才。", "notes": "前任雇主"}
+{"head": "char_486_takila", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料三", "quote": "杜宾将他视作一个来自祖国的，值得培育的青年，对他相当关注", "notes": "前辈指导关系"}
+{"head": "char_486_takila", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "客观履历", "quote": "后经由干员陈引荐，通过测试加入罗德岛。", "notes": "引荐人"}
+{"head": "char_486_takila", "type": "rival_of", "tail": null, "tail_name": "林", "source_section": "语音", "quote": "每次和陈小姐，还有那位林小姐说话，都让人挺紧张的，我可不想再被她们揍一次", "ambiguous_candidates": ["char_4080_lin", "ent_7b7416"], "notes": "曾有冲突的对象"}

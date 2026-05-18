@@ -1,4 +1,7 @@
-{"head": "char_202_demkni", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "莱茵生命前同事，因实验产生矛盾"}
-{"head": "char_202_demkni", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "notes": "承诺会一直保护的对象"}
-{"head": "char_202_demkni", "type": "ally_of", "tail": "char_128_plosis", "tail_name": "白面鸮", "notes": "莱茵生命前同事"}
-{"head": "char_202_demkni", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "在处理莱茵生命问题上观点一致"}
+{"head": "char_202_demkni", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_202_demkni", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "客观履历", "quote": "塞雷娅，前莱茵生命防卫科主任。", "notes": "前防卫科主任"}
+{"head": "char_202_demkni", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料二", "quote": "如同少数罗德岛干员所说，塞雷娅女士是罗德岛不可多得的战略性干员之一。"}
+{"head": "char_202_demkni", "type": "ally_of", "tail": "char_128_plosis", "tail_name": "白面鸮", "source_section": "临床诊断分析", "quote": "塞雷娅是我在莱茵生命时的同事", "notes": "前同事"}
+{"head": "char_202_demkni", "type": "rival_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "档案资料三", "quote": "隶属莱茵生命的医疗干员赫默，却对塞雷娅女士表现出了敌意。", "notes": "因实验产生冲突"}
+{"head": "char_202_demkni", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "source_section": "语音", "quote": "请你帮我转告伊芙利特，“无论今后发生什么，我都会保护你”......", "notes": "誓言保护的对象"}
+{"head": "char_202_demkni", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料四", "quote": "塞雷娅与我的观点一致。"}

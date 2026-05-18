@@ -1,6 +1,7 @@
-{"head": "char_4013_kjera", "type": "subordinate_of", "tail": "char_174_slbell", "tail_name": "初雪", "notes": "侍女长"}
-{"head": "char_4013_kjera", "type": "ally_of", "tail": "char_174_slbell", "tail_name": "初雪", "notes": "圣女恩雅"}
-{"head": "char_4013_kjera", "type": "ally_of", "tail": "char_172_svrash", "tail_name": "银灰", "notes": "恩希欧迪斯"}
-{"head": "char_4013_kjera", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "知晓其真实身份"}
-{"head": "char_4013_kjera", "type": "ally_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "同类实体"}
-{"head": "char_4013_kjera", "type": "identifies_as", "tail": "char_4013_kjera", "tail_name": "耶拉冈德", "notes": "谢拉格神灵"}
+{"head": "char_4013_kjera", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_4013_kjera", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "作为圣女的代表加入罗德岛。"}
+{"head": "char_4013_kjera", "type": "subordinate_of", "tail": "char_174_slbell", "tail_name": "初雪", "source_section": "客观履历", "quote": "谢拉格圣女，恩雅·希瓦艾什，也就是干员初雪的侍女长", "notes": "侍女长"}
+{"head": "char_4013_kjera", "type": "ally_of", "tail": "char_172_svrash", "tail_name": "银灰", "source_section": "档案资料二", "quote": "当银灰造访罗德岛时，她也并不避讳与银灰出现在同一个场合"}
+{"head": "char_4013_kjera", "type": "ally_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "晋升记录", "quote": "不过，她和年应当是同类……年似乎也相当中意她", "notes": "巨兽同类"}
+{"head": "char_4013_kjera", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "正如凯尔希医生所说，“在她所有还活着的同类中，她恐怕是最好相处的之一”"}
+{"head": "char_4013_kjera", "type": "identifies_as", "tail": "char_4013_kjera", "tail_name": "耶拉冈德", "source_section": "档案资料四", "quote": "博士，你应该能猜到我是谁，我就是耶拉冈德？", "notes": "谢拉格神明化身"}

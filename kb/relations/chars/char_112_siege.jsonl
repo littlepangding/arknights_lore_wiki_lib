@@ -1,3 +1,5 @@
-{"head": "char_112_siege", "type": "ally_of", "tail": "char_155_tiger", "tail_name": "因陀罗", "notes": "格拉斯哥帮成员"}
-{"head": "char_112_siege", "type": "ally_of", "tail": "ent_777f65", "tail_name": "高文", "notes": "早期同伴"}
-{"head": "char_112_siege", "type": "identifies_as", "tail": "ent_69c845", "tail_name": "维娜", "notes": "本名"}
+{"head": "char_112_siege", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_112_siege", "type": "identifies_as", "tail": "ent_69c845", "tail_name": "维娜", "source_section": "客观履历", "quote": "维娜，代号推进之王，维多利亚公民，大部分履历缺失。", "notes": "本名"}
+{"head": "char_112_siege", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于多个测试中皆获得优异成绩，遂获准加入罗德岛。"}
+{"head": "char_112_siege", "type": "ally_of", "tail": "char_155_tiger", "tail_name": "因陀罗", "source_section": "语音", "quote": "和因陀罗他们在维多利亚的街头并肩作战——回想起来，我也慢慢变得珍惜起这段回忆了。", "notes": "格拉斯哥帮同伴"}
+{"head": "char_112_siege", "type": "ally_of", "tail": "ent_777f65", "tail_name": "高文", "source_section": "语音", "quote": "你说高文他们？......与其说是我遇见他们，倒不如说是他们捡到了我。", "notes": "同伴"}

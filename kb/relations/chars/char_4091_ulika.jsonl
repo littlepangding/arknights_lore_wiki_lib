@@ -1,8 +1,9 @@
-{"head": "char_4091_ulika", "type": "identifies_as", "tail": "char_4091_ulika", "tail_name": "尤里卡", "notes": "过去作为主持人时的名号"}
-{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_328_cammou", "tail_name": "卡达", "notes": "向其伸出援手并介绍其加入罗德岛"}
-{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "notes": "为其提供健康建议与拉伸训练"}
-{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "为其提供直播建议并策划首播"}
-{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_241_panda", "tail_name": "食铁兽", "notes": "直播嘉宾，为其介绍工作机会"}
-{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_336_folivo", "tail_name": "稀音", "notes": "直播嘉宾"}
-{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_376_therex", "tail_name": "THRM-EX", "notes": "直播嘉宾"}
-{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_486_takila", "tail_name": "龙舌兰", "notes": "曾在多索雷斯有过不愉快的一面之缘"}
+{"head": "char_4091_ulika", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经干员卡达介绍与罗德岛签订合作协议", "notes": "合作干员"}
+{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_328_cammou", "tail_name": "卡达", "source_section": "客观履历", "quote": "除了向自己伸出援手的卡达，主播U还与罗德岛上的一些干员有过一面之缘", "notes": "介绍人"}
+{"head": "char_4091_ulika", "type": "identifies_as", "tail": "char_4091_ulika", "tail_name": "尤里卡", "source_section": "客观履历", "quote": "尤里卡？——偶然路过的龙舌兰", "notes": "曾用名/真实身份"}
+{"head": "char_4091_ulika", "type": "rival_of", "tail": "char_486_takila", "tail_name": "龙舌兰", "source_section": "客观履历", "quote": "你认错人了你这个道貌岸然的大骗子！", "notes": "旧识，关系极差"}
+{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "临床诊断分析", "quote": "我可以帮忙做一些基础的拉伸。——嘉维尔", "notes": "健康指导"}
+{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "临床诊断分析", "quote": "嘉维尔，她在罗德岛的首播就靠你了！", "notes": "直播策划支持"}
+{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_376_therex", "tail_name": "THRM-EX", "source_section": "档案资料一", "quote": "嘉宾是，罗德岛最热情的干员，THRM-EX先生！", "notes": "直播嘉宾"}
+{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_336_folivo", "tail_name": "稀音", "source_section": "档案资料一", "quote": "你倒是说句话呀稀音小姐！", "notes": "直播采访对象"}
+{"head": "char_4091_ulika", "type": "ally_of", "tail": "char_241_panda", "tail_name": "食铁兽", "source_section": "档案资料一", "quote": "食铁兽小姐被主播U的职业精神感动，正在替她联系尚蜀文艺界的熟人", "notes": "吃播嘉宾及事业引路人"}

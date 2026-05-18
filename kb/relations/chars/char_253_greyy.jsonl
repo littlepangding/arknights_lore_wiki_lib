@@ -1,0 +1,6 @@
+{"head": "char_253_greyy", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "格雷伊，经多项测试后获准加入罗德岛"}
+{"head": "char_253_greyy", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "语音", "quote": "教授我基础源石技艺的是妈妈", "notes": "母亲，法术启蒙老师"}
+{"head": "char_253_greyy", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料一", "quote": "格雷伊的父亲为当地工人", "notes": "父亲"}
+{"head": "char_253_greyy", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "您说，凯尔希医生的实验室要新增电缆？"}
+{"head": "char_253_greyy", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "source_section": "语音", "quote": "咦？梅尔小姐的库房电量异常？", "notes": "罗德岛同僚，为其库房检查电量"}
+{"head": "char_253_greyy", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "source_section": "语音", "quote": "还有伊芙利特的房间又断电了？", "notes": "罗德岛同僚，为其房间维护电力"}

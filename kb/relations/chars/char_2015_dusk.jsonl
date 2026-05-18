@@ -1,5 +1,5 @@
-{"head": "char_2015_dusk", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "姐妹"}
-{"head": "char_2015_dusk", "type": "rival_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "关系不和，经常发生口角争执"}
-{"head": "char_2015_dusk", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "与其有多次往来，曾让其进入画卷"}
-{"head": "char_2015_dusk", "type": "ally_of", "tail": "char_362_saga", "tail_name": "嵯峨", "notes": "与其有多次往来，曾让其在画卷中游历"}
-{"head": "char_2015_dusk", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "受其安排进行入职测试与日常管理"}
+{"head": "char_2015_dusk", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_2015_dusk", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在留舰人员年的积极行动下，被以访客身份挟持至罗德岛。"}
+{"head": "char_2015_dusk", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "档案资料四", "quote": "我们这些兄弟姐妹，也没什么能做的。年还是不死心吧。", "notes": "姐妹"}
+{"head": "char_2015_dusk", "type": "ally_of", "tail": "char_362_saga", "tail_name": "嵯峨", "source_section": "档案资料三", "quote": "炎熔和嵯峨都说她们曾“误入夕的画卷之中”；不仅如此，嵯峨还“在夕的画卷里游历了十载岁月”。"}
+{"head": "char_2015_dusk", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "档案资料三", "quote": "炎熔和嵯峨都说她们曾“误入夕的画卷之中”；不仅如此，嵯峨还“在夕的画卷里游历了十载岁月”。"}

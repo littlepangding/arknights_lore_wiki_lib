@@ -1,6 +1,8 @@
-{"head": "char_4055_bgsnow", "type": "identifies_as", "tail": "ent_178711", "tail_name": "阿芙朵嘉·锐笔", "notes": "本名"}
-{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "ent_2391ba", "tail_name": "克罗绮·砖石", "notes": "际崖城商业代表，介绍其前往罗德岛"}
-{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "char_4054_malist", "tail_name": "至简", "notes": "际崖城同僚，在罗德岛受其关照"}
-{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "notes": "文学交流对象，同为乌萨斯出身"}
-{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "notes": "互称大将军，常一起进行积木游戏"}
-{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "ent_a820a0", "tail_name": "依娜姆", "notes": "萨尔贡外勤任务中的合作伙伴"}
+{"head": "char_4055_bgsnow", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4055_bgsnow", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为狙击干员参与外勤任务。"}
+{"head": "char_4055_bgsnow", "type": "identifies_as", "tail": "char_4055_bgsnow", "tail_name": "阿芙朵嘉", "source_section": "客观履历", "quote": "鸿雪，自称阿芙朵嘉·锐笔。可确认阿芙朵嘉为其本名", "notes": "本名"}
+{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "ent_2391ba", "tail_name": "克罗绮·砖石", "source_section": "客观履历", "quote": "经际崖城商业代表克罗绮·砖石介绍来罗德岛考察", "notes": "引荐人"}
+{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "char_4054_malist", "tail_name": "至简", "source_section": "档案资料二", "quote": "据干员至简透露，鸿雪在际崖城的时候并不是现在这样的。", "notes": "际崖城旧识"}
+{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "source_section": "档案资料二", "quote": "“大将军不想享受这场紧张刺激的比赛吗？”", "notes": "一起参与积木比赛"}
+{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "source_section": "档案资料四", "quote": "“请说吧，真理。我很高兴能遇到你这样敏锐的读者，怎么会觉得冒犯呢。”", "notes": "文学探讨对象"}
+{"head": "char_4055_bgsnow", "type": "ally_of", "tail": "ent_a820a0", "tail_name": "依娜姆", "source_section": "晋升记录", "quote": "和依娜姆说好了，我得先克制一下迫不及待的心情，晚些再去阿卡胡拉。", "notes": "萨尔贡地区的联系人"}

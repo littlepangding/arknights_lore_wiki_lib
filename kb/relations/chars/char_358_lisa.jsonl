@@ -1,7 +1,8 @@
-{"head": "char_358_lisa", "type": "identifies_as", "tail": "ent_ae87b1", "tail_name": "丽萨", "notes": "本名"}
-{"head": "char_358_lisa", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "东国神职人员"}
-{"head": "char_358_lisa", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "叙拉古某核心家族成员"}
-{"head": "char_358_lisa", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "接受其指导"}
-{"head": "char_358_lisa", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_358_lisa", "type": "ally_of", "tail": "char_281_popka", "tail_name": "泡普卡", "notes": "同龄同伴"}
-{"head": "char_358_lisa", "type": "ally_of", "tail": "char_254_vodfox", "tail_name": "巫恋", "notes": "同龄同伴"}
+{"head": "char_358_lisa", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "罗德岛干员丽萨......啊不对，是铃兰，干员铃兰！", "notes": "医疗干员"}
+{"head": "char_358_lisa", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "干员招聘文本", "quote": "东国的神秘技艺，叙拉古的自由与向往。", "notes": "母方阵营"}
+{"head": "char_358_lisa", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "客观履历", "quote": "在罗德岛接受治疗的同时，也在接受凯尔希医生的指导。", "notes": "医疗部门上级及指导者"}
+{"head": "char_358_lisa", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料三", "quote": "铃兰的父亲则是一位在东国某座城邦内小有名声的神职人员。", "notes": "东国神职人员"}
+{"head": "char_358_lisa", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料三", "quote": "铃兰小姐的母亲来自叙拉古，是叙拉古某核心家族的成员之一。", "notes": "叙拉古某家族成员"}
+{"head": "char_358_lisa", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "阿米娅姐姐真的很厉害，她有很多我没有想过的想法，也能很好地成为大家的表率。", "notes": "同伴及崇拜对象"}
+{"head": "char_358_lisa", "type": "ally_of", "tail": "char_281_popka", "tail_name": "泡普卡", "source_section": "档案资料四", "quote": "偶尔会和泡普卡和巫恋小姐待在一起请记住铃兰小姐就是我们的光——", "notes": "同龄玩伴"}
+{"head": "char_358_lisa", "type": "ally_of", "tail": "char_254_vodfox", "tail_name": "巫恋", "source_section": "档案资料四", "quote": "偶尔会和泡普卡和巫恋小姐待在一起请记住铃兰小姐就是我们的光——", "notes": "同龄玩伴"}

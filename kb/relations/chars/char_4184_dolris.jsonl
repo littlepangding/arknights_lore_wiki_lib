@@ -1,1 +1,3 @@
-{"head": "char_4184_dolris", "type": "ally_of", "tail": "char_274_astesi", "tail_name": "星极", "notes": "观星同好"}
+{"head": "char_4184_dolris", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "我也能坦然地说自己是罗德岛的一员了。"}
+{"head": "char_4184_dolris", "type": "ally_of", "tail": "char_274_astesi", "tail_name": "星极", "source_section": "语音", "quote": "最近，我会和星极小姐约在甲板上观察星空。", "notes": "观星同好"}
+{"head": "char_4184_dolris", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "source_section": "语音", "quote": "空小姐本人就和她的演出一样，始终让人感到温暖和坚强。", "notes": "偶像同行"}

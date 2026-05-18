@@ -1,1 +1,2 @@
-{"head": "char_289_gyuki", "type": "ally_of", "tail": "char_199_yak", "tail_name": "角峰", "notes": "组织足球对抗赛"}
+{"head": "char_289_gyuki", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "东国出身的流浪武者，机缘巧合之下加入罗德岛。"}
+{"head": "char_289_gyuki", "type": "ally_of", "tail": "char_199_yak", "tail_name": "角峰", "source_section": "语音", "quote": "好，那我要找角峰他们办场足球对抗赛！", "notes": "足球对抗赛玩伴"}

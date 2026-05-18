@@ -1,3 +1,4 @@
-{"head": "char_183_skgoat", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "notes": "同行天灾信使，有一定交情"}
-{"head": "char_183_skgoat", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "notes": "同族后辈，在工作中对其多有照顾"}
-{"head": "char_183_skgoat", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "因矿石病感染情况行动受其限制"}
+{"head": "char_183_skgoat", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "目前任职于罗德岛辅助干员小组，并为罗德岛提供地质勘探、天灾预警等天灾信使的相关服务。"}
+{"head": "char_183_skgoat", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_183_skgoat", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "source_section": "档案资料三", "quote": "在天灾信使中，地灵与普罗旺斯有一定交情", "notes": "同为天灾信使"}
+{"head": "char_183_skgoat", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "source_section": "档案资料三", "quote": "而对于同族后辈，同时也是火山学家的艾雅法拉，地灵在工作中也对其多有照顾。", "notes": "同族后辈"}

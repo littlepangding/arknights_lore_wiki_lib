@@ -1,3 +1,4 @@
-{"head": "char_134_ifrit", "type": "subordinate_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "监护人兼主治医师"}
-{"head": "char_134_ifrit", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "关系紧密，表现出高度依赖"}
-{"head": "char_134_ifrit", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "notes": "渴望向其证明自己"}
+{"head": "char_134_ifrit", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "干员伊芙利特是一位相对难以记述的干员。", "notes": "罗德岛干员"}
+{"head": "char_134_ifrit", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "干员招聘文本", "quote": "前莱茵生命医疗对象伊芙利特，想要烧尽赫默的敌人。", "notes": "前医疗对象"}
+{"head": "char_134_ifrit", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "档案资料一", "quote": "两人依然维持着在莱茵生命时期就已形成的紧密联系。", "notes": "监护人与主治医师"}
+{"head": "char_134_ifrit", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "source_section": "语音", "quote": "塞雷娅来了吗？让我去见——赫默不准？无所谓的吧？", "notes": "旧识"}

@@ -1,4 +1,3 @@
-{"head": "char_166_skfire", "type": "rival_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": "因杀害宠物菲尔而成为复仇对象"}
-{"head": "char_166_skfire", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_166_skfire", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_166_skfire", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔"}
+{"head": "char_166_skfire", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_166_skfire", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现任王者之杖驻罗德岛首席术师，与罗德岛签署合作协议…", "notes": "驻罗德岛首席术师"}
+{"head": "char_166_skfire", "type": "rival_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "source_section": "档案资料二", "quote": "王者之杖展开了对整合运动的复仇，并对本地整合运动造成了沉重的打击。"}

@@ -1,5 +1,7 @@
-{"head": "char_4009_irene", "type": "subordinate_of", "tail": "ent_16f711", "tail_name": "达里奥", "notes": "大审判官，艾丽妮的老师，亦师亦父"}
-{"head": "char_4009_irene", "type": "subordinate_of", "tail": "ent_ac2cfe", "tail_name": "卡门", "notes": "大审判官，审判庭改制者之一"}
-{"head": "char_4009_irene", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "引荐人及合作伙伴"}
-{"head": "char_4009_irene", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "notes": "共同对抗海嗣的战友"}
-{"head": "char_4009_irene", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "notes": "共同对抗海嗣的战友"}
+{"head": "char_4009_irene", "type": "origin_from", "tail": "ent_830f95", "tail_name": "伊比利亚", "source_section": "基础档案", "quote": "【出身地】伊比利亚"}
+{"head": "char_4009_irene", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "没有经历繁琐的步骤，艾丽妮就登记为罗德岛干员。"}
+{"head": "char_4009_irene", "type": "subordinate_of", "tail": null, "tail_name": "达里奥", "source_section": "客观履历", "quote": "艾丽妮，前伊比利亚审判官，大审判官达里奥的学生。", "ambiguous_candidates": ["ent_16f711", "ent_337897"], "notes": "导师，亦师亦父"}
+{"head": "char_4009_irene", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "客观履历", "quote": "经凯尔希亲自推荐，现以审判庭信使的身份与罗德岛签订合作协议", "notes": "由其经手档案并推荐"}
+{"head": "char_4009_irene", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "source_section": "语音", "quote": "我还是忍不住想问问，斯卡蒂平时跟你说话也是那副德行吗？", "notes": "阿戈尔猎人"}
+{"head": "char_4009_irene", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "source_section": "档案资料一", "quote": "艾丽妮远远地看着歌蕾蒂娅跳舞，脸上隐隐有种跃跃欲试的表情。", "notes": "阿戈尔猎人"}
+{"head": "char_4009_irene", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "source_section": "档案资料三", "quote": "“我最后想问的是，看到这一切后，你对它的态度呢？”“它是敌人。”"}

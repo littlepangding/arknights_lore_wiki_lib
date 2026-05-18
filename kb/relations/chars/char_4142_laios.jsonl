@@ -1,6 +1,7 @@
-{"head": "char_4142_laios", "type": "family_of", "tail": "ent_a9eb71", "tail_name": "法琳", "notes": "妹妹"}
-{"head": "char_4142_laios", "type": "ally_of", "tail": "char_4141_marcil", "tail_name": "玛露西尔", "notes": "小队同伴"}
-{"head": "char_4142_laios", "type": "ally_of", "tail": "char_4144_chilc", "tail_name": "齐尔查克", "notes": "小队同伴"}
-{"head": "char_4142_laios", "type": "ally_of", "tail": "char_4143_sensi", "tail_name": "森西", "notes": "小队同伴"}
-{"head": "char_4142_laios", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "小刻", "notes": "一起吃魔物的同伴"}
-{"head": "char_4142_laios", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "听从其管束"}
+{"head": "char_4142_laios", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在执行野外任务时，他总能为罗德岛提供不少作战帮助。"}
+{"head": "char_4142_laios", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "凯尔希医生让我待在这里，不许出去，不是看我和它关系好让我照顾它吗？"}
+{"head": "char_4142_laios", "type": "ally_of", "tail": "char_4141_marcil", "tail_name": "玛露西尔", "source_section": "档案资料二", "quote": "虽然玛露西尔等人成功将其捆绑禁闭，并向大家正式道了歉……", "notes": "小队成员"}
+{"head": "char_4142_laios", "type": "ally_of", "tail": "char_4144_chilc", "tail_name": "齐尔查克", "source_section": "语音", "quote": "本来我已经决定一个人去救法琳了，他们却还是愿意陪我一起，我很感谢他们。", "notes": "小队成员"}
+{"head": "char_4142_laios", "type": "ally_of", "tail": "char_4143_sensi", "tail_name": "森西", "source_section": "语音", "quote": "除了森西外还会有那么多干员对魔物感兴趣，他们还想跟着我们去迷宫里看看。", "notes": "小队成员"}
+{"head": "char_4142_laios", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "source_section": "语音", "quote": "小刻，这个生腌沙虫好吃吗？……能在这里遇到你真好！"}
+{"head": "char_4142_laios", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "source_section": "语音", "quote": "小心，这是极境拜托我孵化的黎博利的蛋，他说这几天就会破壳了……"}

@@ -1,6 +1,6 @@
-{"head": "char_474_glady", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "生父"}
-{"head": "char_474_glady", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "生母"}
-{"head": "char_474_glady", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂"}
-{"head": "char_474_glady", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "幽灵鲨"}
-{"head": "char_474_glady", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_474_glady", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣"}
+{"head": "char_474_glady", "type": "member_of", "tail": "ent_0b1d88", "tail_name": "深海猎人", "source_section": "客观履历", "quote": "阿戈尔军事团体“深海猎人”总战争设计师之一。", "notes": "总战争设计师"}
+{"head": "char_474_glady", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "兼任罗德岛的阿戈尔事务负责人。", "notes": "阿戈尔事务负责人"}
+{"head": "char_474_glady", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料四", "quote": "她尝试信任我们，只是她还太难信任别人。"}
+{"head": "char_474_glady", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "source_section": "语音", "quote": "幽灵鲨，斯卡蒂，我还能救回几个猎人？"}
+{"head": "char_474_glady", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "幽灵鲨", "source_section": "语音", "quote": "幽灵鲨，斯卡蒂，我还能救回几个猎人？"}
+{"head": "char_474_glady", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "source_section": "档案资料四", "quote": "未来想加害深海猎人的，将不只是深海教会与海嗣。"}

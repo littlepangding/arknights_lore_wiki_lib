@@ -1,3 +1,6 @@
-{"head": "char_306_leizi", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "notes": "共同调查与其身世相关的历史卷宗与疑案"}
-{"head": "char_306_leizi", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "在舰内协助其隐瞒行踪并提供行动担保"}
-{"head": "char_306_leizi", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "在龙门相识并正追踪其身后的秘密"}
+{"head": "char_306_leizi", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎国", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_306_leizi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "惊蛰，炎国大理寺所属官员，与罗德岛签署搜查协议后暂居于罗德岛。", "notes": "签署搜查协议的合作者"}
+{"head": "char_306_leizi", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "档案资料四", "quote": "跑去资料库和那个总是被她投诉电击她的惊蛰一起研读卷宗", "notes": "调查对象及协作研读"}
+{"head": "char_306_leizi", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料四", "quote": "一旁站着的阿米娅还给她们打保票一边嘴上道歉一边把我推出了门。"}
+{"head": "char_306_leizi", "type": "ally_of", "tail": "char_150_snakek", "tail_name": "蛇屠箱", "source_section": "档案资料四", "quote": "竟然和惊蛰一起吃了晚餐又被惊蛰送回A区"}
+{"head": "char_306_leizi", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "语音", "quote": "煌，你，陈，身上都藏着无数秘密......我一定会一一揭开。", "notes": "调查对象及旧识"}

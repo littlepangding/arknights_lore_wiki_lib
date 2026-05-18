@@ -1,1 +1,2 @@
-{"head": "char_4058_pepe", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "多次得到其引导与照顾"}
+{"head": "char_4058_pepe", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为外勤干员协助罗德岛在萨尔贡当地进行一系列考古勘察。", "notes": "外勤干员"}
+{"head": "char_4058_pepe", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "晋升记录", "quote": "凯尔希的出现解救了你们二人，她扶走了笑得上气不接下气的女孩"}

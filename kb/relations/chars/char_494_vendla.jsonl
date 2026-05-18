@@ -1,7 +1,9 @@
-{"head": "char_494_vendla", "type": "identifies_as", "tail": "char_494_vendla", "tail_name": "玛格达尔·肖", "notes": "本名"}
-{"head": "char_494_vendla", "type": "ally_of", "tail": "char_4040_rockr", "tail_name": "洛洛"}
-{"head": "char_494_vendla", "type": "ally_of", "tail": "char_4072_ironmn", "tail_name": "费斯特"}
-{"head": "char_494_vendla", "type": "ally_of", "tail": "ent_23c854", "tail_name": "芙蕾达"}
-{"head": "char_494_vendla", "type": "ally_of", "tail": "ent_9c3ee0", "tail_name": "威尔"}
-{"head": "char_494_vendla", "type": "ally_of", "tail": "ent_240c96", "tail_name": "汉克"}
-{"head": "char_494_vendla", "type": "ally_of", "tail": "char_181_flower", "tail_name": "莱娜"}
+{"head": "char_494_vendla", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_494_vendla", "type": "identifies_as", "tail": "char_494_vendla", "tail_name": "玛格达尔·肖", "source_section": "客观履历", "quote": "玛格达尔·肖，布伦特伍德镇上血魔大君仪式的幸存者", "notes": "本名"}
+{"head": "char_494_vendla", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "玛格达尔加入自救军，以后勤人员的身份提供帮助，后加入罗德岛。"}
+{"head": "char_494_vendla", "type": "ally_of", "tail": "char_4040_rockr", "tail_name": "洛洛", "source_section": "客观履历", "quote": "受伦蒂尼姆市民自救军成员洛洛与费斯特的邀请"}
+{"head": "char_494_vendla", "type": "ally_of", "tail": "char_4072_ironmn", "tail_name": "费斯特", "source_section": "客观履历", "quote": "受伦蒂尼姆市民自救军成员洛洛与费斯特的邀请"}
+{"head": "char_494_vendla", "type": "ally_of", "tail": "char_181_flower", "tail_name": "莱娜", "source_section": "档案资料二", "quote": "刺玫小姐……又不好意思拒绝大家的热情，只好偷偷来找我求助。", "notes": "调香师，常协助其处理花卉事务"}
+{"head": "char_494_vendla", "type": "ally_of", "tail": "ent_23c854", "tail_name": "芙蕾达", "source_section": "晋升记录", "quote": "芙蕾达为了小镇做出了她的选择……我会带着她保护大家的愿望走下去。", "notes": "继承其保护大家的遗愿"}
+{"head": "char_494_vendla", "type": "ally_of", "tail": "char_285_medic2", "tail_name": "Lancet-2", "source_section": "档案资料二", "quote": "连Lancet-2大姐都对占卜结果很满意。"}
+{"head": "char_494_vendla", "type": "rival_of", "tail": "ent_c76c0a", "tail_name": "血魔大君", "source_section": "客观履历", "quote": "玛格达尔·肖，布伦特伍德镇上血魔大君仪式的幸存者", "notes": "制造了摧毁其家乡的仪式"}

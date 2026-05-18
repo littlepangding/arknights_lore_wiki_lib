@@ -1,5 +1,3 @@
-{"head": "char_4187_graceb", "type": "identifies_as", "tail": "ent_05f253", "tail_name": "努艾达", "notes": "修女，聆音的真实身份"}
-{"head": "char_4187_graceb", "type": "ally_of", "tail": "char_4194_rmixer", "tail_name": "信仰搅拌机", "notes": "推荐其加入罗德岛的干员"}
-{"head": "char_4187_graceb", "type": "ally_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "曾共同执行外勤任务"}
-{"head": "char_4187_graceb", "type": "ally_of", "tail": "char_4047_pianst", "tail_name": "车尔尼", "notes": "罗德岛合唱团同伴"}
-{"head": "char_4187_graceb", "type": "ally_of", "tail": "ent_a0a6e8", "tail_name": "奥罗拉", "notes": "无话不谈的密友"}
+{"head": "char_4187_graceb", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经干员信仰搅拌机推荐加入罗德岛"}
+{"head": "char_4187_graceb", "type": "ally_of", "tail": "ent_a0a6e8", "tail_name": "奥罗拉", "source_section": "档案资料四", "quote": "努艾达修女有位无话不谈的好朋友，名叫奥罗拉。", "notes": "挚友"}
+{"head": "char_4187_graceb", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "档案资料三", "quote": "努艾达修女——一位从未感受过圣城美好的异乡人……她竟然留了下来", "notes": "曾定居并播撒福音"}

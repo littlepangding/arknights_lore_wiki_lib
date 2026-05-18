@@ -1,3 +1,5 @@
-{"head": "char_108_silent", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "notes": "对其负有监护和照顾责任"}
-{"head": "char_108_silent", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "notes": "莱茵生命时期的前同事"}
-{"head": "char_108_silent", "type": "identifies_as", "tail": "ent_fec557", "tail_name": "奥利维亚·赫默", "notes": "本名"}
+{"head": "char_108_silent", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_108_silent", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "档案资料二", "quote": "必然会探讨到她的母公司——莱茵生命实验室。"}
+{"head": "char_108_silent", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛为多项行动提供战场医疗救护服务。"}
+{"head": "char_108_silent", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "source_section": "语音", "quote": "我不会让伊芙利特见塞雷娅的。也请您相信，我这样做，是对伊芙利特好......！", "notes": "负责照顾与保护"}
+{"head": "char_108_silent", "type": "rival_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "source_section": "语音", "quote": "我不会让伊芙利特见塞雷娅的。也请您相信，我这样做，是对伊芙利特好......！", "notes": "前同事，现充满戒备"}

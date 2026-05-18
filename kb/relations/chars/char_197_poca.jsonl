@@ -1,4 +1,5 @@
-{"head": "char_197_poca", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "凛冬", "notes": "乌萨斯学生自治团同伴"}
-{"head": "char_197_poca", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "notes": "乌萨斯学生自治团同伴，曾为其辩护"}
-{"head": "char_197_poca", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "notes": "乌萨斯学生自治团同伴，教其做饼干"}
-{"head": "char_197_poca", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "罗德岛领袖"}
+{"head": "char_197_poca", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_197_poca", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "事变后加入罗德岛，隶属后勤部门，工作期间风评极佳。"}
+{"head": "char_197_poca", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "source_section": "档案资料四", "quote": "“人是不应该因为自己的出身而被审判的”，挡在早露身前的真理这么对某位愤怒的乌萨斯干员说道。"}
+{"head": "char_197_poca", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "凛冬", "source_section": "语音", "quote": "我现在只是和凛冬她们一样，受到保护的普通学生而已。"}
+{"head": "char_197_poca", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "source_section": "语音", "quote": "这是我向古米学做的饼干，谢谢你对我们的照顾。"}

@@ -1,1 +1,2 @@
-{"head": "char_4077_palico", "type": "ally_of", "tail": "char_264_f12yin", "tail_name": "山", "notes": "学者猫称见到他会想起故人"}
+{"head": "char_4077_palico", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "正式编制叫做“艾露猫特别行动小组”。", "notes": "罗德岛正式编制小组"}
+{"head": "char_4077_palico", "type": "ally_of", "tail": "char_264_f12yin", "tail_name": "山", "source_section": "语音", "quote": "每次见到山的时候，老夫总会想起一位故人喵。", "notes": "因身材联想到故人"}

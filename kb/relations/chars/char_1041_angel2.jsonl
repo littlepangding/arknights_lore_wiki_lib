@@ -1,8 +1,10 @@
-{"head": "char_1041_angel2", "type": "subordinate_of", "tail": "ent_f207a2", "tail_name": "大帝", "notes": "企鹅物流员工"}
-{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_213_mostma", "tail_name": "莫斯提马", "notes": "好友"}
-{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "notes": "企鹅物流同伴"}
-{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "notes": "企鹅物流同伴"}
-{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_201_moeshd", "tail_name": "可颂", "notes": "企鹅物流同伴，文中提及“拿盾的奸商”"}
-{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_346_aosta", "tail_name": "奥斯塔", "notes": "常一起进行光铳射击游戏"}
-{"head": "char_1041_angel2", "type": "family_of", "tail": "char_4193_lemuen", "tail_name": "蕾缪安", "notes": "姐姐"}
-{"head": "char_1041_angel2", "type": "identifies_as", "tail": "char_103_angel", "tail_name": "蕾缪乐", "notes": "本名"}
+{"head": "char_1041_angel2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在合约期间，于秘密联络、武装押运等多项行动中为罗德岛提供帮助。", "notes": "合作干员"}
+{"head": "char_1041_angel2", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_1041_angel2", "type": "identifies_as", "tail": "char_103_angel", "tail_name": "蕾缪乐", "source_section": "档案资料一", "quote": "按照莫斯提马的说法，蕾缪乐在龙门“不小心”烧毁了自己初中部的毕业证", "notes": "本名"}
+{"head": "char_1041_angel2", "type": "family_of", "tail": "char_4193_lemuen", "tail_name": "蕾缪安", "source_section": "档案资料一", "quote": "或许她只是不知该如何面对这位好友的妹妹，两年的时间，莫斯提马避开了与能天使直接见面", "notes": "姐姐"}
+{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_213_mostma", "tail_name": "莫斯提马", "source_section": "档案资料一", "quote": "为了知晓蕾缪安身受重伤的真相，她尾随莫斯提马离开圣城。", "notes": "好友"}
+{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_201_moeshd", "tail_name": "可颂", "source_section": "档案资料二", "quote": "“苹果派物流”？可颂！帮我把能天使揪回来按在沙发上！", "notes": "同伴"}
+{"head": "char_1041_angel2", "type": "subordinate_of", "tail": "ent_f207a2", "tail_name": "大帝", "source_section": "档案资料二", "quote": "能天使的人事合同还在老板手里，也就是说，苹果派物流最多算是企鹅物流的子公司", "notes": "老板"}
+{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "source_section": "晋升记录", "quote": "如果朋友里有需要控制糖分摄入的，比如空这种需要保持身材的大明星，就只多加一倍。", "notes": "朋友"}
+{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "source_section": "档案资料二", "quote": "虽然能天使加入的时间比较晚，但某种程度上，她才是企鹅物流的核心。", "notes": "同伴"}
+{"head": "char_1041_angel2", "type": "ally_of", "tail": "char_346_aosta", "tail_name": "奥斯塔", "source_section": "档案资料四", "quote": "首先，她回到罗德岛的第一件事，不是去找奥斯塔干员刷新光铳射击游戏的记录"}

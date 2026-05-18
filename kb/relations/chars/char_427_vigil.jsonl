@@ -1,10 +1,10 @@
-{"head": "char_427_vigil", "type": "identifies_as", "tail": "char_427_vigil", "tail_name": "莱昂图索", "notes": "本名"}
-{"head": "char_427_vigil", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯"}
-{"head": "char_427_vigil", "type": "ally_of", "tail": "char_4065_judge", "tail_name": "斥罪"}
-{"head": "char_427_vigil", "type": "family_of", "tail": "char_4065_judge", "tail_name": "斥罪", "notes": "视作姐姐般的存在"}
-{"head": "char_427_vigil", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维"}
-{"head": "char_427_vigil", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "父亲"}
-{"head": "char_427_vigil", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "母亲"}
-{"head": "char_427_vigil", "type": "subordinate_of", "tail": "ent_b2a80e", "tail_name": "卡拉奇", "notes": "曾作为其秘书"}
-{"head": "char_427_vigil", "type": "rival_of", "tail": "ent_0def7d", "tail_name": "西西里夫人"}
-{"head": "char_427_vigil", "type": "rival_of", "tail": "ent_4d1a87", "tail_name": "扎罗"}
+{"head": "char_427_vigil", "type": "identifies_as", "tail": "char_427_vigil", "tail_name": "莱昂图索", "source_section": "干员招聘文本", "quote": "前贝洛内家族少爷，莱昂图索，如今只是叙拉古的一介普通市民。", "notes": "原名"}
+{"head": "char_427_vigil", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料二", "quote": "他选择成为干员，则是一个或许注定的意外"}
+{"head": "char_427_vigil", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_427_vigil", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "source_section": "客观履历", "quote": "通过干员德克萨斯，代表所属城市与罗德岛建立合作关系。"}
+{"head": "char_427_vigil", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "当干员德克萨斯带领他和斥罪出现在凯尔希医生的办公室时，事情就变得没有那么简单了。"}
+{"head": "char_427_vigil", "type": "family_of", "tail": "char_4065_judge", "tail_name": "斥罪", "source_section": "档案资料三", "quote": "将她向其他干员介绍为如同姐姐一般的存在", "notes": "如同姐姐"}
+{"head": "char_427_vigil", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维", "source_section": "档案资料一", "quote": "贾维勾着伺夜的肩膀，向周围干员表示，贾维团伙将欢迎伺夜的到来。"}
+{"head": "char_427_vigil", "type": "rival_of", "tail": "ent_4d1a87", "tail_name": "扎罗", "source_section": "语音", "quote": "狼主扎罗……那是藏在父亲和我身后的影子……野兽间的狩猎游戏，阻挡不了人类的脚步。"}
+{"head": "char_427_vigil", "type": "rival_of", "tail": "ent_0def7d", "tail_name": "西西里夫人", "source_section": "档案资料四", "quote": "西西里夫人接受了他的挑战"}
+{"head": "char_427_vigil", "type": "rival_of", "tail": "char_4037_demetr", "tail_name": "德米特里", "source_section": "档案资料四", "quote": "他最终还是背弃了曾经的兄弟，选择了一条甚至尚未看到曙光的荆棘之路。", "notes": "曾为兄弟"}

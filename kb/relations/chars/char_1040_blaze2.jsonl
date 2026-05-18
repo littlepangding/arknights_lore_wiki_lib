@@ -1,8 +1,12 @@
-{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "罗德岛同僚"}
-{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "notes": "精英干员同僚，协助其改造武器"}
-{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "麟青砚", "notes": "炎国友人，为其提供亲属名单"}
-{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "惊蛰", "notes": "熟识，曾因衣服穿着问题责备煌"}
-{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_377_gdglow", "tail_name": "澄闪", "notes": "罗德岛同僚，为其提供理发服务"}
-{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_252_bibeak", "tail_name": "柏喙", "notes": "罗德岛同僚，为其缝补衣服"}
-{"head": "char_1040_blaze2", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "父亲，研究炎国典籍的文化人"}
-{"head": "char_1040_blaze2", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "母亲"}
+{"head": "char_1040_blaze2", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_1040_blaze2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "本名顾烛煌，代号煌，罗德岛精英干员，其施放的法术在破坏力与攻击范围上均达较高标准。"}
+{"head": "char_1040_blaze2", "type": "identifies_as", "tail": "char_017_huang", "tail_name": "煌", "source_section": "客观履历", "quote": "本名顾烛煌，代号煌，罗德岛精英干员", "notes": "代号"}
+{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_377_gdglow", "tail_name": "澄闪", "source_section": "档案资料一", "quote": "煌的头发，是被明火燎焦了才变卷的，再拉也不会变直的！"}
+{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_252_bibeak", "tail_name": "柏喙", "source_section": "档案资料一", "quote": "煌第三次来修补衣服，要求仍然是“尽量别让送我衣服的那家伙看出来”。"}
+{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "source_section": "档案资料一", "quote": "不管怎么说，精准调节阀还是给她装上了，等她来求我拆掉那玩意儿的时候，我一定会借机嘲笑她。"}
+{"head": "char_1040_blaze2", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "档案资料二", "quote": "来自维多利亚的友人煌小姐是头一回来炎国"}
+{"head": "char_1040_blaze2", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料三", "quote": "父亲与煌性格迥异。煌从来没有见过父亲与人置气"}
+{"head": "char_1040_blaze2", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料三", "quote": "父亲离开维多利亚后，已经是青年的煌，为了缓解母亲负担生计的压力，去小镇上的工厂打工。"}
+{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "麟青砚", "source_section": "档案资料四", "quote": "“这是什么意思，麟青砚？要我帮你查什么吗？”"}
+{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "晋升记录", "quote": "“我算过了，你一碗，阿米娅一碗，Mechanist一碗，还有......"}
+{"head": "char_1040_blaze2", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "惊蛰", "source_section": "语音", "quote": "嘘，别告诉惊蛰，否则她又要骂我把她的衣服穿得没规没矩了......"}

@@ -1,3 +1,5 @@
-{"head": "char_376_therex", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "共同客制化及改进者"}
-{"head": "char_376_therex", "type": "subordinate_of", "tail": "char_242_otter", "tail_name": "梅尔", "notes": "共同客制化及性能优化者"}
-{"head": "char_376_therex", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "notes": "作战搭档"}
+{"head": "char_376_therex", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛特种机器人Thermal-EX（亦作THRM-EX），被工程师可露希尔派来执行战地作战任务。"}
+{"head": "char_376_therex", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【产地】哥伦比亚"}
+{"head": "char_376_therex", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "干员招聘文本", "quote": "罗德岛特种机器人Thermal-EX（亦作THRM-EX），被工程师可露希尔派来执行战地作战任务。"}
+{"head": "char_376_therex", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "source_section": "客观履历", "quote": "Thermal-EX...是梅尔与可露希尔共同客制化后的雷神挑衅者™熔岩猫魔鬼高性能版作业平台...", "notes": "参与客制化与性能优化"}
+{"head": "char_376_therex", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "语音", "quote": "还有煌小姐这样灼热的伙伴能成为我的好搭档！"}

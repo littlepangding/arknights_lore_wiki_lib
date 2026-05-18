@@ -1,2 +1,5 @@
-{"head": "char_457_blitz", "type": "ally_of", "tail": "char_107_liskam", "tail_name": "雷蛇", "notes": "因武器相近交流频繁"}
-{"head": "char_457_blitz", "type": "ally_of", "tail": "char_459_tachak", "tail_name": "战车", "notes": "彩虹小队队友"}
+{"head": "char_457_blitz", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "在事件结束后登记在罗德岛合作人员的名单里。", "notes": "合作人员"}
+{"head": "char_457_blitz", "type": "identifies_as", "tail": "char_457_blitz", "tail_name": "伊莱亚斯·库兹", "source_section": "档案资料一", "quote": "干员伊莱亚斯·库兹，代号闪击，彩虹小队成员", "notes": "本名"}
+{"head": "char_457_blitz", "type": "ally_of", "tail": "char_107_liskam", "tail_name": "雷蛇", "source_section": "档案资料二", "quote": "因为武器上有相近之处，闪击与雷蛇的交流十分频繁"}
+{"head": "char_457_blitz", "type": "ally_of", "tail": "char_459_tachak", "tail_name": "战车", "source_section": "语音", "quote": "需不需要我请战车来给你跳个芭蕾？"}
+{"head": "char_457_blitz", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "晋升记录", "quote": "配套的源石供能模组是可露希尔小姐帮忙设计的。", "notes": "协助装备改造"}

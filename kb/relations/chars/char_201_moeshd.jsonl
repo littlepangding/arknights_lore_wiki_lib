@@ -1,3 +1,3 @@
-{"head": "char_201_moeshd", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "notes": "企鹅物流同事"}
-{"head": "char_201_moeshd", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "notes": "企鹅物流同事"}
-{"head": "char_201_moeshd", "type": "subordinate_of", "tail": "ent_f207a2", "tail_name": "大帝", "notes": "企鹅物流老板"}
+{"head": "char_201_moeshd", "type": "subordinate_of", "tail": "ent_f207a2", "tail_name": "大帝", "source_section": "语音", "quote": "如果您信任我的话，也欢迎绕过大帝直接派任务给我哟！", "notes": "大帝为派发任务的上级"}
+{"head": "char_201_moeshd", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "source_section": "语音", "quote": "德克萨斯的车已经在等着了，能天使的香槟和橡皮弹头管够。"}
+{"head": "char_201_moeshd", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "语音", "quote": "德克萨斯的车已经在等着了，能天使的香槟和橡皮弹头管够。"}

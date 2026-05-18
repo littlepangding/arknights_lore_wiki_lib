@@ -1,1 +1,2 @@
-{"head": "char_130_doberm", "type": "mentor_of", "tail": "char_123_fang", "tail_name": "芬", "notes": "负责教导的新人干员"}
+{"head": "char_130_doberm", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "前玻利瓦尔军人，加入罗德岛后担任教官"}
+{"head": "char_130_doberm", "type": "mentor_of", "tail": "char_123_fang", "tail_name": "芬", "source_section": "语音", "quote": "老实说，我觉得，我对芬是不是有些太苛刻了。"}

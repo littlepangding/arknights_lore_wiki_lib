@@ -1,1 +1,3 @@
-{"head": "char_478_kirara", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "notes": "中学同学"}
+{"head": "char_478_kirara", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "对电子设备颇有了解，现于范围通讯及设备检修方面为罗德岛提供帮助。"}
+{"head": "char_478_kirara", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "source_section": "客观履历", "quote": "收到干员宴的回信，据信中的指点前往罗德岛寻求治疗。", "notes": "中学同学"}
+{"head": "char_478_kirara", "type": "ally_of", "tail": "char_289_gyuki", "tail_name": "缠丸", "source_section": "档案资料三", "quote": "绮良与一些同属于东国的干员——例如干员缠丸——在对许多事情的认知上还是有着不小的差别。"}

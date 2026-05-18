@@ -1,5 +1,7 @@
-{"head": "char_416_zumama", "type": "identifies_as", "tail": "char_416_zumama", "tail_name": "祖玛玛", "notes": "本名"}
-{"head": "char_416_zumama", "type": "rival_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "notes": "劲敌、儿时玩伴"}
-{"head": "char_416_zumama", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "认作师父"}
-{"head": "char_416_zumama", "type": "family_of", "tail": "char_285_medic2", "tail_name": "Lancet-2", "notes": "认作姐姐"}
-{"head": "char_416_zumama", "type": "ally_of", "tail": "ent_2c21b0", "tail_name": "大祭司", "notes": "称作爷爷"}
+{"head": "char_416_zumama", "type": "rival_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "干员招聘文本", "quote": "嘉维尔的劲敌森蚺，与“暴躁铁皮”一起踏上战场。", "notes": "劲敌"}
+{"head": "char_416_zumama", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经过干员测试后加入罗德岛，同时接受治疗。"}
+{"head": "char_416_zumama", "type": "identifies_as", "tail": "char_416_zumama", "tail_name": "祖玛玛", "source_section": "档案资料一", "quote": "以本名“祖玛玛”作为代号", "notes": "本名"}
+{"head": "char_416_zumama", "type": "family_of", "tail": "char_285_medic2", "tail_name": "Lancet-2", "source_section": "语音", "quote": "她是机器？不，我们已经是姐妹了，她是大姐，我是小妹。", "notes": "义姐妹"}
+{"head": "char_416_zumama", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料三", "quote": "也被森蚺叫做师父的可露希尔并没有阻止自己“傻徒弟”的这种行为", "notes": "师徒关系"}
+{"head": "char_416_zumama", "type": "ally_of", "tail": "ent_2c21b0", "tail_name": "大祭司", "source_section": "晋升记录", "quote": "森蚺偶尔提到的大丑的驾驶者，名叫大祭司的生物也开始频繁地出现在罗德岛内"}
+{"head": "char_416_zumama", "type": "ally_of", "tail": "char_411_tomimi", "tail_name": "特米米", "source_section": "档案资料一", "quote": "在刚加入时的一段时间里，和特米米一样，以本名“祖玛玛”作为代号", "notes": "同乡"}

@@ -1,7 +1,9 @@
-{"head": "char_479_sleach", "type": "identifies_as", "tail": "char_479_sleach", "tail_name": "简妮", "notes": "昵称"}
-{"head": "char_479_sleach", "type": "ally_of", "tail": "char_222_bpipe", "tail_name": "风笛"}
-{"head": "char_479_sleach", "type": "ally_of", "tail": "ent_4866c5", "tail_name": "Outcast"}
-{"head": "char_479_sleach", "type": "ally_of", "tail": "ent_9957a0", "tail_name": "弗雷德", "notes": "一同撤离小丘郡的同伴"}
-{"head": "char_479_sleach", "type": "ally_of", "tail": "ent_2d32bb", "tail_name": "碎纸机", "notes": "一同撤离小丘郡的同伴"}
-{"head": "char_479_sleach", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "notes": "烹饪爱好小组同伴"}
-{"head": "char_479_sleach", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
+{"head": "char_479_sleach", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_479_sleach", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "成为罗德岛合作干员。"}
+{"head": "char_479_sleach", "type": "ally_of", "tail": "char_222_bpipe", "tail_name": "风笛", "source_section": "档案资料四", "quote": "在得知风笛小姐也来到罗德岛之后，她第一时间去找了风笛。"}
+{"head": "char_479_sleach", "type": "ally_of", "tail": "ent_4866c5", "tail_name": "Outcast", "source_section": "档案资料四", "quote": "她不止一次提及已故的精英干员Outcast女士对她的影响。"}
+{"head": "char_479_sleach", "type": "ally_of", "tail": "char_261_sddrag", "tail_name": "苇草", "source_section": "语音", "quote": "后来我和那个叫苇草的姑娘说过话……能交个朋友就更好啦。"}
+{"head": "char_479_sleach", "type": "ally_of", "tail": "char_298_susuro", "tail_name": "苏苏洛", "source_section": "临床诊断分析", "quote": "——医疗干员苏苏洛"}
+{"head": "char_479_sleach", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "source_section": "档案资料一", "quote": "她迅速加入了由古米等人发起的烹饪爱好小组"}
+{"head": "char_479_sleach", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "和阿米娅还有博士聊完，我更能理解……她们的选择。"}
+{"head": "char_479_sleach", "type": "subordinate_of", "tail": "char_260_durnar", "tail_name": "坚雷", "source_section": "档案资料一", "quote": "教官坚雷反馈，她的训练强度已经到了有些危险的地步"}

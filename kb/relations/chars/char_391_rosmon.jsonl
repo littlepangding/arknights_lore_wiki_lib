@@ -1,10 +1,11 @@
-{"head": "char_391_rosmon", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "现由凯尔希指派并监管"}
-{"head": "char_391_rosmon", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "拥有其调动许可"}
-{"head": "char_391_rosmon", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "好友，阿米娅常安抚其情绪并赠送新鞋"}
-{"head": "char_391_rosmon", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "notes": "好友"}
-{"head": "char_391_rosmon", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "Logos", "notes": "曾协助稳定其精神状态并参与投票"}
-{"head": "char_391_rosmon", "type": "ally_of", "tail": null, "tail_name": "Touch", "ambiguous_candidates": ["char_510_amedic", "char_613_acmedc"], "notes": "负责其临床诊断并参与投票"}
-{"head": "char_391_rosmon", "type": "ally_of", "tail": "ent_4866c5", "tail_name": "Outcast", "notes": "参与制定其干员训练计划"}
-{"head": "char_391_rosmon", "type": "ally_of", "tail": null, "tail_name": "Pith", "ambiguous_candidates": ["char_509_acast", "char_612_accast"], "notes": "同为罗德岛精英干员"}
-{"head": "char_391_rosmon", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "罗德岛同僚"}
-{"head": "char_391_rosmon", "type": "rival_of", "tail": "ent_0cc03b", "tail_name": "洛肯·威廉姆斯", "notes": "洛肯水箱实验室负责人，非法实验的始作俑者"}
+{"head": "char_391_rosmon", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "迷迭香，罗德岛精英干员，熟练掌握极稀有的源石技艺……"}
+{"head": "char_391_rosmon", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "客观履历", "quote": "现由凯尔希指派，作为歼灭战的核心发起人之一发挥作用。"}
+{"head": "char_391_rosmon", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料三", "quote": "【调动许可】凯尔希，阿米娅", "notes": "拥有调动许可"}
+{"head": "char_391_rosmon", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_391_rosmon", "type": "rival_of", "tail": "ent_0cc03b", "tail_name": "洛肯·威廉姆斯", "source_section": "临床诊断分析", "quote": "洛肯·威廉姆斯的确是个天才，但他的无知与漠然牺牲了众多生命，也最终葬送了他。", "notes": "其实验的主导者"}
+{"head": "char_391_rosmon", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料二", "quote": "阿米娅亲自带着新鞋过来了，很合适。两个孩子交上了朋友。"}
+{"head": "char_391_rosmon", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "语音", "quote": "看了这个词煌就一直傻呵呵地笑，阿米娅刚才还追着煌打她。"}
+{"head": "char_391_rosmon", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "Logos", "source_section": "档案资料二", "quote": "我怀疑，如果不是Logos在，我们大抵都已经死过几次。", "notes": "协助压制其法术暴走"}
+{"head": "char_391_rosmon", "type": "ally_of", "tail": null, "tail_name": "Touch", "source_section": "临床诊断分析", "quote": "是的，Touch，你的推论大体上是准确的。", "ambiguous_candidates": ["char_510_amedic", "char_613_acmedc"], "notes": "参与诊断的医疗干员"}
+{"head": "char_391_rosmon", "type": "ally_of", "tail": "ent_4866c5", "tail_name": "Outcast", "source_section": "档案资料二", "quote": "我不清楚这是凯尔希还是Outcast的主意，但这确实让她好些了。", "notes": "参与安排其训练"}
+{"head": "char_391_rosmon", "type": "ally_of", "tail": null, "tail_name": "Pith", "source_section": "档案资料四", "quote": "Pith她们不同意，是再正常不过的事情。我会去说服她们。", "ambiguous_candidates": ["char_509_acast", "char_612_accast"], "notes": "最初投票反对其成为干员的精英干员"}

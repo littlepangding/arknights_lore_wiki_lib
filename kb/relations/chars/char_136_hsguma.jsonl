@@ -1,3 +1,4 @@
-{"head": "char_136_hsguma", "type": "subordinate_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "职级上的上司"}
-{"head": "char_136_hsguma", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "notes": "龙门总督，破格吸纳其进入近卫局"}
-{"head": "char_136_hsguma", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "长期共事，关系亲近，无上下级疏离感"}
+{"head": "char_136_hsguma", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为重装干员协助罗德岛行动，并为现场提供战术执行与指挥支援。"}
+{"head": "char_136_hsguma", "type": "subordinate_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "档案资料二", "quote": "在职位上，陈长官是星熊小姐的上司"}
+{"head": "char_136_hsguma", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "档案资料二", "quote": "两人共事了很久，也无怪乎相互之间完全没有上下级应有的疏离感。"}
+{"head": "char_136_hsguma", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "source_section": "晋升记录", "quote": "这个人，星熊，我可以借给你们。"}

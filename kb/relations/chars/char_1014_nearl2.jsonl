@@ -1,8 +1,15 @@
-{"head": "char_1014_nearl2", "type": "identifies_as", "tail": "ent_580e0b", "tail_name": "玛嘉烈·临光", "notes": "耀骑士本名"}
-{"head": "char_1014_nearl2", "type": "family_of", "tail": "char_423_blemsh", "tail_name": "瑕光", "notes": "亲妹妹，玛莉娅"}
-{"head": "char_1014_nearl2", "type": "family_of", "tail": "char_265_sophia", "tail_name": "鞭刃", "notes": "亲属，佐菲娅"}
-{"head": "char_1014_nearl2", "type": "family_of", "tail": "char_4064_mlynar", "tail_name": "玛恩纳", "notes": "叔父"}
-{"head": "char_1014_nearl2", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "notes": "使徒同伴，长期并肩作战的好友"}
-{"head": "char_1014_nearl2", "type": "ally_of", "tail": "char_179_cgbird", "tail_name": "夜莺", "notes": "使徒同伴，丽兹"}
-{"head": "char_1014_nearl2", "type": "ally_of", "tail": "ent_6ed865", "tail_name": "焰尾骑士", "notes": "索娜，与其合作建立办事处"}
-{"head": "char_1014_nearl2", "type": "rival_of", "tail": "ent_363fe3", "tail_name": "血骑士", "notes": "第二十四届特锦赛决斗赛对手"}
+{"head": "char_1014_nearl2", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_1014_nearl2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "作为合作干员为罗德岛驻卡瓦莱利亚基办事处提供战术支援"}
+{"head": "char_1014_nearl2", "type": "identifies_as", "tail": "char_148_nearl", "tail_name": "玛嘉烈", "source_section": "档案资料一", "quote": "与我们一同流浪的日子里，玛嘉烈学会了如何收敛锋芒", "notes": "本名"}
+{"head": "char_1014_nearl2", "type": "identifies_as", "tail": "char_148_nearl", "tail_name": "耀骑士", "source_section": "客观履历", "quote": "临光，卡西米尔耀骑士。", "notes": "称号"}
+{"head": "char_1014_nearl2", "type": "identifies_as", "tail": "ent_580e0b", "tail_name": "玛嘉烈·临光", "source_section": "语音", "quote": "耀骑士玛嘉烈·临光，归列。", "notes": "全名"}
+{"head": "char_1014_nearl2", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "source_section": "档案资料一", "quote": "就像她的好友闪灵说的那样，“与我们一同流浪的日子里，玛嘉烈学会了如何收敛锋芒"}
+{"head": "char_1014_nearl2", "type": "ally_of", "tail": "char_179_cgbird", "tail_name": "夜莺", "source_section": "档案资料一", "quote": "不光闪灵小姐和夜莺小姐，其他与临光合作过的干员也都惊叹于临光的改变"}
+{"head": "char_1014_nearl2", "type": "ally_of", "tail": "char_179_cgbird", "tail_name": "丽兹", "source_section": "语音", "quote": "丽兹的身体如何？闪灵有没有在战斗中勉强自己？", "notes": "夜莺本名"}
+{"head": "char_1014_nearl2", "type": "ally_of", "tail": "ent_6ed865", "tail_name": "焰尾骑士", "source_section": "档案资料四", "quote": "——几次合作之后焰尾骑士的感慨"}
+{"head": "char_1014_nearl2", "type": "rival_of", "tail": "ent_363fe3", "tail_name": "血骑士", "source_section": "档案资料一", "quote": "这柄剑枪曾在临光与血骑士一战时折断，随后再次由干员瑕光修复。"}
+{"head": "char_1014_nearl2", "type": "family_of", "tail": "char_423_blemsh", "tail_name": "瑕光", "source_section": "档案资料二", "quote": "而干员瑕光则与临光不同，在确定姐姐在卡西米尔的事业步上正轨之后", "notes": "妹妹"}
+{"head": "char_1014_nearl2", "type": "family_of", "tail": "char_423_blemsh", "tail_name": "玛莉娅", "source_section": "晋升记录", "quote": "在外界流传的关于临光一家的资料里，我们往往只能看到玛嘉烈、玛莉娅、玛恩纳、佐菲娅", "notes": "妹妹"}
+{"head": "char_1014_nearl2", "type": "family_of", "tail": "char_265_sophia", "tail_name": "佐菲娅", "source_section": "晋升记录", "quote": "在外界流传的关于临光一家的资料里，我们往往只能看到玛嘉烈、玛莉娅、玛恩纳、佐菲娅", "notes": "亲属"}
+{"head": "char_1014_nearl2", "type": "family_of", "tail": "char_4064_mlynar", "tail_name": "玛恩纳", "source_section": "晋升记录", "quote": "在外界流传的关于临光一家的资料里，我们往往只能看到玛嘉烈、玛莉娅、玛恩纳、佐菲娅", "notes": "亲属"}
+{"head": "char_1014_nearl2", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "语音", "quote": "后来我的父亲继承了那柄剑枪，也教会了我剑术", "notes": "父亲"}

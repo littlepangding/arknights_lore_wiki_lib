@@ -1,3 +1,5 @@
-{"head": "char_219_meteo", "type": "member_of", "tail": "char_158_milu", "tail_name": "守林人", "notes": "前组织成员"}
-{"head": "char_219_meteo", "type": "ally_of", "tail": "char_158_milu", "tail_name": "守林人", "notes": "前队友"}
-{"head": "char_219_meteo", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "受其理念感召而留在罗德岛"}
+{"head": "char_219_meteo", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_219_meteo", "type": "member_of", "tail": "char_158_milu", "tail_name": "守林人", "source_section": "客观履历", "quote": "前“守林人”组织成员，现自由佣兵，此外履历不详。", "notes": "曾是该组织成员"}
+{"head": "char_219_meteo", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为狙击干员为罗德岛服务，使用手中的弩炮发挥出卓越的范围杀伤力。"}
+{"head": "char_219_meteo", "type": "ally_of", "tail": "char_158_milu", "tail_name": "守林人", "source_section": "语音", "quote": "我见过守林人了。那个孩子，把我们并肩作战过的组织名当成自己的代号。", "notes": "曾是并肩作战的同伴"}
+{"head": "char_219_meteo", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料四", "quote": "然后她把我抱进怀里，一边摸我的头，一边说，你真傻呀，小阿米娅。"}

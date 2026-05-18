@@ -1,7 +1,10 @@
-{"head": "char_4048_doroth", "type": "subordinate_of", "tail": "ent_28a989", "tail_name": "克丽斯腾", "notes": "莱茵生命总辖，招募者"}
-{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "notes": "莱茵生命防卫科主任"}
-{"head": "char_4048_doroth", "type": "ally_of", "tail": "ent_925e34", "tail_name": "斐尔迪南·克鲁尼", "notes": "莱茵生命能量科主任"}
-{"head": "char_4048_doroth", "type": "ally_of", "tail": "ent_a99b2d", "tail_name": "帕尔维斯", "notes": "莱茵生命结构科主任"}
-{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_135_halo", "tail_name": "星源", "notes": "在生活中互相照顾"}
-{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "莱茵生命同事"}
-{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "notes": "罗德岛工程干员，技术合作"}
+{"head": "char_4048_doroth", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_4048_doroth", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "客观履历", "quote": "莱茵生命源石技艺应用科主任，在罗德岛选择使用自己的本名作为代号。", "notes": "源石技艺应用科主任"}
+{"head": "char_4048_doroth", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "多萝西·弗兰克斯小姐以“莱茵生命与罗德岛的合作项目负责人”这一身份加入我们", "notes": "合作干员"}
+{"head": "char_4048_doroth", "type": "subordinate_of", "tail": "ent_28a989", "tail_name": "克丽斯腾", "source_section": "语音", "quote": "当时，是克丽斯腾找上了我，她了解我的研究，并且愿意给我支持。", "notes": "莱茵生命总辖"}
+{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "source_section": "语音", "quote": "“是的，我是最后加入的一个。克丽斯腾、塞雷娅、斐尔迪南还有帕尔维斯……”", "notes": "莱茵生命科主任同事"}
+{"head": "char_4048_doroth", "type": "ally_of", "tail": "ent_15d5f0", "tail_name": "斐尔迪南·克鲁尼", "source_section": "档案资料四", "quote": "在她的实验领域，就连公认难以相处的斐尔迪南，也曾给过她不少帮助。", "notes": "莱茵生命科主任同事"}
+{"head": "char_4048_doroth", "type": "ally_of", "tail": "ent_a99b2d", "tail_name": "帕尔维斯", "source_section": "语音", "quote": "你可以和帕尔维斯一起喝喝茶，听听音乐，这都没问题。", "notes": "莱茵生命科主任同事"}
+{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_135_halo", "tail_name": "星源", "source_section": "档案资料三", "quote": "干员星源往往会主动承担起照顾多萝西这一职责……", "notes": "莱茵生命同事，好友"}
+{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "语音", "quote": "赫默医生已经向罗德岛介绍过我了吗？", "notes": "莱茵生命同事"}
+{"head": "char_4048_doroth", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "source_section": "语音", "quote": "Mechanist先生说，我的“共振”技术在航线排障和武器研发方面都能起到作用。", "notes": "罗德岛工程干员"}

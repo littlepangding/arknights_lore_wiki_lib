@@ -1,1 +1,3 @@
-{"head": "char_137_brownb", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "负责对其进行指导与战术调教的教官"}
+{"head": "char_137_brownb", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_137_brownb", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "前乌萨斯地下搏击手，所属组织分裂后加入罗德岛。"}
+{"head": "char_137_brownb", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料四", "quote": "就连杜宾教官，一开始也拿这个软硬不吃的单细胞生物没辙", "notes": "接受教官指导"}

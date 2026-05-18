@@ -1,3 +1,7 @@
-{"head": "char_377_gdglow", "type": "ally_of", "tail": "char_492_quercu", "tail_name": "夏栎", "notes": "举荐人"}
-{"head": "char_377_gdglow", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "notes": "举荐人"}
-{"head": "char_377_gdglow", "type": "ally_of", "tail": "ent_6b2beb", "tail_name": "苦根", "notes": "举荐人"}
+{"head": "char_377_gdglow", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚", "notes": "出身地"}
+{"head": "char_377_gdglow", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "澄闪，罗德岛后勤干员，主要工作地点为罗德岛理发室…", "notes": "后勤干员"}
+{"head": "char_377_gdglow", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料一", "quote": "在其父亲死后，谋得一份信差工作，但在工作时意外感染，成为矿石病患者。", "notes": "父亲"}
+{"head": "char_377_gdglow", "type": "ally_of", "tail": "char_492_quercu", "tail_name": "夏栎", "source_section": "档案资料一", "quote": "由干员夏栎、格拉尼与苦根联名举荐，通过测试后，被吸纳为罗德岛干员…", "notes": "推荐人"}
+{"head": "char_377_gdglow", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "source_section": "档案资料一", "quote": "由干员夏栎、格拉尼与苦根联名举荐，通过测试后，被吸纳为罗德岛干员…", "notes": "推荐人"}
+{"head": "char_377_gdglow", "type": "ally_of", "tail": "ent_6b2beb", "tail_name": "苦根", "source_section": "档案资料一", "quote": "由干员夏栎、格拉尼与苦根联名举荐，通过测试后，被吸纳为罗德岛干员…", "notes": "推荐人"}
+{"head": "char_377_gdglow", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "临床诊断分析", "quote": "“最近澄闪小姐的静电越来越强了，为她做诊疗的干员一定要做静电保护…！” ——…芙蓉", "notes": "负责诊疗的干员"}

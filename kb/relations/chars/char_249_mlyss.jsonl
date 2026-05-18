@@ -1,6 +1,8 @@
-{"head": "char_249_mlyss", "type": "ally_of", "tail": "ent_28a989", "tail_name": "克丽斯腾", "notes": "莱茵生命创始人之一，元老同事"}
-{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "notes": "莱茵生命创始人之一，元老同事"}
-{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_4212_nasti", "tail_name": "娜斯提", "notes": "科研合作伙伴，共同推进工程项目"}
-{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "notes": "对洁净实验环境有共同追求的伙伴"}
-{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "notes": "莱茵生命同事"}
-{"head": "char_249_mlyss", "type": "ally_of", "tail": "ent_950d79", "tail_name": "多萝西·弗兰克斯", "notes": "莱茵生命主任同事"}
+{"head": "char_249_mlyss", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "档案资料一", "quote": "在不到三十的年纪便已跻身莱茵生命十杰之列，担任生态科主任，以及特里蒙多所大学的客座讲师。", "notes": "十杰与生态科主任"}
+{"head": "char_249_mlyss", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后与罗德岛签订长期合作条款，与生物工程研究室开展多项联合科研项目，并作为先锋干员参与相关作战任务。", "notes": "合作干员"}
+{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "source_section": "档案资料一", "quote": "果不其然，她们两人相谈甚欢。"}
+{"head": "char_249_mlyss", "type": "ally_of", "tail": "ent_28a989", "tail_name": "克丽斯腾", "source_section": "档案资料三", "quote": "然后我如愿认识了克丽斯腾和塞雷娅。", "notes": "莱茵生命元老同伴"}
+{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "source_section": "档案资料三", "quote": "然后我如愿认识了克丽斯腾和塞雷娅。", "notes": "莱茵生命元老同伴"}
+{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_4212_nasti", "tail_name": "娜斯提", "source_section": "档案资料三", "quote": "是的，我和娜斯提的研究有了很重要的进展，但又遇到了更大的瓶颈", "notes": "共同研究的同伴"}
+{"head": "char_249_mlyss", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "source_section": "干员语音", "quote": "麦哲伦最近还好吗？喔，还在外头科考，也没说什么时候回来？"}
+{"head": "char_249_mlyss", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "客观履历", "quote": "缪尔赛思，莱茵生命生态科主任，哥伦比亚生命科学与环境科学领域专家"}

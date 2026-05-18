@@ -1,1 +1,6 @@
-{"head": "char_4222_taraxa", "type": "subordinate_of", "tail": "ent_4a5ff6", "tail_name": "方", "notes": "学徒与助手"}
+{"head": "char_4222_taraxa", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现因交流学习暂驻罗德岛，作为临时干员提供日常医疗服务。"}
+{"head": "char_4222_taraxa", "type": "subordinate_of", "tail": "ent_4a5ff6", "tail_name": "方", "source_section": "档案资料一", "quote": "据年所述，风絮师从她的弟弟——一位医术精湛的大炎医师。", "notes": "老师"}
+{"head": "char_4222_taraxa", "type": "ally_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "档案资料一", "quote": "在风絮抵达本部之前，年小姐就向我们提起过他。", "notes": "老师的姐姐"}
+{"head": "char_4222_taraxa", "type": "ally_of", "tail": "char_2015_dusk", "tail_name": "夕", "source_section": "档案资料三", "quote": "风絮的这位老师、年小姐的这位弟弟——方，倒是与夕小姐在某些方面颇为相似。", "notes": "老师的姐姐"}
+{"head": "char_4222_taraxa", "type": "ally_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "档案资料二", "quote": "大概像重岳干员那样，是位时髦的老人家吧。", "notes": "老师的兄长"}
+{"head": "char_4222_taraxa", "type": "ally_of", "tail": "char_366_acdrop", "tail_name": "酸糖", "source_section": "档案资料二", "quote": "他今天是不是又去找酸糖请教滑板技巧了？", "notes": "向其请教滑板技巧"}

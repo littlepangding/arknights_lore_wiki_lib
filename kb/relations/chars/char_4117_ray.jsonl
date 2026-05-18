@@ -1,5 +1,5 @@
-{"head": "char_4117_ray", "type": "identifies_as", "tail": "char_4117_ray", "tail_name": "莱叶菈"}
-{"head": "char_4117_ray", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_4117_ray", "type": "ally_of", "tail": "char_230_savage", "tail_name": "暴行"}
-{"head": "char_4117_ray", "type": "ally_of", "tail": "ent_b3525b", "tail_name": "小锅盖"}
-{"head": "char_4117_ray", "type": "ally_of", "tail": "char_449_glider", "tail_name": "蜜莓"}
+{"head": "char_4117_ray", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "主动申请加入罗德岛。现作为罗德岛驻舰干员参与各类安保、战斗及勘探任务。"}
+{"head": "char_4117_ray", "type": "identifies_as", "tail": "char_4117_ray", "tail_name": "莱叶菈", "source_section": "档案资料二", "quote": "就像她自己取自本名“莱叶菈”的这个昵称，“莱伊”", "notes": "本名"}
+{"head": "char_4117_ray", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "客观履历", "quote": "偶遇故地重游的阿米娅、博士与暴行后，主动申请加入罗德岛。"}
+{"head": "char_4117_ray", "type": "ally_of", "tail": "char_230_savage", "tail_name": "暴行", "source_section": "客观履历", "quote": "偶遇故地重游的阿米娅、博士与暴行后，主动申请加入罗德岛。"}
+{"head": "char_4117_ray", "type": "ally_of", "tail": "char_449_glider", "tail_name": "蜜莓", "source_section": "档案资料四", "quote": "沙地兽用护毛膏（备用。蜜莓医生调配的，她不确定是否有效，试用之后要给她反馈）"}

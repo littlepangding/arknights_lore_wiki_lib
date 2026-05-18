@@ -1,7 +1,7 @@
-{"head": "char_4163_rosesa", "type": "identifies_as", "tail": "ent_cdbd8b", "tail_name": "帕斯卡拉", "notes": "手下对其的尊称"}
-{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "notes": "推荐其加入罗德岛"}
-{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "notes": "推荐其加入罗德岛"}
-{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_225_haak", "tail_name": "阿", "notes": "密谋研制特效药"}
-{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_293_thorns", "tail_name": "棘刺", "notes": "曾用草药为其治疗晕船"}
-{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "曾因偷窃被其惩罚教训"}
-{"head": "char_4163_rosesa", "type": "ally_of", "tail": "ent_eec762", "tail_name": "伊西多", "notes": "被用作迷烟试验对象"}
+{"head": "char_4163_rosesa", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现为罗德岛提供伊比利亚相关情报及工作开展前期的调研支持。"}
+{"head": "char_4163_rosesa", "type": "origin_from", "tail": "ent_830f95", "tail_name": "伊比利亚", "source_section": "基础档案", "quote": "【出身地】伊比利亚"}
+{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_293_thorns", "tail_name": "棘刺", "source_section": "档案资料二", "quote": "棘刺干员曾因为在盐漠上晕船很严重就喝下了瑰盐提供的草药汤", "notes": "曾为其治疗晕船"}
+{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_225_haak", "tail_name": "阿", "source_section": "档案资料二", "quote": "阿似乎对这个新干员非常感兴趣……他们两人似乎正在密谋研制一些“特效药”", "notes": "合作研制药物"}
+{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "source_section": "语音", "quote": "是极境哥哥和温蒂姐姐推荐我来这里的！", "notes": "推荐人"}
+{"head": "char_4163_rosesa", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "source_section": "语音", "quote": "是极境哥哥和温蒂姐姐推荐我来这里的！", "notes": "推荐人"}
+{"head": "char_4163_rosesa", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "为了让瑰盐吸取教训，可露希尔决定让她照着那条手链的样子认认真真再编上三百条", "notes": "因偷窃被处罚工作"}

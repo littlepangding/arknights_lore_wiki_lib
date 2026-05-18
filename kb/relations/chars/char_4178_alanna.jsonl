@@ -1,4 +1,5 @@
-{"head": "char_4178_alanna", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "工程部负责人"}
-{"head": "char_4178_alanna", "type": "family_of", "tail": "char_4081_warmy", "tail_name": "温米", "notes": "担任其监护人（无血缘）"}
-{"head": "char_4178_alanna", "type": "ally_of", "tail": "ent_8ffa41", "tail_name": "小查理", "notes": "前运输公司同事"}
-{"head": "char_4178_alanna", "type": "ally_of", "tail": "ent_52be63", "tail_name": "彼得", "notes": "前运输公司人事"}
+{"head": "char_4178_alanna", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现就职于罗德岛工程部第三维修工坊", "notes": "就职于工程部"}
+{"head": "char_4178_alanna", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "客观履历", "quote": "参与由可露希尔主持的各类新型设备的研发与调试工作。"}
+{"head": "char_4178_alanna", "type": "ally_of", "tail": "char_4081_warmy", "tail_name": "温米", "source_section": "档案资料二", "quote": "起初，阿兰娜只是作为温米的监护人一同来到罗德岛…", "notes": "监护对象，昵称“小锅盖”"}
+{"head": "char_4178_alanna", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料一", "quote": "阿兰娜的第一份工作是帮父亲刷洗糊底的烤盘", "notes": "父女"}
+{"head": "char_4178_alanna", "type": "ally_of", "tail": "ent_8ffa41", "tail_name": "小查理", "source_section": "晋升记录", "quote": "我是小查理，快点下来接我们上去！我终于赌赢你一次了！", "notes": "前同事，货运司机"}

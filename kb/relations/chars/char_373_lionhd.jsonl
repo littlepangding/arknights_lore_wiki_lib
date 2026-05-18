@@ -1,2 +1,3 @@
-{"head": "char_373_lionhd", "type": "ally_of", "tail": "char_294_ayer", "tail_name": "艾尔斯", "notes": "老相识，出外勤任务时的随行护卫"}
-{"head": "char_373_lionhd", "type": "ally_of", "tail": "char_230_savage", "tail_name": "暴行", "notes": "曾在尤立卡自治州共同活跃并参与相关行动"}
+{"head": "char_373_lionhd", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为术师干员于罗德岛任职"}
+{"head": "char_373_lionhd", "type": "ally_of", "tail": "char_294_ayer", "tail_name": "艾尔斯", "source_section": "档案资料四", "quote": "一直都有个老相识陪我去啦。……艾尔斯你干嘛？", "notes": "护卫、老相识"}
+{"head": "char_373_lionhd", "type": "ally_of", "tail": "char_230_savage", "tail_name": "暴行", "source_section": "语音", "quote": "刚才路过走道的那位是暴行大姐？……她的活跃程度可都不比我差哦？", "notes": "曾共同参与自治州相关行动"}

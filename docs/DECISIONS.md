@@ -747,3 +747,75 @@ only full-corpus runs may prune. Regression test:
   not representative until the entity index catches up.
 - Optional post-bake quote validator (substring check against
   handbook) — small code, no spend, can land alongside the paid run.
+
+### 2026-05-18 — Curate IS-mode reserve operators out of relations bake
+
+**User intent:** After the PR5 re-bake left 10 reserve-operator chars unbaked
+when the Flash quota expired (`char_608_acpion` → `char_617_sharp2`), the user
+questioned whether the quota-stop was coincidental with task completion. The
+audit revealed it wasn't (the batch driver halts on `TerminalQuotaError`, so
+the 9 chars after `char_608` were never attempted) and surfaced a deeper
+issue: the `char_600`–`char_607` reserve ops *did* bake but all five
+non-empty results (603/604/605/606/607) are LLM fabrications — those chars
+have **zero handbook content** in the KB, yet the LLM produced rows citing
+non-existent `客观履历` sections with invented quotes (including 606's
+plausible-looking 凯尔希/近卫/重装 voice lines). The bake log already
+showed the LLM saying "the handbook is empty, I'll fall back to general AK
+knowledge" before producing these rows.
+
+**Outcome:**
+- Added `_RESERVE_OPERATOR_BLOCKLIST = char_600`–`char_617` to
+  `libs/kb/relations_bake.py:_select_chars`, so future bakes skip the
+  IS-mode reserve-operator generics entirely.
+- Deleted all 18 stale/fabricated per-char relation files under
+  `kb/relations/chars/char_60?_*.jsonl` and `char_61?_*.jsonl`.
+- Removed the 18 manifest entries from `kb/relations/manifest.json`.
+- Re-ran `scripts.kb.build`: collated `kb/data/relations.jsonl` dropped
+  from 2391 → 2330 rows. Grounding rate jumped to **100.0% (2330/2330)** —
+  the 53 ungrounded rows we had post-PR5 were all reserve-op fabrications.
+- Test suite (667 tests) remains green.
+- Defers (still): post-bake substring-quote validator for the remaining
+  Flash-baked chars whose handbooks *do* exist but whose quotes haven't
+  been verified verbatim.
+
+### 2026-05-18 — Post-bake substring quote validator (deferred from PR5)
+
+**User intent:** PR5 added the `quote` field to the relation-bake prompt
+with a contract that it be verbatim text from the labelled handbook
+section, but no enforcement. The user asked to land the deferred
+post-bake validator before opening the cleanup PR so we ship bake +
+curation + verification as one coherent unit, catching any further
+fabrications in chars whose handbooks *do* exist.
+
+**Outcome:**
+- New module `libs/kb/relations_validate.py` + CLI
+  `scripts.kb.relations_validate`. Report-only by default — does not
+  mutate `kb/relations/chars/*.jsonl` or the manifest.
+- Logic: concatenate `profile.txt + archive.txt + voice.txt`, strip
+  whitespace from both quote and handbook, check substring. Ellipsis
+  (`…`, `……`, `...`, `......`) is treated as elision: a quote written
+  `<A>……<B>` matches if both A and B independently appear in the
+  handbook. Without this allowance ~20% of grounded rows surface as
+  false-positive misses (the LLM truncates rather than fabricates).
+- First-pass results on the post-curation corpus (2331 grounded rows):
+  - 0 misses from empty handbooks (was 1 before extending the
+    blocklist).
+  - 27 misses (1.2%) from chars with real handbooks — all
+    punctuation-decoration drift, not fabrication: quote-mark
+    variants (`""` vs `“”` vs `「」`), attribution suffixes
+    (`——干员名`), `【...】` decorative brackets, trailing comma
+    instead of period. Content overlap is real in every case.
+- Extended `_RESERVE_OPERATOR_BLOCKLIST` to add `char_504`–`char_507`
+  (the "r-" prefix reserve family — same pattern as 600–617). Deleted
+  4 stale files (1 fabricated row + 3 already-empty). Collated drops
+  2330 → 2329 rows.
+- 14 new unit tests under `tests/test_relations_validate.py`. Full
+  suite (683 tests) green.
+
+**Open:**
+- The 27 punctuation-drift cases are a prompt-tightening concern, not
+  a data-corruption one. Options: (a) add quote-mark normalization to
+  the validator, (b) tighten the bake prompt to forbid decorative
+  re-rendering, (c) accept as cosmetic. No action taken yet.
+- Validator is report-only. A `--strip-unverified` mutating flag is
+  available as a follow-up if the soft-miss count grows.

@@ -1,3 +1,5 @@
-{"head": "char_492_quercu", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_492_quercu", "type": "ally_of", "tail": "ent_6b2beb", "tail_name": "苦根"}
-{"head": "char_492_quercu", "type": "rival_of", "tail": "ent_9d8a40", "tail_name": "整合运动"}
+{"head": "char_492_quercu", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "夏栎，罗德岛驻维多利亚情报人员之一", "notes": "驻外情报人员"}
+{"head": "char_492_quercu", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_492_quercu", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "其报告直接递交至凯尔希。", "notes": "直接汇报对象"}
+{"head": "char_492_quercu", "type": "ally_of", "tail": "ent_6b2beb", "tail_name": "苦根", "source_section": "档案资料三", "quote": "我在前去执行外派任务时碰到了那个巡游医生。……我尝试着接触了她。", "notes": "推荐人"}
+{"head": "char_492_quercu", "type": "rival_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "source_section": "语音", "quote": "遇到过几个自称“整合运动”的感染者......然后我跟他们打了一架。", "notes": "曾发生冲突"}

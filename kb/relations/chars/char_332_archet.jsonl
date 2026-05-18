@@ -1,1 +1,7 @@
-{"head": "char_332_archet", "type": "identifies_as", "tail": "char_332_archet", "tail_name": "席德佳", "notes": "本名"}
+{"head": "char_332_archet", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_332_archet", "type": "identifies_as", "tail": "char_332_archet", "tail_name": "席德佳", "source_section": "客观履历", "quote": "来自兰登修道院的修士席德佳，代号，空弦。", "notes": "本名"}
+{"head": "char_332_archet", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为罗德岛狙击干员活跃于各项任务中。"}
+{"head": "char_332_archet", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料二", "quote": "空弦小姐的射箭技巧来自于她的父亲，一位维多利亚的普通猎户。", "notes": "父亲"}
+{"head": "char_332_archet", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料二", "quote": "或是继承她母亲的家具店铺……", "notes": "母亲"}
+{"head": "char_332_archet", "type": "subordinate_of", "tail": "ent_ebc9da", "tail_name": "教宗", "source_section": "晋升记录", "quote": "兰登修道院……设立的核心目的在于保护教宗及重要神职人员的人身安全。", "notes": "宣誓效忠的对象"}
+{"head": "char_332_archet", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "语音", "quote": "没想到传说中三年内炸毁母校十七次的传奇就在罗德岛……", "notes": "拉特兰同乡"}

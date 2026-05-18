@@ -1,4 +1,7 @@
-{"head": "char_264_f12yin", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "由其协助越狱并推荐加入罗德岛"}
-{"head": "char_264_f12yin", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "达成协议并由其提供庇护"}
-{"head": "char_264_f12yin", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "档案中提及的罗德岛核心成员"}
-{"head": "char_264_f12yin", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "notes": "对其武艺感兴趣并期待未来交手"}
+{"head": "char_264_f12yin", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_264_f12yin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "离开监狱后，加入罗德岛。"}
+{"head": "char_264_f12yin", "type": "rival_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "语音", "quote": "我的目标是莱茵生命中的某个部门，不想破坏你们的友谊的话，你现在还有机会让我离开。", "notes": "复仇与调查目标"}
+{"head": "char_264_f12yin", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "档案资料三", "quote": "我也和他还有越狱事件的参与者们都聊过了……他的来历中和莱茵生命以及越狱有关的部分需要被保密", "notes": "越狱事件共同参与者"}
+{"head": "char_264_f12yin", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "山对罗德岛也有价值，这一定是最重要的。……虽然凯尔希没有明说，我猜她只是懒得说", "notes": "罗德岛管理者"}
+{"head": "char_264_f12yin", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料三", "quote": "能用这种东西说服凯尔希的，这片大地上大概只有阿米娅做得到。", "notes": "罗德岛领袖"}
+{"head": "char_264_f12yin", "type": "rival_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "source_section": "语音", "quote": "但是，那个叫槐琥的女孩，她很有意思......我对和成长后的她交手有些兴趣。", "notes": "期待对决的武者"}

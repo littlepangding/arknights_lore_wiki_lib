@@ -1,4 +1,7 @@
-{"head": "char_135_halo", "type": "family_of", "tail": "char_274_astesi", "tail_name": "星极", "notes": "双胞胎姐姐"}
-{"head": "char_135_halo", "type": "subordinate_of", "tail": "ent_15d5f0", "tail_name": "斐尔迪南", "notes": "导师，能量科主任"}
-{"head": "char_135_halo", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "notes": "曾在源石液泄漏事故中协作"}
-{"head": "char_135_halo", "type": "identifies_as", "tail": "char_135_halo", "tail_name": "埃琳娜·乌比卡", "notes": "本名"}
+{"head": "char_135_halo", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_135_halo", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "客观履历", "quote": "莱茵生命能量科研究员，埃琳娜·乌比卡博士。"}
+{"head": "char_135_halo", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "和姐姐一起短暂驻留罗德岛并成为干员。"}
+{"head": "char_135_halo", "type": "identifies_as", "tail": "char_135_halo", "tail_name": "埃琳娜·乌比卡", "source_section": "客观履历", "quote": "莱茵生命能量科研究员，埃琳娜·乌比卡博士。", "notes": "本名"}
+{"head": "char_135_halo", "type": "identifies_as", "tail": "char_135_halo", "tail_name": "埃琳娜", "source_section": "档案资料二", "quote": "她在大学新生报到时为自己准备了一个新名字：埃琳娜。", "notes": "自己取的新名字"}
+{"head": "char_135_halo", "type": "family_of", "tail": "char_274_astesi", "tail_name": "星极", "source_section": "档案资料二", "quote": "星极与星源便是这个家族新生代中的一员。", "notes": "双胞胎姐姐"}
+{"head": "char_135_halo", "type": "subordinate_of", "tail": "ent_15d5f0", "tail_name": "斐尔迪南", "source_section": "档案资料四", "quote": "埃琳娜一直以为自己的导师斐尔迪南是一个严厉但尊重个人意志的好老师。", "notes": "导师"}

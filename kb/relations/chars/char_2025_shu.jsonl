@@ -1,6 +1,6 @@
-{"head": "char_2025_shu", "type": "family_of", "tail": "char_2024_chyue", "tail_name": "重岳", "notes": "长兄"}
-{"head": "char_2025_shu", "type": "family_of", "tail": "char_2023_ling", "tail_name": "令", "notes": "姐姐"}
-{"head": "char_2025_shu", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "妹妹"}
-{"head": "char_2025_shu", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "notes": "妹妹"}
-{"head": "char_2025_shu", "type": "family_of", "tail": "ent_e6599d", "tail_name": "颉", "notes": "姐妹，曾编写书卷"}
-{"head": "char_2025_shu", "type": "family_of", "tail": "ent_43e84a", "tail_name": "岁", "notes": "其神识分出的分身之一"}
+{"head": "char_2025_shu", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_2025_shu", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现因访问亲属，以访客身份暂驻罗德岛。", "notes": "暂驻"}
+{"head": "char_2025_shu", "type": "family_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "档案资料一", "quote": "与重岳先生和令小姐来往并不算太多……只是比起对这两位哥哥姐姐……", "notes": "哥哥"}
+{"head": "char_2025_shu", "type": "family_of", "tail": "char_2023_ling", "tail_name": "令", "source_section": "档案资料一", "quote": "与重岳先生和令小姐来往并不算太多……只是比起对这两位哥哥姐姐……", "notes": "姐姐"}
+{"head": "char_2025_shu", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "档案资料一", "quote": "只是比起对这两位哥哥姐姐，黍小姐显然对年和夕二人要关注得多。", "notes": "妹妹"}
+{"head": "char_2025_shu", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "source_section": "档案资料一", "quote": "只是比起对这两位哥哥姐姐，黍小姐显然对年和夕二人要关注得多。", "notes": "妹妹"}

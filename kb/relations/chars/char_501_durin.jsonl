@@ -1,1 +1,2 @@
-{"head": "char_501_durin", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "notes": "抢吃了食堂的芝士炸羽兽"}
+{"head": "char_501_durin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "杜林，罗德岛A4行动组所属干员。"}
+{"head": "char_501_durin", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "source_section": "语音", "quote": "我刚刚看到桃金娘拿着一个大口袋去食堂了，但她来迟咯，所有的芝士炸羽兽都被我吃光啦。"}

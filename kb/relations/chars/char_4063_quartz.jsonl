@@ -1,6 +1,8 @@
-{"head": "char_4063_quartz", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "接受干员测试时的教官"}
-{"head": "char_4063_quartz", "type": "ally_of", "tail": "char_301_cutter", "tail_name": "刻刀", "notes": "共同钻研厨艺"}
-{"head": "char_4063_quartz", "type": "ally_of", "tail": "char_304_zebra", "tail_name": "暴雨", "notes": "共同翻阅连载漫画"}
-{"head": "char_4063_quartz", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "notes": "交流最新流行元素"}
-{"head": "char_4063_quartz", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "已故"}
-{"head": "char_4063_quartz", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "曾为其留下怀表"}
+{"head": "char_4063_quartz", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "客观履历", "quote": "来自哥伦比亚的一名普通雇佣兵。"}
+{"head": "char_4063_quartz", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "佣兵石英，按照规定，前来报到。"}
+{"head": "char_4063_quartz", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料二", "quote": "自从父亲离开以后，它总是一刻不停地提醒着我……", "notes": "父亲"}
+{"head": "char_4063_quartz", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料二", "quote": "它总是一刻不停地提醒着我……何时该给母亲喂药……", "notes": "母亲"}
+{"head": "char_4063_quartz", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料一", "quote": "她甚至险些击中作为裁判的杜宾教官。", "notes": "测试教官"}
+{"head": "char_4063_quartz", "type": "ally_of", "tail": "char_301_cutter", "tail_name": "刻刀", "source_section": "晋升记录", "quote": "她或许在和刻刀一起学习钻研厨艺。"}
+{"head": "char_4063_quartz", "type": "ally_of", "tail": "char_304_zebra", "tail_name": "暴雨", "source_section": "晋升记录", "quote": "那说不定在某个角落和暴雨一起翻阅最新的连载漫画"}
+{"head": "char_4063_quartz", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "source_section": "晋升记录", "quote": "宴总是会不厌其烦地跟她介绍最新的流行元素。"}

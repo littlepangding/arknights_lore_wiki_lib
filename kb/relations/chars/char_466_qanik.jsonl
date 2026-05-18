@@ -1,3 +1,5 @@
-{"head": "char_466_qanik", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "母亲"}
-{"head": "char_466_qanik", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "父亲"}
-{"head": "char_466_qanik", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "notes": "引荐至罗德岛"}
+{"head": "char_466_qanik", "type": "origin_from", "tail": "ent_4aa276", "tail_name": "萨米", "source_section": "基础档案", "quote": "【出身地】萨米"}
+{"head": "char_466_qanik", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为罗德岛外勤干员，为在恶劣环境中开展的任务提供支援。"}
+{"head": "char_466_qanik", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料三", "quote": "母亲患病使他坚定了走出萨米的信念。", "notes": "母亲"}
+{"head": "char_466_qanik", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "而他的父亲，同样是一位搜救队员，在一次搜救行动中失踪", "notes": "父亲"}
+{"head": "char_466_qanik", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "source_section": "语音", "quote": "我也很感谢麦哲伦姐姐……她知道我的遭遇后，想办法帮我联系到了罗德岛。", "notes": "引荐人"}

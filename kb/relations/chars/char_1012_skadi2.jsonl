@@ -1,5 +1,6 @@
-{"head": "char_1012_skadi2", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "notes": "深海猎人同僚"}
-{"head": "char_1012_skadi2", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "幽灵鲨", "notes": "深海猎人同僚"}
-{"head": "char_1012_skadi2", "type": "identifies_as", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "notes": "本名，过去的身份"}
-{"head": "char_1012_skadi2", "type": "identifies_as", "tail": "ent_bf4230", "tail_name": "海嗣", "notes": "与大海融为一体后的存在"}
-{"head": "char_1012_skadi2", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "notes": "深海猎人的宿敌"}
+{"head": "char_1012_skadi2", "type": "identifies_as", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "source_section": "基础档案", "quote": "【代号】斯卡蒂", "notes": "异格前身份"}
+{"head": "char_1012_skadi2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "晋升记录", "quote": "在你在罗德岛度过和你受罗德岛雇佣的这段时日里，你重新找回了自己的目标", "notes": "受雇于罗德岛"}
+{"head": "char_1012_skadi2", "type": "member_of", "tail": "ent_0b1d88", "tail_name": "深海猎人", "source_section": "档案资料二", "quote": "歌蕾蒂娅，斯卡蒂与幽灵鲨，她们都来自阿戈尔。她们也都是深海猎人。"}
+{"head": "char_1012_skadi2", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "source_section": "档案资料二", "quote": "歌蕾蒂娅，斯卡蒂与幽灵鲨，她们都来自阿戈尔。她们也都是深海猎人。", "notes": "同僚"}
+{"head": "char_1012_skadi2", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "幽灵鲨", "source_section": "档案资料二", "quote": "歌蕾蒂娅，斯卡蒂与幽灵鲨，她们都来自阿戈尔。她们也都是深海猎人。", "notes": "同僚"}
+{"head": "char_1012_skadi2", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "source_section": "档案资料三", "quote": "深海猎人的体能与体质有一部分来自我们的仇敌，斯卡蒂与你所不知的可憎海嗣之间只隔一次蹬水的距离", "notes": "仇敌"}

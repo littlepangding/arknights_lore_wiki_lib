@@ -1,6 +1,8 @@
-{"head": "char_4224_turdus", "type": "identifies_as", "tail": "char_4224_turdus", "tail_name": "乌克西克"}
-{"head": "char_4224_turdus", "type": "ally_of", "tail": "ent_3ceb62", "tail_name": "马特维", "notes": "无缚者同盟同伴"}
-{"head": "char_4224_turdus", "type": "ally_of", "tail": "ent_039e67", "tail_name": "安托沙", "notes": "无缚者同盟同伴"}
-{"head": "char_4224_turdus", "type": "ally_of", "tail": "ent_2ce949", "tail_name": "尤拉", "notes": "无缚者同盟同伴"}
-{"head": "char_4224_turdus", "type": "subordinate_of", "tail": "char_115_headbr", "tail_name": "凛冬", "notes": "称其为老大"}
-{"head": "char_4224_turdus", "type": "ally_of", "tail": "char_194_leto", "tail_name": "烈夏", "notes": "监护人"}
+{"head": "char_4224_turdus", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后经干员凛冬介绍加入罗德岛驻圣骏堡办事处"}
+{"head": "char_4224_turdus", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4224_turdus", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "凛冬", "source_section": "客观履历", "quote": "后经干员凛冬介绍加入罗德岛驻圣骏堡办事处"}
+{"head": "char_4224_turdus", "type": "ally_of", "tail": "ent_3ceb62", "tail_name": "马特维", "source_section": "档案资料四", "quote": "马特维对其他人说：“跟我来吧。”……那就是这帮“无缚者”们最初的据点啦。"}
+{"head": "char_4224_turdus", "type": "ally_of", "tail": "ent_039e67", "tail_name": "安托沙", "source_section": "档案资料四", "quote": "安托沙一早就发现了我身上的石头，但他们都没说什么。"}
+{"head": "char_4224_turdus", "type": "subordinate_of", "tail": "char_194_leto", "tail_name": "烈夏", "source_section": "客观履历", "quote": "按照其监护人烈夏要求，乌啾定期前往罗德岛总部接受矿石病治疗", "notes": "监护人"}
+{"head": "char_4224_turdus", "type": "subordinate_of", "tail": "char_115_headbr", "tail_name": "索尼娅", "source_section": "语音", "quote": "你就是索尼娅老大的老大？叫我乌啾就行。", "notes": "称其为“索尼娅老大”"}
+{"head": "char_4224_turdus", "type": "identifies_as", "tail": "char_4224_turdus", "tail_name": "乌克西克", "source_section": "干员招聘文本", "quote": "想被“叮咬”一下的话，也可以叫她乌克西克。", "notes": "别名"}

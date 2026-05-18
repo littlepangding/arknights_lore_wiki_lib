@@ -1,2 +1,4 @@
-{"head": "char_198_blackd", "type": "subordinate_of", "tail": "char_172_svrash", "tail_name": "银灰", "notes": "老板，对其有救命之恩"}
-{"head": "char_198_blackd", "type": "ally_of", "tail": "char_199_yak", "tail_name": "角峰", "notes": "同事，称其为“角峰大哥”"}
+{"head": "char_198_blackd", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_198_blackd", "type": "subordinate_of", "tail": "char_172_svrash", "tail_name": "银灰", "source_section": "语音", "quote": "银灰老板他对在下有救命之恩。如果是必要的事情，无论是什么，在下都会替他去做。", "notes": "救命恩人与上司"}
+{"head": "char_198_blackd", "type": "ally_of", "tail": "char_199_yak", "tail_name": "角峰", "source_section": "语音", "quote": "虽然比不上角峰大哥，在下对自己的手艺还是有点信心的。", "notes": "同为喀兰贸易公司干员"}
+{"head": "char_198_blackd", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "以外派人员身份参与罗德岛任务。", "notes": "外派人员"}

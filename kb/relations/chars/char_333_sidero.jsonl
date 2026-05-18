@@ -1,4 +1,4 @@
-{"head": "char_333_sidero", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "负责其训练的教官"}
-{"head": "char_333_sidero", "type": "subordinate_of", "tail": "char_260_durnar", "tail_name": "坚雷", "notes": "教官"}
-{"head": "char_333_sidero", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "notes": "曾一起品尝过铸铁制作的料理"}
-{"head": "char_333_sidero", "type": "ally_of", "tail": "char_485_pallas", "tail_name": "帕拉斯", "notes": "语音中提及“花园里的米诺斯小姐”"}
+{"head": "char_333_sidero", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "已与罗德岛签订长期雇佣合同，经过内部训练后拥有参加各项任务的经验与实力。"}
+{"head": "char_333_sidero", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "晋升记录", "quote": "担任教官的杜宾也对铸铁“记忆犹新”，她能理解一个人能够在地狱周中还在主动提升自己…", "notes": "教官"}
+{"head": "char_333_sidero", "type": "subordinate_of", "tail": "char_260_durnar", "tail_name": "坚雷", "source_section": "晋升记录", "quote": "之后，她甚至和坚雷达成了一份协议…共同对抗这个让教官团头疼的人。", "notes": "教官"}
+{"head": "char_333_sidero", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "source_section": "档案资料四", "quote": "那天我和古米一起试了下她做的简餐，古米都呆住了。"}

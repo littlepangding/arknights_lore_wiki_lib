@@ -1,4 +1,6 @@
-{"head": "char_260_durnar", "type": "ally_of", "tail": "char_193_frostl", "tail_name": "霜叶", "notes": "现为罗德岛任务搭档"}
-{"head": "char_260_durnar", "type": "rival_of", "tail": "char_193_frostl", "tail_name": "霜叶", "notes": "过去在战场上曾为敌对关系"}
-{"head": "char_260_durnar", "type": "mentor_of", "tail": "ent_1e304e", "tail_name": "罗德岛干员", "notes": "担任中级标准课程与重装干员入门课程教官"}
-{"head": "char_260_durnar", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "教官工作及其管理受其监督"}
+{"head": "char_260_durnar", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_260_durnar", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "通过正规录用渠道加入罗德岛，担任教官与重装干员职务。"}
+{"head": "char_260_durnar", "type": "ally_of", "tail": "char_193_frostl", "tail_name": "霜叶", "source_section": "档案资料三", "quote": "霜叶提出邀约，邀请坚雷搭档执行任务，坚雷毫不犹豫地答应了下来。"}
+{"head": "char_260_durnar", "type": "rival_of", "tail": "char_193_frostl", "tail_name": "霜叶", "source_section": "语音", "quote": "要不是霜叶小姐还抱着她那把显眼的斧子…那是在战场上，而且我们可能算是敌人呢。", "notes": "过去在战场上互为敌人"}
+{"head": "char_260_durnar", "type": "ally_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "语音", "quote": "这就拿给杜宾看，这个是博士签了字的零食柜建造许可证！", "notes": "罗德岛同事，教官"}
+{"head": "char_260_durnar", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "档案资料二", "quote": "由于医疗组，尤其是芙蓉对这方面食品的强硬管控…", "notes": "罗德岛同事"}

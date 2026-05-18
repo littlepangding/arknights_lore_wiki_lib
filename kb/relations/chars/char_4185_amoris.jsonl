@@ -1,2 +1,3 @@
-{"head": "char_4185_amoris", "type": "ally_of", "tail": "char_377_gdglow", "tail_name": "澄闪", "notes": "平时一起为干员化妆"}
-{"head": "char_4185_amoris", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "受其信任"}
+{"head": "char_4185_amoris", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "来到罗德岛的若麦小姐一开始就展现出了极强的好奇心。"}
+{"head": "char_4185_amoris", "type": "ally_of", "tail": "char_377_gdglow", "tail_name": "澄闪", "source_section": "客观履历", "quote": "平时喜欢与澄闪一起为干员们化妆，深受大家喜爱。"}
+{"head": "char_4185_amoris", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "为了报答博士和小阿米娅的信任，喵姆亲当然会努力工作啦~"}

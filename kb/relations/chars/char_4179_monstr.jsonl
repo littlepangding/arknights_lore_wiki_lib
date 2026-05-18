@@ -1,10 +1,12 @@
-{"head": "char_4179_monstr", "type": "identifies_as", "tail": "char_003_kalts", "tail_name": "AMa-10", "notes": "项目代号"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "相伴度过漫长的时间，继承了其记忆"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "notes": "医疗部同事"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_391_rosmon", "tail_name": "迷迭香", "notes": "罗德岛同伴"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "notes": "训练场对手与新战友"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": null, "tail_name": "Stormeye", "ambiguous_candidates": ["char_511_asnipe", "char_611_acnipe"], "notes": "新战友"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "重点保护对象与同伴"}
-{"head": "char_4179_monstr", "type": "subordinate_of", "tail": "ent_a7834e", "tail_name": "预言家", "notes": "向其下达最后指令的管理员"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_144_red", "tail_name": "红", "notes": "罗德岛同伴"}
-{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_345_folnic", "tail_name": "亚叶", "notes": "罗德岛同伴"}
+{"head": "char_4179_monstr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现为罗德岛医疗部、工程部、外勤部特别顾问。", "notes": "特别顾问"}
+{"head": "char_4179_monstr", "type": "origin_from", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "基础档案", "quote": "【出身地】罗德岛", "notes": "出身地"}
+{"head": "char_4179_monstr", "type": "identifies_as", "tail": "char_003_kalts", "tail_name": "AMa-10", "source_section": "档案资料四", "quote": "项目代号：AMa-10", "notes": "研发项目代号"}
+{"head": "char_4179_monstr", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "凯尔希将这些信息一条一条地刻录进了我的脊髓之中。", "notes": "继承遗志并执行指引"}
+{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料四", "quote": "接下来，我会保护好她。", "notes": "长期伴随的保护对象"}
+{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料四", "quote": "保护博士与阿米娅，我会将这条指令贯彻到底……", "notes": "重点保护对象"}
+{"head": "char_4179_monstr", "type": "subordinate_of", "tail": null, "tail_name": "预言家", "source_section": "档案资料四", "quote": "名为预言家的管理员……在旅行结束时，预言家对我下达了最后的指令。", "ambiguous_candidates": ["ent_90a323", "ent_a7834e"], "notes": "受造于管理员并执行指令"}
+{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "档案资料一", "quote": "Mon3tr，训练场见，今天不累不归！", "notes": "训练伙伴"}
+{"head": "char_4179_monstr", "type": "rival_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "档案资料一", "quote": "她成了煌在训练场进行对抗练习的最佳对手", "notes": "训练场对手"}
+{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "source_section": "档案资料一", "quote": "我决定正式聘请Mon3tr干员作为医疗部的特别顾问。", "notes": "医疗部同事"}
+{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_144_red", "tail_name": "红", "source_section": "语音", "quote": "红喜欢默默蜷在我身边休息", "notes": "红会依赖地蜷缩在身边"}
+{"head": "char_4179_monstr", "type": "ally_of", "tail": "char_345_folnic", "tail_name": "亚叶", "source_section": "语音", "quote": "亚叶也总是会温柔地替我处理一些遗漏的事情。", "notes": "工作上的协助者"}

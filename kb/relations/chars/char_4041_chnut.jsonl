@@ -1,1 +1,3 @@
-{"head": "char_4041_chnut", "type": "origin_from", "tail": "char_501_durin", "tail_name": "杜林", "notes": "种族及出身地"}
+{"head": "char_4041_chnut", "type": "member_of", "tail": "char_501_durin", "tail_name": "杜林", "source_section": "基础档案", "quote": "【种族】杜林"}
+{"head": "char_4041_chnut", "type": "origin_from", "tail": "char_501_durin", "tail_name": "杜林", "source_section": "客观履历", "quote": "褐果，在杜林族时负责族中的地质勘探。"}
+{"head": "char_4041_chnut", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料三", "quote": "在加入罗德岛之后，褐果在治疗病人的道路上走得越来越远…"}

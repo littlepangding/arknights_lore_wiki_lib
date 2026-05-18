@@ -1,6 +1,8 @@
-{"head": "char_436_whispr", "type": "ally_of", "tail": "char_358_lisa", "tail_name": "铃兰", "notes": "曾邀请絮雨参加茶会"}
-{"head": "char_436_whispr", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "发生事故时会寻求其帮助"}
-{"head": "char_436_whispr", "type": "ally_of", "tail": "char_293_thorns", "tail_name": "棘刺", "notes": "时常在身边引发小意外的熟悉面孔"}
-{"head": "char_436_whispr", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "notes": "罗德岛内的熟悉面孔"}
-{"head": "char_436_whispr", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "notes": "罗德岛内的熟悉面孔"}
-{"head": "char_436_whispr", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "notes": "医疗部同事，关注其健康状况"}
+{"head": "char_436_whispr", "type": "origin_from", "tail": "ent_830f95", "tail_name": "伊比利亚", "source_section": "基础档案", "quote": "【出身地】伊比利亚"}
+{"head": "char_436_whispr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为随行医师临时加入医疗部，短期内与罗德岛同行。"}
+{"head": "char_436_whispr", "type": "ally_of", "tail": "char_358_lisa", "tail_name": "铃兰", "source_section": "语音", "quote": "我刚才拒绝那个叫铃兰的孩子，是不是不太好？"}
+{"head": "char_436_whispr", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "source_section": "语音", "quote": "有时我会好奇，像华法琳小姐那样真正的长生种族，是怎样看待生死与别离。"}
+{"head": "char_436_whispr", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "不好了，我们快去找可露希尔小姐！"}
+{"head": "char_436_whispr", "type": "ally_of", "tail": "char_293_thorns", "tail_name": "棘刺", "source_section": "语音", "quote": "棘刺先生他们好像把走廊上的水管炸开了，温蒂现在正在发火！"}
+{"head": "char_436_whispr", "type": "ally_of", "tail": "char_400_weedy", "tail_name": "温蒂", "source_section": "语音", "quote": "棘刺先生他们好像把走廊上的水管炸开了，温蒂现在正在发火！"}
+{"head": "char_436_whispr", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "source_section": "语音", "quote": "极境先生，棘刺先生，请不要再吹哨子了，已经有好几个干员在瞪你们了"}

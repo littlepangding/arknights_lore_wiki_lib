@@ -1,2 +1,4 @@
-{"head": "char_366_acdrop", "type": "ally_of", "tail": "char_355_ethan", "tail_name": "伊桑", "notes": "滑板及街头文化同伴"}
-{"head": "char_366_acdrop", "type": "ally_of", "tail": "char_290_vigna", "tail_name": "红豆", "notes": "街头文化及生活同伴"}
+{"head": "char_366_acdrop", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_366_acdrop", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "我乐意为自由而战，所以我为罗德岛而战。"}
+{"head": "char_366_acdrop", "type": "ally_of", "tail": "char_355_ethan", "tail_name": "伊桑", "source_section": "晋升记录", "quote": "德高望重的后勤干员对伊桑、酸糖、红豆等年轻干员的“建议”", "notes": "共同参与舰内滑板与涂鸦活动"}
+{"head": "char_366_acdrop", "type": "ally_of", "tail": "char_290_vigna", "tail_name": "红豆", "source_section": "晋升记录", "quote": "德高望重的后勤干员对伊桑、酸糖、红豆等年轻干员的“建议”", "notes": "共同参与舰内滑板与涂鸦活动"}

@@ -1,5 +1,13 @@
-{"head": "char_423_blemsh", "type": "identifies_as", "tail": "char_423_blemsh", "tail_name": "玛莉娅·临光", "notes": "本名"}
-{"head": "char_423_blemsh", "type": "family_of", "tail": "char_148_nearl", "tail_name": "临光", "notes": "姐姐"}
-{"head": "char_423_blemsh", "type": "family_of", "tail": "char_265_sophia", "tail_name": "鞭刃", "notes": "远房姑母"}
-{"head": "char_423_blemsh", "type": "family_of", "tail": "ent_5b3f20", "tail_name": "玛恩纳·临光", "notes": "家族成员"}
-{"head": "char_423_blemsh", "type": "family_of", "tail": "ent_05a394", "tail_name": "爷爷", "notes": "祖父"}
+{"head": "char_423_blemsh", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_423_blemsh", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "“干员临光的妹妹”，这是大部分罗德岛干员对瑕光小姐的第一印象。"}
+{"head": "char_423_blemsh", "type": "identifies_as", "tail": "char_423_blemsh", "tail_name": "玛莉娅·临光", "source_section": "客观履历", "quote": "玛莉娅·临光，来自卡西米尔的年轻骑士", "notes": "本名"}
+{"head": "char_423_blemsh", "type": "family_of", "tail": "char_148_nearl", "tail_name": "临光", "source_section": "客观履历", "quote": "玛莉娅·临光，来自卡西米尔的年轻骑士，干员临光的妹妹", "notes": "长姐"}
+{"head": "char_423_blemsh", "type": "family_of", "tail": "char_265_sophia", "tail_name": "佐菲娅", "source_section": "语音", "quote": "佐菲娅是我的远房姑母，也是我的剑术教练", "notes": "远房姑母"}
+{"head": "char_423_blemsh", "type": "family_of", "tail": "ent_5b3f20", "tail_name": "玛恩纳·临光", "source_section": "档案资料二", "quote": "理应肩负起贵族重担的玛恩纳·临光却对如今卡西米尔的“贵族”概念嗤之以鼻", "notes": "叔父"}
+{"head": "char_423_blemsh", "type": "subordinate_of", "tail": "char_265_sophia", "tail_name": "佐菲娅", "source_section": "语音", "quote": "佐菲娅是我的远房姑母，也是我的剑术教练", "notes": "剑术教练"}
+{"head": "char_423_blemsh", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "临光", "source_section": "客观履历", "quote": "应本人期望，与干员临光共同作为重装干员行动。", "notes": "共同作为重装干员行动"}
+{"head": "char_423_blemsh", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "source_section": "档案资料一", "quote": "瑕光小姐驻舰期间，其实与火神和可露希尔来往频繁", "notes": "工程技术交流"}
+{"head": "char_423_blemsh", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "瑕光小姐驻舰期间，其实与火神和可露希尔来往频繁", "notes": "工程技术交流"}
+{"head": "char_423_blemsh", "type": "ally_of", "tail": "char_326_glacus", "tail_name": "格劳克斯", "source_section": "档案资料一", "quote": "还拜访过格劳克斯、梅尔等一众工程爱好者。", "notes": "工程技术交流"}
+{"head": "char_423_blemsh", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "source_section": "档案资料一", "quote": "还拜访过格劳克斯、梅尔等一众工程爱好者。", "notes": "工程技术交流"}
+{"head": "char_423_blemsh", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "source_section": "档案资料四", "quote": "即使是Mechanist都对她改良的骑士盔甲赞誉有加。", "notes": "工程技术交流"}

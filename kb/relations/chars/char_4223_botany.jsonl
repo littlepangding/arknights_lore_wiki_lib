@@ -1,3 +1,10 @@
-{"head": "char_4223_botany", "type": "identifies_as", "tail": "ent_155a37", "tail_name": "季申娜·维克托罗夫娜·别利亚耶娃"}
-{"head": "char_4223_botany", "type": "family_of", "tail": "ent_45f136", "tail_name": "妈妈", "notes": "母亲"}
-{"head": "char_4223_botany", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "凛冬"}
+{"head": "char_4223_botany", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4223_botany", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经凛冬干员介绍加入罗德岛，继续学习和研究源石通讯技术，并参与外勤任务。"}
+{"head": "char_4223_botany", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "凛冬", "source_section": "客观履历", "quote": "经凛冬干员介绍加入罗德岛，继续学习和研究源石通讯技术，并参与外勤任务。", "notes": "介绍人"}
+{"head": "char_4223_botany", "type": "origin_from", "tail": "ent_4aa276", "tail_name": "萨米", "source_section": "档案资料三", "quote": "她的第一个名字来自萨米的冰凇和泉水……那是姐姐给她起的名字。", "notes": "幼年故乡"}
+{"head": "char_4223_botany", "type": "ally_of", "tail": "char_4204_mantra", "tail_name": "Mantra", "source_section": "档案资料二", "quote": "伯塔尼终于在罗德岛见到了Mantra和Raidian", "notes": "同僚、技术偶像"}
+{"head": "char_4223_botany", "type": "ally_of", "tail": null, "tail_name": "Raidian", "source_section": "档案资料二", "quote": "伯塔尼终于在罗德岛见到了Mantra和Raidian", "ambiguous_candidates": ["char_4195_radian", "char_614_acsupo"], "notes": "同僚、技术偶像"}
+{"head": "char_4223_botany", "type": "ally_of", "tail": "char_401_elysm", "tail_name": "极境", "source_section": "档案资料二", "quote": "——干员极境", "notes": "工程部同僚"}
+{"head": "char_4223_botany", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "索尼娅", "source_section": "档案资料四", "quote": "我是怎么被关进封锁区，怎么和索尼娅她们一起逃出来的，都原原本本地告诉你们了。", "notes": "封锁区逃生同伴"}
+{"head": "char_4223_botany", "type": "ally_of", "tail": "ent_694594", "tail_name": "费佳", "source_section": "语音", "quote": "费佳那家伙——呃，不，该怎么称呼他？", "notes": "封锁区同伴"}
+{"head": "char_4223_botany", "type": "ally_of", "tail": "ent_e1faff", "tail_name": "拉列亚", "source_section": "语音", "quote": "有个学生气愤地找上门，要求我也念一念他写的。对，就是拉列亚。", "notes": "大学同学"}

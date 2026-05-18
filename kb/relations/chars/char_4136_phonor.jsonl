@@ -1,4 +1,5 @@
-{"head": "char_4136_phonor", "type": "member_of", "tail": "ent_7e0459", "tail_name": "女妖"}
-{"head": "char_4136_phonor", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_4136_phonor", "type": "family_of", "tail": "char_4133_logos", "tail_name": "Logos", "notes": "长辈"}
-{"head": "char_4136_phonor", "type": "family_of", "tail": "char_4133_logos", "tail_name": "哀珐尼尔", "notes": "长辈"}
+{"head": "char_4136_phonor", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "基础档案", "quote": "【制造商】罗德岛"}
+{"head": "char_4136_phonor", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "干员招聘文本", "quote": "被工程师可露希尔派遣来执行战地作战任务。"}
+{"head": "char_4136_phonor", "type": "family_of", "tail": "char_4133_logos", "tail_name": "Logos", "source_section": "档案资料一", "quote": "Logos并不介意身边多出这样一位特殊的“长辈”……", "notes": "被视为长辈"}
+{"head": "char_4136_phonor", "type": "subordinate_of", "tail": "char_4133_logos", "tail_name": "Logos", "source_section": "语音", "quote": "是哀珐尼尔选择让我生出意识，陪伴在他身边。"}
+{"head": "char_4136_phonor", "type": "ally_of", "tail": "ent_165be5", "tail_name": "菈玛莲", "source_section": "语音", "quote": "虽然使用了菈玛莲的声音，但我并非她本人。", "notes": "声音来源"}

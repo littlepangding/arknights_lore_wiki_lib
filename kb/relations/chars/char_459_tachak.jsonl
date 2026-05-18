@@ -1,2 +1,3 @@
-{"head": "char_459_tachak", "type": "identifies_as", "tail": "char_459_tachak", "tail_name": "亚历山大·塞纳维耶夫", "notes": "本名"}
-{"head": "char_459_tachak", "type": "ally_of", "tail": "char_503_rang", "tail_name": "巡林者"}
+{"head": "char_459_tachak", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "在事件结束后登记在罗德岛合作人员的名单里。"}
+{"head": "char_459_tachak", "type": "identifies_as", "tail": "char_459_tachak", "tail_name": "亚历山大·塞纳维耶夫", "source_section": "档案资料一", "quote": "干员亚历山大·塞纳维耶夫，代号战车，彩虹小队成员。", "notes": "本名"}
+{"head": "char_459_tachak", "type": "ally_of", "tail": "char_503_rang", "tail_name": "巡林者", "source_section": "档案资料二", "quote": "他和不少人关系都很好，尤其是巡林者与黑钢的干员们。"}

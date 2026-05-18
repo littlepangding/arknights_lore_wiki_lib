@@ -1,6 +1,8 @@
-{"head": "char_208_melan", "type": "subordinate_of", "tail": "char_106_franka", "tail_name": "芙兰卡", "notes": "接受其剑术教导"}
-{"head": "char_208_melan", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "notes": "好友"}
-{"head": "char_208_melan", "type": "ally_of", "tail": "char_210_stward", "tail_name": "史都华德"}
-{"head": "char_208_melan", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "notes": "负责其病情记录与护理"}
-{"head": "char_208_melan", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔"}
-{"head": "char_208_melan", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "负责其医疗建议"}
+{"head": "char_208_melan", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_208_melan", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于多项测试中获得优异成绩，遂获准加入罗德岛。"}
+{"head": "char_208_melan", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "临床诊断分析", "quote": "“玫兰莎小姐还在长身体，要多吃有营养的食物哦。”——by 医疗组实习医师 芙蓉"}
+{"head": "char_208_melan", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "source_section": "档案资料三", "quote": "性格活泼开朗的卡缇是玫兰莎形影不离的好友，无论在生活还是战斗中，两人均保持着良好的互补关系。", "notes": "好友及队员"}
+{"head": "char_208_melan", "type": "ally_of", "tail": "char_210_stward", "tail_name": "史都华德", "source_section": "档案资料三", "quote": "对于性格成熟，行事稳妥的干员史都华德，玫兰莎抱有尊敬的心态，", "notes": "队员"}
+{"head": "char_208_melan", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "source_section": "档案资料三", "quote": "由于干员安赛尔负责玫兰莎的病情记录与日常护理工作，玫兰莎对自己总是为安赛尔添麻烦一事感到歉意和感激，", "notes": "队员及医患关系"}
+{"head": "char_208_melan", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔", "source_section": "档案资料三", "quote": "而干员安德切尔是玫兰莎相对缺乏了解的人……不过安德切尔也从未在战斗中给玫兰莎带来麻烦。", "notes": "队员"}
+{"head": "char_208_melan", "type": "ally_of", "tail": "char_106_franka", "tail_name": "芙兰卡", "source_section": "档案资料四", "quote": "至现在为止，玫兰莎在黑钢特别派遣干员芙兰卡的教导下，进行着剑术的提高。", "notes": "接受其剑术指导"}

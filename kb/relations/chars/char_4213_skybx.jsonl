@@ -1,2 +1,4 @@
-{"head": "char_4213_skybx", "type": "identifies_as", "tail": "ent_3bb1d8", "tail_name": "高登·谭农", "notes": "本名"}
-{"head": "char_4213_skybx", "type": "subordinate_of", "tail": "ent_72377c", "tail_name": "古斯塔夫", "notes": "曾为其下属"}
+{"head": "char_4213_skybx", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_4213_skybx", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现与罗德岛达成合作", "notes": "合作干员"}
+{"head": "char_4213_skybx", "type": "subordinate_of", "tail": "ent_72377c", "tail_name": "古斯塔夫", "source_section": "档案资料三", "quote": "我是古斯塔夫曾经的下属，他是古斯塔夫的儿子", "notes": "曾隶属于管理局前局长"}
+{"head": "char_4213_skybx", "type": "ally_of", "tail": "ent_8f3dba", "tail_name": "梅希亚", "source_section": "档案资料一", "quote": "“梅希亚前辈......您真的给高登长官当了半年的秘书？”", "notes": "螺旋桨天堂前秘书"}

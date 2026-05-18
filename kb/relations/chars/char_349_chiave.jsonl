@@ -1,3 +1,5 @@
-{"head": "char_349_chiave", "type": "ally_of", "tail": "char_346_aosta", "tail_name": "奥斯塔", "notes": "帮派同伙，负责策划与辅助"}
-{"head": "char_349_chiave", "type": "ally_of", "tail": "char_356_broca", "tail_name": "布洛卡", "notes": "帮派同伙，被贾维救下并吸纳"}
-{"head": "char_349_chiave", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "罗德岛领导层"}
+{"head": "char_349_chiave", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_349_chiave", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "带领手下两名加入罗德岛，现作为突击手，活跃在战场前线。"}
+{"head": "char_349_chiave", "type": "ally_of", "tail": "char_346_aosta", "tail_name": "奥斯塔", "source_section": "档案资料二", "quote": "他在帮派活动中认识了奥斯塔，两人因为意气相投而共同行动……"}
+{"head": "char_349_chiave", "type": "ally_of", "tail": "char_356_broca", "tail_name": "布洛卡", "source_section": "档案资料二", "quote": "并在之后救下了布洛卡，并吸纳他加入，而后三人一起行动……"}
+{"head": "char_349_chiave", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "据说在第一次见到凯尔希医生时也贯彻了这样的态度，并在医务室里度过了来到罗德岛的第一天。"}

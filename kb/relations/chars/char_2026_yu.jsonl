@@ -1,9 +1,11 @@
-{"head": "char_2026_yu", "type": "identifies_as", "tail": "ent_43e84a", "tail_name": "岁", "notes": "碎片之一"}
-{"head": "char_2026_yu", "type": "family_of", "tail": "char_2024_chyue", "tail_name": "重岳", "notes": "长兄"}
-{"head": "char_2026_yu", "type": "family_of", "tail": "char_2027_wang", "tail_name": "望", "notes": "二哥"}
-{"head": "char_2026_yu", "type": "family_of", "tail": "ent_3840f4", "tail_name": "绩", "notes": "哥哥"}
-{"head": "char_2026_yu", "type": "family_of", "tail": "char_2023_ling", "tail_name": "令", "notes": "姐姐"}
-{"head": "char_2026_yu", "type": "family_of", "tail": "char_2025_shu", "tail_name": "黍", "notes": "姐姐"}
-{"head": "char_2026_yu", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "notes": "姐姐"}
-{"head": "char_2026_yu", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "姐姐"}
-{"head": "char_2026_yu", "type": "ally_of", "tail": "ent_54e40e", "tail_name": "老姜", "notes": "余味居员工及代理老板"}
+{"head": "char_2026_yu", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_2026_yu", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现通过审核，以访客身份驻留罗德岛以便探亲访友，同时也为罗德岛提供烹饪支持。", "notes": "访客与后勤干员"}
+{"head": "char_2026_yu", "type": "ally_of", "tail": "ent_54e40e", "tail_name": "老姜", "source_section": "档案资料三", "quote": "夜深人静，小店打了烊，余和老姜围在灶台前，把店里剩下的一点食材烧了吃完......", "notes": "店员伙计"}
+{"head": "char_2026_yu", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "档案资料一", "quote": "年就火急火燎地冲入食堂后厨......把弟弟抓到了灶台前，兴奋得不得了。", "notes": "姐姐"}
+{"head": "char_2026_yu", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "source_section": "语音", "quote": "年姐，别偷吃！先去叫夕出来。", "notes": "姐姐"}
+{"head": "char_2026_yu", "type": "family_of", "tail": "char_2023_ling", "tail_name": "令", "source_section": "语音", "quote": "令姐，你也来帮帮忙，我和黍姐两个人忙不过来的。", "notes": "姐姐"}
+{"head": "char_2026_yu", "type": "family_of", "tail": "char_2025_shu", "tail_name": "黍", "source_section": "语音", "quote": "令姐，你也来帮帮忙，我和黍姐两个人忙不过来的。", "notes": "姐姐"}
+{"head": "char_2026_yu", "type": "family_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "档案资料三", "quote": "重岳平素坐镇边塞......只求能让长兄吃个满意。", "notes": "长兄"}
+{"head": "char_2026_yu", "type": "family_of", "tail": "ent_3840f4", "tail_name": "绩", "source_section": "语音", "quote": "我是欠了绩一点房租......唉，我的这些哥哥姐姐，只有馋了饿了的时候才会念着我的好。", "notes": "哥哥"}
+{"head": "char_2026_yu", "type": "family_of", "tail": "char_2027_wang", "tail_name": "望", "source_section": "档案资料三", "quote": "至于望......余只记得二哥用餐的形制和自己那位曾经在学宫的姐姐是一样的。", "notes": "二哥"}
+{"head": "char_2026_yu", "type": "identifies_as", "tail": "ent_43e84a", "tail_name": "岁", "source_section": "晋升记录", "quote": "没人见过余的岁身长什么样。", "notes": "岁相碎片"}

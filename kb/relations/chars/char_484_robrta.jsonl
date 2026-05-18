@@ -1,0 +1,7 @@
+{"head": "char_484_robrta", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经可露希尔同意，成为罗德岛驻舰干员。"}
+{"head": "char_484_robrta", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_484_robrta", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "档案资料四", "quote": "在罗比菈塔小姐心里，她依然是个叙拉古人。"}
+{"head": "char_484_robrta", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "——干员罗比菈塔正式入职前，可露希尔在工程部门内部会议上的发言记录", "notes": "隶属于其领导的工程部门"}
+{"head": "char_484_robrta", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "source_section": "语音", "quote": "博士，我问华法琳医生要了一点您的身体数据……", "notes": "协作调整化妆工具材质"}
+{"head": "char_484_robrta", "type": "ally_of", "tail": "char_241_panda", "tail_name": "食铁兽", "source_section": "档案资料二", "quote": "干员食铁兽在谈及蓝卡坞时的部分观点", "notes": "同为蓝卡坞出身的从业者"}
+{"head": "char_484_robrta", "type": "ally_of", "tail": "char_285_medic2", "tail_name": "Lancet-2", "source_section": "档案资料一", "quote": "她叫这个全自动造型仪，可我看完之后产生了给Lancet-2改装的新灵感", "notes": "工程设计与改装关联"}

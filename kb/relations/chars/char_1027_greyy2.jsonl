@@ -1,3 +1,5 @@
-{"head": "char_1027_greyy2", "type": "subordinate_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "notes": "导师"}
-{"head": "char_1027_greyy2", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "上级"}
-{"head": "char_1027_greyy2", "type": "identifies_as", "tail": "char_253_greyy", "tail_name": "格雷伊", "notes": "初始身份"}
+{"head": "char_1027_greyy2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛电气工程师格雷伊，立志成为承载下个世代工程技术的砥柱。"}
+{"head": "char_1027_greyy2", "type": "identifies_as", "tail": "char_253_greyy", "tail_name": "格雷伊", "source_section": "基础档案", "quote": "【代号】格雷伊", "notes": "曾用代号/本名"}
+{"head": "char_1027_greyy2", "type": "subordinate_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "source_section": "档案资料一", "quote": "随后在另外某个很平凡的日子里，大家就一下都听说了Mechanist先生竟然新收了一名小学徒。", "notes": "学徒"}
+{"head": "char_1027_greyy2", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料四", "quote": "干员格雷伊的母亲极有可能是一名曾受聘于该企业的工程师……", "notes": "母亲"}
+{"head": "char_1027_greyy2", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "另，我们有理由相信，其父已经在动乱中被拘捕并失去音信，生存几率渺茫。", "notes": "父亲"}

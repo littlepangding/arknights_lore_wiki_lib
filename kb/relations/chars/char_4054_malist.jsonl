@@ -1,5 +1,6 @@
-{"head": "char_4054_malist", "type": "origin_from", "tail": "char_501_durin", "tail_name": "杜林"}
-{"head": "char_4054_malist", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "notes": "将其带离地底并劝说其前往罗德岛接受治疗"}
-{"head": "char_4054_malist", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "notes": "同为杜林族干员，曾一同举办杜林人联欢会"}
-{"head": "char_4054_malist", "type": "ally_of", "tail": "char_4041_chnut", "tail_name": "褐果", "notes": "同为杜林族、工程部干员"}
-{"head": "char_4054_malist", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "至简任职于其领导的工程部"}
+{"head": "char_4054_malist", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "目前于罗德岛接受治疗，于工程部任职，偶尔作为工程干员参与外勤任务。"}
+{"head": "char_4054_malist", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "语音", "quote": "我是被嘉维尔拖来的新干员至简。"}
+{"head": "char_4054_malist", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "source_section": "晋升记录", "quote": "桃金娘小姐举办了罗德岛第一届杜林人联欢会……主要还是桃金娘小姐和褐果的功劳"}
+{"head": "char_4054_malist", "type": "ally_of", "tail": "char_4041_chnut", "tail_name": "褐果", "source_section": "晋升记录", "quote": "至简就被大家弄成那个样子了——主要还是桃金娘小姐和褐果的功劳"}
+{"head": "char_4054_malist", "type": "subordinate_of", "tail": null, "tail_name": "老师", "source_section": "档案资料四", "quote": "他希望有一天能再见到自己的老师，而他想给老师展示的，是一个平和的、独立的、强大的自己。", "ambiguous_candidates": ["ent_21ad57", "ent_39bbf6", "ent_c9a31a"], "notes": "师徒关系"}
+{"head": "char_4054_malist", "type": "origin_from", "tail": "char_501_durin", "tail_name": "杜林", "source_section": "基础档案", "quote": "【出身地】杜林"}

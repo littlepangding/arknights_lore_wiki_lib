@@ -1,2 +1,6 @@
-{"head": "char_446_aroma", "type": "family_of", "tail": "ent_1fb210", "tail_name": "祖母", "notes": "前叙拉古收尾人，一家之主"}
-{"head": "char_446_aroma", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲"}
+{"head": "char_446_aroma", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_446_aroma", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "客观履历", "quote": "阿罗玛·里纳迪，来自哥伦比亚……"}
+{"head": "char_446_aroma", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "晋升记录", "quote": "母亲的信我收到了……", "notes": "母亲"}
+{"head": "char_446_aroma", "type": "ally_of", "tail": "char_346_aosta", "tail_name": "奥斯塔", "source_section": "档案资料三", "quote": "难道你还想被阿罗玛小姐的泡泡困住一整天吗？……——奥斯塔"}
+{"head": "char_446_aroma", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维", "source_section": "档案资料三", "quote": "贾维，你注意一点……难道你还想被阿罗玛小姐的泡泡困住一整天吗？"}
+{"head": "char_446_aroma", "type": "ally_of", "tail": "char_356_broca", "tail_name": "布洛卡", "source_section": "档案资料三", "quote": "……走吧布洛卡，我们去把那家伙抓回来。"}

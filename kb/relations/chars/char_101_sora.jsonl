@@ -1,4 +1,5 @@
-{"head": "char_101_sora", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "notes": "救命恩人及仰慕对象"}
-{"head": "char_101_sora", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "notes": "企鹅物流队友"}
-{"head": "char_101_sora", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "notes": "指导其掩盖身份并设计服装"}
-{"head": "char_101_sora", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "为其设计特别战斗课程"}
+{"head": "char_101_sora", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在企鹅物流与罗德岛建立合作关系后，也作为罗德岛的一员行动。"}
+{"head": "char_101_sora", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "source_section": "语音", "quote": "德克萨斯是我的救命恩人，还教了我很多事情，所以只要有时间我都想待在她身边"}
+{"head": "char_101_sora", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "语音", "quote": "今天和德克萨斯一起做任务的人还是能天使对吧。"}
+{"head": "char_101_sora", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "凯尔希医生专门为她设计了一套，让她能够更好发挥自身天赋的特别课程。"}
+{"head": "char_101_sora", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "晋升记录", "quote": "总之，我现在教了她一种更好的掩盖方式，可以随时使用"}

@@ -1,2 +1,4 @@
-{"head": "char_433_windft", "type": "ally_of", "tail": "char_355_ethan", "tail_name": "伊桑", "notes": "舍友"}
-{"head": "char_433_windft", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "工作审批与许可开具人"}
+{"head": "char_433_windft", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于工程部任职，制造机械辅助干员作战。"}
+{"head": "char_433_windft", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_433_windft", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "他前几天还去和可露希尔申请了，想和罗德岛签署一份废旧机械改造协议", "notes": "工程部主管，审批专利与授权"}
+{"head": "char_433_windft", "type": "ally_of", "tail": "char_355_ethan", "tail_name": "伊桑", "source_section": "档案资料三", "quote": "当伊桑以一种油滑大兄弟的态度对新舍友表示欢迎时，掠风也接下了他这份主动的好意。", "notes": "舍友"}

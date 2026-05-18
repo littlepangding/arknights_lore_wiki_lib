@@ -1,2 +1,2 @@
-{"head": "char_188_helage", "type": "family_of", "tail": "ent_271fab", "tail_name": "奈音", "notes": "受好友托付照顾的女孩，视为家人"}
-{"head": "char_188_helage", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "合作关系"}
+{"head": "char_188_helage", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯", "notes": "出身地"}
+{"head": "char_188_helage", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现正依合作协议长驻罗德岛，为罗德岛提供战术指挥支援。", "notes": "依协议长驻"}

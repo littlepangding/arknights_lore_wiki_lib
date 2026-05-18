@@ -1,6 +1,7 @@
-{"head": "char_123_fang", "type": "ally_of", "tail": "char_122_beagle", "tail_name": "米格鲁", "notes": "行动预备组A1成员"}
-{"head": "char_123_fang", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "notes": "行动预备组A1成员"}
-{"head": "char_123_fang", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "行动预备组A1成员"}
-{"head": "char_123_fang", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "行动预备组A1成员"}
-{"head": "char_123_fang", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "负责指导A1组的教官"}
-{"head": "char_123_fang", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "罗德岛领袖"}
+{"head": "char_123_fang", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "进入罗德岛后很顺利地适应了现在的工作。"}
+{"head": "char_123_fang", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_123_fang", "type": "ally_of", "tail": "char_122_beagle", "tail_name": "米格鲁", "source_section": "客观履历", "quote": "和原本的队员米格鲁、克洛丝一起进入了行动预备组，为了成为独当一面的干员努力着。", "notes": "同小队成员"}
+{"head": "char_123_fang", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "source_section": "客观履历", "quote": "和原本的队员米格鲁、克洛丝一起进入了行动预备组，为了成为独当一面的干员努力着。", "notes": "同小队成员"}
+{"head": "char_123_fang", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "档案资料四", "quote": "来到罗德岛后，芬三人和芙蓉炎熔分配在了一组接受杜宾的训练。", "notes": "同小队成员"}
+{"head": "char_123_fang", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "档案资料四", "quote": "来到罗德岛后，芬三人和芙蓉炎熔分配在了一组接受杜宾的训练。", "notes": "同小队成员"}
+{"head": "char_123_fang", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料四", "quote": "来到罗德岛后，芬三人和芙蓉炎熔分配在了一组接受杜宾的训练。", "notes": "接受杜宾教官的训练"}

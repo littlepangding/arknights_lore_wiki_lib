@@ -1,5 +1,7 @@
-{"head": "char_4014_lunacu", "type": "ally_of", "tail": "ent_09e860", "tail_name": "阿涅塞", "notes": "朋友、养育者与兽主"}
-{"head": "char_4014_lunacu", "type": "ally_of", "tail": "ent_f207a2", "tail_name": "大帝", "notes": "企鹅物流老板，介绍人"}
-{"head": "char_4014_lunacu", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "notes": "食堂安保突破行动的搭档"}
-{"head": "char_4014_lunacu", "type": "rival_of", "tail": "ent_4d1a87", "tail_name": "扎罗", "notes": "兽主，阿涅塞的竞争对手"}
-{"head": "char_4014_lunacu", "type": "ally_of", "tail": "char_144_red", "tail_name": "红", "notes": "同为叙拉古鲁珀，存在本能冲突风险"}
+{"head": "char_4014_lunacu", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "子月，游荡在叙拉古荒野上的猎人，经由企鹅物流的介绍加入罗德岛", "notes": "担任向导及狙击干员"}
+{"head": "char_4014_lunacu", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_4014_lunacu", "type": "ally_of", "tail": "ent_09e860", "tail_name": "阿涅塞", "source_section": "档案资料二", "quote": "阿涅塞与其说是她的朋友，更像是她的养育者。", "notes": "养育者，实为兽主"}
+{"head": "char_4014_lunacu", "type": "ally_of", "tail": "ent_f207a2", "tail_name": "大帝", "source_section": "档案资料一", "quote": "子月是由企鹅物流的那位老板介绍到罗德岛的，那个说唱界的大明星……", "notes": "介绍其加入罗德岛"}
+{"head": "char_4014_lunacu", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "source_section": "晋升记录", "quote": "在罗德岛内部，有一个恐怖的同盟正在形成。……毫无疑问，子月和刻俄柏一定在其中。"}
+{"head": "char_4014_lunacu", "type": "rival_of", "tail": "char_144_red", "tail_name": "红", "source_section": "档案资料二", "quote": "让红与子月出现在同一空间中或许仍有风险……这种毫无意义的冲突已经持续得够久了。"}
+{"head": "char_4014_lunacu", "type": "rival_of", "tail": "ent_4d1a87", "tail_name": "扎罗", "source_section": "语音", "quote": "那个叫贝纳尔多的人死了，扎罗夹着尾巴逃回了他的领地……看来……狩猎比赛我们赢定了", "notes": "敌对兽主"}

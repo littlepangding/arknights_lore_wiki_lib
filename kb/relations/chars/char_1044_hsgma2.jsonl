@@ -1,7 +1,6 @@
-{"head": "char_1044_hsgma2", "type": "subordinate_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "notes": "隶属于现任近卫局局长诗怀雅"}
-{"head": "char_1044_hsgma2", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "notes": "隶属于龙门执政官"}
-{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "notes": "互为好友与搭档"}
-{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "互为好友与搭档"}
-{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "ent_4c8ded", "tail_name": "阿发", "notes": "旧识，临终前托付陈照顾星熊"}
-{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "ent_00ee34", "tail_name": "铁斋", "notes": "前金石会会长，关系亲近的长辈"}
-{"head": "char_1044_hsgma2", "type": "rival_of", "tail": "ent_dc9f92", "tail_name": "三船光平", "notes": "曾为同僚，后在御机冲突中对立"}
+{"head": "char_1044_hsgma2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "仍作为重装干员协助罗德岛行动，主要职能维持不变。"}
+{"head": "char_1044_hsgma2", "type": "subordinate_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "source_section": "档案资料一", "quote": "这一趟就是拿着诗怀雅局长的批准，以个人名义来与罗德岛续签合作合同的。"}
+{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "source_section": "档案资料二", "quote": "现在的她偶尔会做一些出人意料的事情，比如明目张胆地打趣诗怀雅"}
+{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "ent_00ee34", "tail_name": "铁斋", "source_section": "晋升记录", "quote": "父亲死后我还真问过铁斋叔。"}
+{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "晋升记录", "quote": "别逞能了，老陈，我扶你回房间吧。"}
+{"head": "char_1044_hsgma2", "type": "ally_of", "tail": "ent_4c8ded", "tail_name": "阿发", "source_section": "语音", "quote": "临终前，阿发拜托老陈照顾好我，但其实老陈才是不让人省心的那个。"}

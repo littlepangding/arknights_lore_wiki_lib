@@ -1,3 +1,6 @@
-{"head": "char_277_sqrrel", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "notes": "龙门执政官，曾接见并推荐其加入罗德岛"}
-{"head": "char_277_sqrrel", "type": "ally_of", "tail": "char_166_skfire", "tail_name": "天火", "notes": "罗德岛同事，防火知识科普对象"}
-{"head": "char_277_sqrrel", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "notes": "罗德岛同事，防火知识科普对象"}
+{"head": "char_277_sqrrel", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_277_sqrrel", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "目前于罗德岛特种干员小组任职，并提供消防安全技术方面的服务。"}
+{"head": "char_277_sqrrel", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "source_section": "档案资料二", "quote": "正是由于魏彦吾与近卫局的推荐，阿消得以进入罗德岛，为罗德岛提供有关消防安全技术与保障的相关服务。"}
+{"head": "char_277_sqrrel", "type": "ally_of", "tail": "char_166_skfire", "tail_name": "天火", "source_section": "档案资料三", "quote": "干员天火与干员伊芙利特均表示自己对这台纤细敏感的仪器的报废不负有任何责任。"}
+{"head": "char_277_sqrrel", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "source_section": "档案资料三", "quote": "干员天火与干员伊芙利特均表示自己对这台纤细敏感的仪器的报废不负有任何责任。"}
+{"head": "char_277_sqrrel", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "第一次火灾知识讲座在凯尔希医生缺席的情况下隆重召开……"}

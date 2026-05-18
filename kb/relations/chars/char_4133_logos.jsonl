@@ -1,13 +1,15 @@
-{"head": "char_4133_logos", "type": "identifies_as", "tail": "char_4133_logos", "tail_name": "哀珐尼尔"}
-{"head": "char_4133_logos", "type": "family_of", "tail": "ent_165be5", "tail_name": "菈玛莲", "notes": "母亲"}
-{"head": "char_4133_logos", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_4133_logos", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_4133_logos", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅"}
-{"head": "char_4133_logos", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist"}
-{"head": "char_4133_logos", "type": "ally_of", "tail": null, "tail_name": "Pith", "ambiguous_candidates": ["char_509_acast", "char_612_accast"]}
-{"head": "char_4133_logos", "type": "ally_of", "tail": "char_615_acspec", "tail_name": "Misery"}
-{"head": "char_4133_logos", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_4133_logos", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌"}
-{"head": "char_4133_logos", "type": "ally_of", "tail": "ent_4866c5", "tail_name": "Outcast"}
-{"head": "char_4133_logos", "type": "ally_of", "tail": "ent_a467da", "tail_name": "Ace"}
-{"head": "char_4133_logos", "type": "ally_of", "tail": "ent_8a1db4", "tail_name": "Scout"}
+{"head": "char_4133_logos", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "逻各斯，罗德岛精英术师干员，咒术大师，女妖河谷年轻的“女主人”。"}
+{"head": "char_4133_logos", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "客观履历", "quote": "曾作为巴别塔核心成员参与卡兹戴尔内战，并于罗德岛建立之初成为首批精英干员之一。"}
+{"head": "char_4133_logos", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4133_logos", "type": "family_of", "tail": "ent_165be5", "tail_name": "菈玛莲", "source_section": "档案资料二", "quote": "哀珐尼尔很快便开始质疑母亲率王庭离开卡兹戴尔的决定", "notes": "母亲"}
+{"head": "char_4133_logos", "type": "identifies_as", "tail": "char_4133_logos", "tail_name": "哀珐尼尔", "source_section": "档案资料二", "quote": "哀珐尼尔在众多河谷姐妹的簇拥下诞生，在能望见河谷尽头的庭院中长大。", "notes": "真名"}
+{"head": "char_4133_logos", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料三", "quote": "阿米娅首次以罗德岛领袖的身份对事件主要负责人——也就是逻各斯——进行了“严肃”的批评。"}
+{"head": "char_4133_logos", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "客观履历", "quote": "后来？后来凯尔希医生发现了，还需要我往下讲吗？"}
+{"head": "char_4133_logos", "type": "ally_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料二", "quote": "他见到了特蕾西娅，在巴别塔，年轻的女妖成为逻各斯，找到了另一幅关于卡兹戴尔未来的图景。"}
+{"head": "char_4133_logos", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "source_section": "档案资料一", "quote": "连逻各斯自己都感到意外的是，灵感竟在他与Mechanist的解谜游戏中诞生。"}
+{"head": "char_4133_logos", "type": "ally_of", "tail": "char_615_acspec", "tail_name": "Misery", "source_section": "档案资料一", "quote": "在Pith和Misery的见证下，逻各斯以女妖咒术为蓝本..."}
+{"head": "char_4133_logos", "type": "ally_of", "tail": null, "tail_name": "Pith", "source_section": "档案资料一", "quote": "在Pith和Misery的见证下，逻各斯以女妖咒术为蓝本...", "ambiguous_candidates": ["char_509_acast", "char_612_accast"]}
+{"head": "char_4133_logos", "type": "ally_of", "tail": "ent_8a1db4", "tail_name": "Scout", "source_section": "档案资料三", "quote": "总之，逻各斯荣获冠军，Scout位列亚军，没有第三名。"}
+{"head": "char_4133_logos", "type": "ally_of", "tail": "ent_a467da", "tail_name": "Ace", "source_section": "档案资料三", "quote": "Ace后来居上，与逻各斯 and Scout展开了最终的角逐。"}
+{"head": "char_4133_logos", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "这女妖到底是怎么把咒文施加在我的法术反制无人机上的？"}
+{"head": "char_4133_logos", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "source_section": "档案资料四", "quote": "直面那些选择了特雷西斯的王庭之主时，也将直面卡兹戴尔迄今为止的历史。"}

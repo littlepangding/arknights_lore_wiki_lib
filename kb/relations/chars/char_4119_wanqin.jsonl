@@ -1,3 +1,5 @@
-{"head": "char_4119_wanqin", "type": "subordinate_of", "tail": "char_2025_shu", "tail_name": "黍", "notes": "学徒"}
-{"head": "char_4119_wanqin", "type": "ally_of", "tail": "char_4122_grabds", "tail_name": "小满", "notes": "儿时玩伴"}
-{"head": "char_4119_wanqin", "type": "identifies_as", "tail": "char_4119_wanqin", "tail_name": "禾生", "notes": "本名"}
+{"head": "char_4119_wanqin", "type": "identifies_as", "tail": "char_4119_wanqin", "tail_name": "禾生", "source_section": "客观履历", "quote": "万顷，本名禾生，炎国天师府学徒，担任农业天师一职。", "notes": "本名"}
+{"head": "char_4119_wanqin", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4119_wanqin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经黍介绍，来到罗德岛访学交流，兼任后勤干员。"}
+{"head": "char_4119_wanqin", "type": "subordinate_of", "tail": "char_2025_shu", "tail_name": "黍", "source_section": "档案资料二", "quote": "...被破格录取为资深农业天师黍的学徒——这样的成绩放眼整个炎国也是寥寥可数。", "notes": "导师"}
+{"head": "char_4119_wanqin", "type": "ally_of", "tail": "char_4122_grabds", "tail_name": "小满", "source_section": "语音", "quote": "我还记得小时候就因为这条辫子，小满一直把我当成女孩子......", "notes": "儿时伙伴"}

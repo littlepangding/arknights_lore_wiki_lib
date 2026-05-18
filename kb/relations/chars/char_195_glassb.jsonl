@@ -1,1 +1,4 @@
-{"head": "char_195_glassb", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "凛冬", "notes": "自治团同伴，认可其作为首领"}
+{"head": "char_195_glassb", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "获准作为实习辅助干员加入战斗，并为罗德岛提供信息与资料整理等相关服务。"}
+{"head": "char_195_glassb", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_195_glassb", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "凛冬", "source_section": "档案资料二", "quote": "真理认为干员凛冬虽然蛮横，但极为重视自治团的同伴，是一位称职的首领……"}
+{"head": "char_195_glassb", "type": "ally_of", "tail": "char_115_headbr", "tail_name": "索尼娅", "source_section": "语音", "quote": "没有哦，我、我没有醉蜜，只是被索尼娅稍、稍微灌了一点……"}

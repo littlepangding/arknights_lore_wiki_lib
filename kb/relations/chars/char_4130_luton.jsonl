@@ -1,1 +1,2 @@
-{"head": "char_4130_luton", "type": "ally_of", "tail": "char_497_ctable", "tail_name": "晓歌", "notes": "晓歌曾教露托认字"}
+{"head": "char_4130_luton", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "我们可以确认，露托已经接受过心理状况评估，并通过了一系列考核，成为我们之中的一员。"}
+{"head": "char_4130_luton", "type": "ally_of", "tail": "char_497_ctable", "tail_name": "晓歌", "source_section": "语音", "quote": "晓歌小姐今天教我认了书上的字。"}

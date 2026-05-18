@@ -1,4 +1,5 @@
-{"head": "char_297_hamoni", "type": "subordinate_of", "tail": "ent_33b188", "tail_name": "威灵顿公爵", "notes": "作为其外交使臣"}
-{"head": "char_297_hamoni", "type": "mentor_of", "tail": "char_261_sddrag", "tail_name": "苇草", "notes": "在深池时期担任其辅导者"}
-{"head": "char_297_hamoni", "type": "ally_of", "tail": "char_261_sddrag", "tail_name": "苇草", "notes": "深池时期的伙伴，曾保护过对方"}
-{"head": "char_297_hamoni", "type": "ally_of", "tail": "ent_fddfa1", "tail_name": "丽塔", "notes": "士官学校时期的同学"}
+{"head": "char_297_hamoni", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_297_hamoni", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "以威灵顿公爵的外交使臣身份驻留罗德岛，协助罗德岛在维多利亚境内的部分事务。"}
+{"head": "char_297_hamoni", "type": "subordinate_of", "tail": "ent_33b188", "tail_name": "威灵顿公爵", "source_section": "客观履历", "quote": "以威灵顿公爵的外交使臣身份驻留罗德岛"}
+{"head": "char_297_hamoni", "type": "mentor_of", "tail": "char_261_sddrag", "tail_name": "苇草", "source_section": "档案资料四", "quote": "她以类似于辅导者的身份陪伴在苇草身边。"}
+{"head": "char_297_hamoni", "type": "ally_of", "tail": "ent_fddfa1", "tail_name": "丽塔", "source_section": "语音", "quote": "学生时代总会有那么几个让人印象深刻的同学，作为一名优秀的士兵，我挺喜欢她的。", "notes": "丽塔即干员号角，二人为校友"}

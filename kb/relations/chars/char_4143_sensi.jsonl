@@ -1,8 +1,6 @@
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_4142_laios", "tail_name": "莱欧斯"}
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉"}
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_166_skfire", "tail_name": "天火"}
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米"}
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_377_gdglow", "tail_name": "澄闪"}
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_4141_marcil", "tail_name": "玛露西尔"}
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师"}
-{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_4144_chilc", "tail_name": "齐尔查克"}
+{"head": "char_4143_sensi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料二", "quote": "在留驻罗德岛的这段时间里，他精湛的厨艺通过罗德岛的厨房辐射了整艘舰船。"}
+{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_4142_laios", "tail_name": "莱欧斯", "source_section": "语音", "quote": "莱欧斯和玛露西尔都比老夫想的要坚强得多"}
+{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_4141_marcil", "tail_name": "玛露西尔", "source_section": "语音", "quote": "老夫刚想回避就被玛露西尔拽了回来"}
+{"head": "char_4143_sensi", "type": "ally_of", "tail": "char_4144_chilc", "tail_name": "齐尔查克", "source_section": "语音", "quote": "齐尔查克也像个大人了"}
+{"head": "char_4143_sensi", "type": "ally_of", "tail": "ent_e05372", "tail_name": "鲍勃", "source_section": "晋升记录", "quote": "那个叫鲍勃的兽人对烹饪魔物相当有一套，我们也接受了他的款待。"}
+{"head": "char_4143_sensi", "type": "mentor_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "档案资料二", "quote": "自那之后一小段时间里，芙蓉的健康餐食谱悄然改变……森西应该也在其中发挥了不少作用吧。", "notes": "指导其改良健康餐口味"}

@@ -1,6 +1,8 @@
-{"head": "char_1033_swire2", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "notes": "受其委任，龙门总督"}
-{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_325_bison", "tail_name": "拜松", "notes": "商业合作伙伴"}
-{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "notes": "近卫局同事，好友"}
-{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈晖洁", "notes": "近卫局同事，前任高级警司"}
-{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_4080_lin", "tail_name": "林雨霞", "notes": "好友"}
-{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_383_snsant", "tail_name": "雪雉", "notes": "受雇的设计师，合作伙伴"}
+{"head": "char_1033_swire2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "目前仅以私人身份视情况为罗德岛工作提供协助。", "notes": "合作干员"}
+{"head": "char_1033_swire2", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_325_bison", "tail_name": "拜松", "source_section": "档案资料一", "quote": "只偶尔聊起一些她和拜松在汐斯塔合办的物流公司", "notes": "商业伙伴"}
+{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "source_section": "档案资料一", "quote": "但自从诗怀雅小姐晋升为局长之后，星熊干员与她似乎很少同时出现了。"}
+{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈晖洁", "source_section": "档案资料四", "quote": "诗怀雅这次一并整理进纸箱封存，贴上物品所有人姓名的标签：陈晖洁。", "notes": "前同僚"}
+{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_4080_lin", "tail_name": "林雨霞", "source_section": "档案资料三", "quote": "别光顾着玩了，早点回来见见他，也算给自己一个交代，别让自己后悔。"}
+{"head": "char_1033_swire2", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "source_section": "档案资料三", "quote": "游玩之事已毕，近卫局事务繁忙，请尽早复工。"}
+{"head": "char_1033_swire2", "type": "ally_of", "tail": "char_383_snsant", "tail_name": "雪雉", "source_section": "档案资料二", "quote": "也会突然接走才刚刚结束外勤的雪雉干员，说要“让总设计师出席一下剪彩活动”"}

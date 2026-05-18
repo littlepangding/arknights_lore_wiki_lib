@@ -1,3 +1,5 @@
-{"head": "char_4208_wintim", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "曾在其带领下进行研究"}
-{"head": "char_4208_wintim", "type": "subordinate_of", "tail": "ent_8001bc", "tail_name": "伊利亚", "notes": "学生与老师"}
-{"head": "char_4208_wintim", "type": "ally_of", "tail": "char_1502_crosly", "tail_name": "柳德米拉", "notes": "切城时期的旧识"}
+{"head": "char_4208_wintim", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现入职罗德岛，继续其在乌萨斯从事的部分研究。"}
+{"head": "char_4208_wintim", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4208_wintim", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "晋升记录", "quote": "在凯尔希所长的带领下进行上述方向的相关研究", "notes": "曾任其下属研究员"}
+{"head": "char_4208_wintim", "type": "subordinate_of", "tail": "ent_8001bc", "tail_name": "伊利亚", "source_section": "语音", "quote": "在切城时，伊利亚老师迫切地想把知识塞进我的脑子", "notes": "导师"}
+{"head": "char_4208_wintim", "type": "ally_of", "tail": "char_1502_crosly", "tail_name": "柳德米拉", "source_section": "档案资料四", "quote": "“科谢尼娅，我们今天玩什么游戏——”...“柳德米拉，你和我不一样...”", "notes": "旧识"}

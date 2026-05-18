@@ -1,7 +1,8 @@
-{"head": "char_4037_demetr", "type": "family_of", "tail": "char_427_vigil", "tail_name": "伺夜", "notes": "义兄弟，一同长大的家人"}
-{"head": "char_4037_demetr", "type": "mentor_of", "tail": "char_427_vigil", "tail_name": "伺夜", "notes": "传授其家族经营与战斗技巧"}
-{"head": "char_4037_demetr", "type": "subordinate_of", "tail": "ent_1091c8", "tail_name": "贝纳尔多", "notes": "养父，贝洛内家前任领袖"}
-{"head": "char_4037_demetr", "type": "subordinate_of", "tail": "ent_0def7d", "tail_name": "西西里夫人", "notes": "效忠并维持其代表的叙拉古秩序"}
-{"head": "char_4037_demetr", "type": "ally_of", "tail": "char_4065_judge", "tail_name": "斥罪", "notes": "曾共同生活在贝洛内家"}
-{"head": "char_4037_demetr", "type": "ally_of", "tail": "ent_5d2576", "tail_name": "阿尔贝托", "notes": "萨卢佐家主，商业交易对象"}
-{"head": "char_4037_demetr", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维", "notes": "在罗德岛相识"}
+{"head": "char_4037_demetr", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_4037_demetr", "type": "family_of", "tail": "char_427_vigil", "tail_name": "伺夜", "source_section": "晋升记录", "quote": "我们曾经是家人，是互相扶持一同长大的兄弟", "notes": "养兄弟"}
+{"head": "char_4037_demetr", "type": "mentor_of", "tail": "char_427_vigil", "tail_name": "伺夜", "source_section": "档案资料三", "quote": "将自己掌握的……知识与技巧传授给小自己四岁的莱昂图索", "notes": "传授家族管理与战斗技巧"}
+{"head": "char_4037_demetr", "type": "subordinate_of", "tail": "ent_1091c8", "tail_name": "贝纳尔多", "source_section": "档案资料三", "quote": "家族和贝纳尔多老爷养育了将成为军师的我", "notes": "前任家主，抚养者"}
+{"head": "char_4037_demetr", "type": "subordinate_of", "tail": "ent_0def7d", "tail_name": "西西里夫人", "source_section": "档案资料四", "quote": "在她身上，依然集中着叙拉古的全部权力", "notes": "遵循叙拉古最高权力的意志"}
+{"head": "char_4037_demetr", "type": "ally_of", "tail": "char_4065_judge", "tail_name": "斥罪", "source_section": "晋升记录", "quote": "我并不反对拉维妮娅坚持的信念，它们都是很好的", "notes": "熟识且认同其信念"}
+{"head": "char_4037_demetr", "type": "ally_of", "tail": null, "tail_name": "阿尔贝托", "source_section": "档案资料二", "quote": "在德米特里·贝洛内与阿尔贝托交易后不久，阿尔贝托入狱", "ambiguous_candidates": ["ent_5d2576", "ent_9cc7cb"], "notes": "交易与合作对象"}
+{"head": "char_4037_demetr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "代表贝洛内家族与罗德岛展开情报交换、商品贸易等多项合作", "notes": "合作关系"}

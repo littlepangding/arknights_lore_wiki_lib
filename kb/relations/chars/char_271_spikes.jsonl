@@ -1,2 +1,4 @@
-{"head": "char_271_spikes", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "notes": "大学同窗，选修过同一教授的课程"}
-{"head": "char_271_spikes", "type": "ally_of", "tail": "char_279_excu", "tail_name": "送葬人", "notes": "由公证所执行人（送葬人的同僚）护送至罗德岛"}
+{"head": "char_271_spikes", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_271_spikes", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "作为近卫干员为罗德岛提供服务并接受治疗。"}
+{"head": "char_271_spikes", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "客观履历", "quote": "在离开拉特兰后，前往莱塔尼亚求学。", "notes": "曾在此求学"}
+{"head": "char_271_spikes", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "source_section": "档案资料三", "quote": "例如干员艾雅法拉，两人在大学甚至选修过同一位知名教授的课程，勉强算得上是有同窗之谊。", "notes": "同窗"}

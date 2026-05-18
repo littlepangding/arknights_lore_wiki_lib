@@ -1,3 +1,4 @@
-{"head": "char_458_rfrost", "type": "identifies_as", "tail": "char_458_rfrost", "tail_name": "蒂娜", "notes": "本名"}
-{"head": "char_458_rfrost", "type": "ally_of", "tail": "char_457_blitz", "tail_name": "闪击", "notes": "同属彩虹小队"}
-{"head": "char_458_rfrost", "type": "ally_of", "tail": "char_456_ash", "tail_name": "灰烬", "notes": "同属彩虹小队"}
+{"head": "char_458_rfrost", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "在事件结束后登记在罗德岛合作人员的名单里。", "notes": "合作人员"}
+{"head": "char_458_rfrost", "type": "identifies_as", "tail": "char_458_rfrost", "tail_name": "蒂娜", "source_section": "档案资料一", "quote": "干员蒂娜，代号霜华，彩虹小队成员。", "notes": "本名"}
+{"head": "char_458_rfrost", "type": "ally_of", "tail": "char_457_blitz", "tail_name": "闪击", "source_section": "档案资料四", "quote": "干员闪击的语言学知识的专业程度令我感到诧异…", "notes": "彩虹小队成员"}
+{"head": "char_458_rfrost", "type": "ally_of", "tail": "char_456_ash", "tail_name": "灰烬", "source_section": "档案资料四", "quote": "而干员灰烬也能够熟练地使用两到三种语言与其他人交流…", "notes": "彩虹小队成员"}

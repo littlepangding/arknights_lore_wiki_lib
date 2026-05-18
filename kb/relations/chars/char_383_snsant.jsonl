@@ -1,3 +1,4 @@
-{"head": "char_383_snsant", "type": "ally_of", "tail": "char_235_jesica", "tail_name": "杰西卡", "notes": "好友，互为精神支柱"}
-{"head": "char_383_snsant", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "曾接受其训导"}
-{"head": "char_383_snsant", "type": "family_of", "tail": "ent_1fb210", "tail_name": "祖母", "notes": "曾赠予写有“天道酬勤”的锦囊"}
+{"head": "char_383_snsant", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在此期间与罗德岛签订合约。"}
+{"head": "char_383_snsant", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_383_snsant", "type": "ally_of", "tail": "char_235_jesica", "tail_name": "杰西卡", "source_section": "档案资料三", "quote": "不知为何，杰西卡小姐和雪雉小姐的关系很好。", "notes": "互为知己与精神支柱"}
+{"head": "char_383_snsant", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料二", "quote": "雪雉在面对杜宾教官长达数十分钟的讲话过程中……", "notes": "作为教官指导雪雉"}

@@ -1,4 +1,5 @@
-{"head": "char_199_yak", "type": "subordinate_of", "tail": "char_172_svrash", "tail_name": "银灰", "notes": "银灰家近卫，自其少年时负责保护"}
-{"head": "char_199_yak", "type": "subordinate_of", "tail": "char_173_slchan", "tail_name": "崖心", "notes": "受银灰之命负责保护的二小姐"}
-{"head": "char_199_yak", "type": "ally_of", "tail": "char_174_slbell", "tail_name": "初雪", "notes": "对其遭遇感到忧伤（恩雅小姐）"}
-{"head": "char_199_yak", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "notes": "交换菜谱并维护装备的知音"}
+{"head": "char_199_yak", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "客观履历", "quote": "谢拉格出身，喀兰贸易公司成员。"}
+{"head": "char_199_yak", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "作为喀兰贸易公司与罗德岛合作协定的一部分，以外派人员身份参与罗德岛任务。"}
+{"head": "char_199_yak", "type": "subordinate_of", "tail": "char_172_svrash", "tail_name": "银灰", "source_section": "语音", "quote": "我是银灰老爷此次派驻的护卫之一，代号为角峰。", "notes": "担任银灰的护卫"}
+{"head": "char_199_yak", "type": "subordinate_of", "tail": "ent_088d6d", "tail_name": "恩雅", "source_section": "语音", "quote": "谈论这个是不礼貌的，但恩雅小姐的遭遇......确实令人感到忧伤。", "notes": "对恩雅使用敬称"}
+{"head": "char_199_yak", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "source_section": "档案资料三", "quote": "经人推荐，角峰找到了火神。惊异于对方的手艺，两人迅速达成了长期合作关系", "notes": "达成长期合作关系"}

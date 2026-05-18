@@ -1,9 +1,10 @@
-{"head": "char_1031_slent2", "type": "identifies_as", "tail": "char_108_silent", "tail_name": "赫默", "notes": "曾用代号"}
-{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "notes": "共同进退的伙伴"}
-{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "notes": "前监护人，重要的家人"}
-{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "深度合作伙伴"}
-{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "notes": "医学技术交流对象"}
-{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_128_plosis", "tail_name": "乔伊丝", "notes": "白面鸮，提供咖啡豆的好友"}
-{"head": "char_1031_slent2", "type": "ally_of", "tail": "ent_c8e983", "tail_name": "雅拉", "notes": "前人力资源考察科主任，引荐人"}
-{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_4151_tinman", "tail_name": "锡人", "notes": "梅兰德基金会负责人"}
-{"head": "char_1031_slent2", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "医疗部任职时的上级"}
+{"head": "char_1031_slent2", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_1031_slent2", "type": "identifies_as", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "基础档案", "quote": "【代号】赫默", "notes": "过去身份"}
+{"head": "char_1031_slent2", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "客观履历", "quote": "莱茵生命总辖构件科执行顾问，在医疗事务方面与罗德岛展开了深度合作。"}
+{"head": "char_1031_slent2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "自从赫默带着伊芙利特加入罗德岛后，她一直作为医疗部的中坚力量在诸多任务中发挥了重要作用......"}
+{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "赫默并没有和凯尔希医生以及博士一同返回罗德岛，她在特里蒙逗留了将近一个月后，才姗姗返回。"}
+{"head": "char_1031_slent2", "type": "ally_of", "tail": "ent_c8e983", "tail_name": "雅拉", "source_section": "档案资料三", "quote": "雅拉告诉赫默，在自己退休前，她可以为赫默最后做一件事......"}
+{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "source_section": "档案资料三", "quote": "她相信，自己与塞雷娅的想法并没有本质上的矛盾，她们最终会在同一条道路上前行。"}
+{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "source_section": "档案资料三", "quote": "她知道塞雷娅需要时间，因此，她将看护伊芙利特的责任交给了塞雷娅。", "notes": "前监护对象"}
+{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "source_section": "档案资料四", "quote": "在那里和华法琳聊了好久的前沿医学技术，还和华法琳一起在实验室里做了一些实验......"}
+{"head": "char_1031_slent2", "type": "ally_of", "tail": "char_128_plosis", "tail_name": "乔伊丝", "source_section": "语音", "quote": "这是乔伊丝给我准备的特殊咖啡豆，它让我在白天也能保持精神。"}

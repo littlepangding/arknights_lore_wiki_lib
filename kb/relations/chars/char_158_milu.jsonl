@@ -1,1 +1,2 @@
-{"head": "char_158_milu", "type": "ally_of", "tail": "char_219_meteo", "tail_name": "陨星", "notes": "曾并肩作战的朋友，现同为罗德岛干员"}
+{"head": "char_158_milu", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛狙击小组任职，提供射击援护方面的保障服务。", "notes": "狙击干员"}
+{"head": "char_158_milu", "type": "ally_of", "tail": "char_219_meteo", "tail_name": "陨星", "source_section": "干员语音", "quote": "陨星。她曾经是我的朋友。我的故乡被摧毁的那天，只有我们几个人设法逃了出来。", "notes": "曾是并肩作战的战友"}

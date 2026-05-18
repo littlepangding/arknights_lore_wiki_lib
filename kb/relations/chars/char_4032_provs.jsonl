@@ -1,2 +1,4 @@
-{"head": "char_4032_provs", "type": "identifies_as", "tail": "char_4032_provs", "tail_name": "黛丝特", "notes": "本名"}
-{"head": "char_4032_provs", "type": "ally_of", "tail": "char_4064_mlynar", "tail_name": "玛恩纳", "notes": "曾一同前往垒石村"}
+{"head": "char_4032_provs", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_4032_provs", "type": "identifies_as", "tail": "char_4032_provs", "tail_name": "黛丝特", "source_section": "客观履历", "quote": "但书，本名黛丝特。", "notes": "本名"}
+{"head": "char_4032_provs", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于后勤部工作，担任罗德岛法律顾问一职。", "notes": "现任职组织"}
+{"head": "char_4032_provs", "type": "ally_of", "tail": "char_4064_mlynar", "tail_name": "玛恩纳", "source_section": "档案资料三", "quote": "“那位冷冰冰的玛恩纳先生”，但书小姐总是这样称呼玛恩纳干员……两人在接触之初，曾有过一次小小的对话。", "notes": "曾一同前往垒石村"}

@@ -1,4 +1,4 @@
-{"head": "char_340_shwaz", "type": "ally_of", "tail": "char_348_ceylon", "tail_name": "锡兰"}
-{"head": "char_340_shwaz", "type": "family_of", "tail": "char_348_ceylon", "tail_name": "锡兰", "notes": "情同姐妹"}
-{"head": "char_340_shwaz", "type": "subordinate_of", "tail": "ent_6a5d54", "tail_name": "赫尔曼", "notes": "曾任市长SP"}
-{"head": "char_340_shwaz", "type": "subordinate_of", "tail": "char_348_ceylon", "tail_name": "锡兰", "notes": "私人保镖"}
+{"head": "char_340_shwaz", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "前汐斯塔市市长SP兼城市治安局局长，随干员锡兰共同加入罗德岛。"}
+{"head": "char_340_shwaz", "type": "subordinate_of", "tail": "char_348_ceylon", "tail_name": "锡兰", "source_section": "语音", "quote": "我是锡兰小姐的私人保镖，黑，跟随小姐加入罗德岛。"}
+{"head": "char_340_shwaz", "type": "family_of", "tail": "char_348_ceylon", "tail_name": "锡兰", "source_section": "档案资料二", "quote": "她与锡兰小姐的关系，比起单纯的主仆，更接近普遍意义上的姐妹。", "notes": "姐妹关系"}
+{"head": "char_340_shwaz", "type": "subordinate_of", "tail": "ent_6a5d54", "tail_name": "赫尔曼", "source_section": "档案资料三", "quote": "在观念上，作为市长的代理人，她应当更是市长的理解者", "notes": "曾任市长保镖及代理人"}

@@ -1,1 +1,4 @@
-{"head": "char_103_angel", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "notes": "企鹅物流队友"}
+{"head": "char_103_angel", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于合约期内任企鹅物流驻罗德岛联络人员，同时为罗德岛多项行动提供协助。", "notes": "联络人员"}
+{"head": "char_103_angel", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_103_angel", "type": "ally_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "source_section": "语音", "quote": "德克萨斯那家伙能活得这么潇洒，可多亏有我罩着她，这不是明摆着的事嘛~"}
+{"head": "char_103_angel", "type": "identifies_as", "tail": null, "tail_name": "信使", "source_section": "客观履历", "quote": "从事秘密联络，武装押运等非公开活动，推测身份：信使。", "ambiguous_candidates": ["ent_274e89", "ent_a820a0"]}

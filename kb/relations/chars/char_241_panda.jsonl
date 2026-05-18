@@ -1,1 +1,3 @@
-{"head": "char_241_panda", "type": "ally_of", "tail": "char_137_brownb", "tail_name": "猎蜂", "notes": "共同切磋武艺的伙伴"}
+{"head": "char_241_panda", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛特种干员食铁兽，将用自身高超的武艺，解决争端。"}
+{"head": "char_241_panda", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_241_panda", "type": "ally_of", "tail": "char_137_brownb", "tail_name": "猎蜂", "source_section": "语音", "quote": "哈，那个叫猎蜂的拳手，真的很厉害！忍不住让人使出真拳脚呢。"}

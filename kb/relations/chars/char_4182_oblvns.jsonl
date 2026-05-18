@@ -1,5 +1,6 @@
-{"head": "char_4182_oblvns", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲"}
-{"head": "char_4182_oblvns", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲"}
-{"head": "char_4182_oblvns", "type": "ally_of", "tail": "ent_7edd91", "tail_name": "初华", "notes": "乐队同伴"}
-{"head": "char_4182_oblvns", "type": "ally_of", "tail": "char_338_iris", "tail_name": "爱丽丝", "notes": "为其提供担保"}
-{"head": "char_4182_oblvns", "type": "ally_of", "tail": "char_369_bena", "tail_name": "贝娜", "notes": "赠送其洋娃娃"}
+{"head": "char_4182_oblvns", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "与其他成员一起暂居罗德岛，在此期间，积极参与舰上的各项工作。", "notes": "暂居"}
+{"head": "char_4182_oblvns", "type": "ally_of", "tail": "char_338_iris", "tail_name": "爱丽丝", "source_section": "档案资料一", "quote": "经过爱丽丝小姐的担保，我们接纳了包括丰川祥子在内的Ave Mujica的五名成员。", "notes": "担保人"}
+{"head": "char_4182_oblvns", "type": "ally_of", "tail": "char_369_bena", "tail_name": "贝娜", "source_section": "语音", "quote": "这个洋娃娃？这是贝娜小姐送给我的。", "notes": "赠送洋娃娃"}
+{"head": "char_4182_oblvns", "type": "ally_of", "tail": "char_290_vigna", "tail_name": "红豆", "source_section": "语音", "quote": "到这里后，跟红豆小姐初次打招呼时，我还感到了一丝落寞。"}
+{"head": "char_4182_oblvns", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "后来她的家中遭遇了变故，父亲因为公司遭到诈骗而引咎辞职，一蹶不振。", "notes": "父女"}
+{"head": "char_4182_oblvns", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "语音", "quote": "祝你生日快乐……刚学会它时，我每天都乐此不疲地演奏它……甚至让母亲感到了困扰。", "notes": "母女"}

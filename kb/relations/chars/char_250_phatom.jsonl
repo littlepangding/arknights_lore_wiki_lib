@@ -1,2 +1,3 @@
-{"head": "char_250_phatom", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_250_phatom", "type": "ally_of", "tail": "char_4198_christ", "tail_name": "Miss. Christine", "notes": "随行的黑猫/同伴"}
+{"head": "char_250_phatom", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_250_phatom", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为特种干员加入罗德岛，作战能力优秀，但仍需谨慎对待。"}
+{"head": "char_250_phatom", "type": "ally_of", "tail": "char_4198_christ", "tail_name": "Miss.Christine", "source_section": "档案资料一", "quote": "随干员傀影一同来到罗德岛的，还有夜一般深邃迷人的Miss.Christine。", "notes": "同伴"}

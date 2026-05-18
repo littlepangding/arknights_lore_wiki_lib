@@ -1,1 +1,2 @@
-{"head": "char_159_peacok", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "因顾及阿米娅的情绪而对他人表现克制"}
+{"head": "char_159_peacok", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "我将为罗德岛带来最富有艺术气息的舞蹈，屏气凝神地欣赏吧！", "notes": "加入组织"}
+{"head": "char_159_peacok", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "若不是怕阿米娅伤心哭泣，我定要就地将你断罪！", "notes": "同伴"}

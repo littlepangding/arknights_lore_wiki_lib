@@ -1,2 +1,3 @@
-{"head": "char_426_billro", "type": "family_of", "tail": "char_344_beewax", "tail_name": "蜜蜡", "notes": "妹妹"}
-{"head": "char_426_billro", "type": "subordinate_of", "tail": "ent_8b96ee", "tail_name": "霍恩洛厄伯爵", "notes": "侍卫"}
+{"head": "char_426_billro", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现与罗德岛达成合作关系，作为干员为罗德岛执行莱塔尼亚境内的相关任务。", "notes": "外部合作干员"}
+{"head": "char_426_billro", "type": "family_of", "tail": "char_344_beewax", "tail_name": "蜜蜡", "source_section": "语音", "quote": "我家的小丫头，在这里的代号是叫......蜜蜡？", "notes": "长姐"}
+{"head": "char_426_billro", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "作为交换，麻烦告诉凯尔希，我会帮她搞定之前那个麻烦的任务。"}
