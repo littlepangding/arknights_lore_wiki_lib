@@ -83,7 +83,10 @@ def _ensure_row(row: dict) -> dict:
             raise ValueError(f"relations row {k!r} must be str or absent: {row!r}")
     if "confidence" in row and row["confidence"] is not None:
         c = row["confidence"]
-        if not isinstance(c, (int, float, str)):
+        # Reject bool before the int/float branch: Python's bool is an
+        # int subclass, so `isinstance(True, int)` is True and a bare
+        # `True` would slip through as a confidence score.
+        if isinstance(c, bool) or not isinstance(c, (int, float, str)):
             raise ValueError(
                 f"relations row 'confidence' must be number, str, or absent: {row!r}"
             )

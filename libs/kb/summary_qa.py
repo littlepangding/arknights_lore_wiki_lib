@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from libs.kb.participants import parse_key_chars
+from libs.kb.query import list_entities
 
 if TYPE_CHECKING:
     from libs.kb.query import KB
@@ -110,24 +111,32 @@ class QAReport:
 # --- role-phrase patterns ---------------------------------------------
 
 
-# A small, conservative set. Each pattern is paired with a short label
-# that surfaces in the report so a curator can see why a name was
-# flagged. New patterns should err on the side of false-negatives —
-# over-flagging real names is the worse failure mode (the report
-# becomes noise and a curator stops reading).
+# Pattern labels surface in the report (and JSON output) so a curator
+# can see why a name was flagged. Exposed as module-level constants so
+# tests and tooling reference the name, not the spelled-out string —
+# renaming a label is then a single-site change.
+PATTERN_TRAILING_PERIOD = "trailing_period"
+PATTERN_TRAILING_COMMA = "trailing_comma"
+PATTERN_OPERATOR_ROLE = "operator_role"
+PATTERN_DOCTOR_QUALIFIER = "doctor_qualifier"
+PATTERN_POSSESSIVE_DESCRIPTOR = "possessive_descriptor"
+
+# A small, conservative set. New patterns should err on the side of
+# false-negatives — over-flagging real names is the worse failure mode
+# (the report becomes noise and a curator stops reading).
 _ROLE_PHRASE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     # Trailing punctuation — almost always a sentence fragment, not a name.
-    ("trailing_period", re.compile(r".+。$")),
-    ("trailing_comma", re.compile(r".+[,，]$")),
+    (PATTERN_TRAILING_PERIOD, re.compile(r".+。$")),
+    (PATTERN_TRAILING_COMMA, re.compile(r".+[,，]$")),
     # Role-phrase: `XX干员`, `XX医生`, `XX博士`, etc. The summarizer
     # sometimes uses the role instead of the named character. Only the
     # role-suffix forms are matched; the bare role nouns (`干员`, `博士`)
     # would over-match real entities (`博士` resolves to the protagonist).
-    ("operator_role", re.compile(r".{2,}干员$")),
-    ("doctor_qualifier", re.compile(r".{1,}博士的.+")),
+    (PATTERN_OPERATOR_ROLE, re.compile(r".{2,}干员$")),
+    (PATTERN_DOCTOR_QUALIFIER, re.compile(r".{1,}博士的.+")),
     # `XX的XX` possessive descriptors used as a stand-in for a name:
     # `年的父亲`, `罗德岛的领袖`, etc.
-    ("possessive_descriptor", re.compile(r".{1,}的.{1,}$")),
+    (PATTERN_POSSESSIVE_DESCRIPTOR, re.compile(r".{1,}的.{1,}$")),
 )
 
 
@@ -220,9 +229,7 @@ def detect_singletons(kb: "KB") -> list[SingletonEntity]:
     the build floor but only ever appears in one event is still
     suspicious as a wiki artifact."""
     out: list[SingletonEntity] = []
-    for e in kb.entities:
-        if e.get("entity_type") != "unknown":
-            continue
+    for e in list_entities(kb, "unknown"):
         rows = kb.entity_to_events_summary.get(e["id"], [])
         distinct_events = {r["event_id"] for r in rows}
         if len(distinct_events) == 1:
@@ -267,7 +274,6 @@ def detect_summary_without_participant(kb: "KB") -> list[SummaryWithoutParticipa
     for char_id, summary_rows in kb.char_to_events_summary.items():
         participant_rows = kb.char_to_events_participant.get(char_id, [])
         participant_events = {r["event_id"] for r in participant_rows}
-        # Char-meta for the report (display name).
         meta = kb.char_manifests.get(char_id) or {}
         char_name = meta.get("name") or char_id
         # Walk distinct events in the summary index; one row per

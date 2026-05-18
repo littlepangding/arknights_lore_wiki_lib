@@ -205,12 +205,23 @@ def test_ensure_row_accepts_numeric_confidence():
     )
 
 
-def test_ensure_row_rejects_bool_confidence():
+def test_ensure_row_rejects_dict_confidence():
     """`confidence` must be number/str/absent — a raw dict slipping in
     would be a curator bug worth surfacing."""
     with pytest.raises(ValueError, match="confidence"):
         relations._ensure_row(
             {"head": "a", "type": "x", "tail": "b", "confidence": {"score": 1}}
+        )
+
+
+def test_ensure_row_rejects_bool_confidence():
+    """Python's bool is an int subclass, so a naive `isinstance(c, int)`
+    check would silently accept `confidence: True` as a valid score.
+    The check explicitly rejects bool — `True` is neither a number we
+    treat as a number nor a category label."""
+    with pytest.raises(ValueError, match="confidence"):
+        relations._ensure_row(
+            {"head": "a", "type": "x", "tail": "b", "confidence": True}
         )
 
 

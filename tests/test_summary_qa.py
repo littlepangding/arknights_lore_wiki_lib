@@ -103,18 +103,18 @@ def test_detect_unresolved_caps_event_ids_at_5():
 def test_detect_role_phrases_flags_role_suffix():
     out = summary_qa.detect_role_phrases({"罗德岛干员": ["e1", "e2"]})
     assert len(out) == 1
-    assert out[0].pattern == "operator_role"
+    assert out[0].pattern == summary_qa.PATTERN_OPERATOR_ROLE
     assert out[0].total_events == 2
 
 
 def test_detect_role_phrases_flags_trailing_period():
     out = summary_qa.detect_role_phrases({"博士。": ["e1"]})
-    assert out[0].pattern == "trailing_period"
+    assert out[0].pattern == summary_qa.PATTERN_TRAILING_PERIOD
 
 
 def test_detect_role_phrases_flags_possessive_descriptor():
     out = summary_qa.detect_role_phrases({"年的父亲": ["e1"]})
-    assert out[0].pattern == "possessive_descriptor"
+    assert out[0].pattern == summary_qa.PATTERN_POSSESSIVE_DESCRIPTOR
 
 
 def test_detect_role_phrases_does_not_flag_plain_names():
@@ -276,11 +276,8 @@ def test_render_report_omits_empty_sections():
         unresolved=[summary_qa.UnresolvedName("司辰", ["e1"], 1)],
     )
     md = summary_qa.render_report(report)
-    # The detail section for unresolved is rendered…
     assert "## Unresolved" in md
     assert "司辰" in md
-    # …but empty buckets get no `## …` section (the header summary still
-    # lists their zero counts, by design).
     assert "## Tier-D singletons" not in md
     assert "## Role-phrase" not in md
 

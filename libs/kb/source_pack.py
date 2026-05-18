@@ -61,7 +61,7 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, Union
 
 from libs.kb import citations as cit
 from libs.kb import paths
@@ -187,7 +187,7 @@ class RelationHint:
     source_section: Optional[str] = None
     quote: Optional[str] = None
     loc: Optional[str] = None
-    confidence: Optional[object] = None
+    confidence: Optional[Union[int, float, str]] = None
     navigation_only: bool = True
 
 
