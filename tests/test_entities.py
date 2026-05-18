@@ -175,7 +175,10 @@ def test_build_curated_entities_honors_explicit_id():
 
 
 def test_build_auto_seeded_entities_promotes_unresolved():
-    unresolved = {"上尉": ["act31side"], "黍": ["act31side"]}
+    # Each name appears in >=2 events so it survives the default
+    # `min_event_count=2` floor — the promotion is what's being tested,
+    # not the floor.
+    unresolved = {"上尉": ["act31side", "act32side"], "黍": ["act31side", "act32side"]}
     rows, filtered = entities.build_auto_seeded_entities(
         unresolved, curated_names=set(), existing_ids=set()
     )
@@ -220,10 +223,23 @@ def test_build_auto_seeded_min_event_count_filters_one_offs():
     assert filtered == [{"name": "推过门的路人", "event_count": 1}]
 
 
-def test_build_auto_seeded_min_event_count_default_keeps_everything():
+def test_build_auto_seeded_min_event_count_default_drops_singletons():
+    """Default `min_event_count=2` — a name that appears in exactly one
+    event is considered a likely wiki artifact and gets filtered."""
     unresolved = {"路人甲": ["e1"]}
     rows, filtered = entities.build_auto_seeded_entities(
         unresolved, curated_names=set(), existing_ids=set()
+    )
+    assert rows == []
+    assert filtered == [{"name": "路人甲", "event_count": 1}]
+
+
+def test_build_auto_seeded_min_event_count_one_opts_back_into_singletons():
+    """Passing `min_event_count=1` restores the legacy keep-everything
+    behavior — useful for QA reports inspecting one-off mentions."""
+    unresolved = {"路人甲": ["e1"]}
+    rows, filtered = entities.build_auto_seeded_entities(
+        unresolved, curated_names=set(), existing_ids=set(), min_event_count=1,
     )
     assert {r["name"] for r in rows} == {"路人甲"}
     assert filtered == []
@@ -400,8 +416,10 @@ def test_build_entities_top_level_integration(tmp_path):
     ])
     # The caller (kb_build) hands us the already-accumulated unresolved
     # map from participants.build_char_to_events_summary; only 颉 fell
-    # through the alias index there.
-    unresolved = {"颉": ["act31side"]}
+    # through the alias index there. Two event_ids so 颉 survives the
+    # default `min_event_count=2` floor — the integration is what's
+    # being tested, not the floor.
+    unresolved = {"颉": ["act31side", "act32side"]}
 
     summary = entities.build_entities(
         cm,

@@ -20,6 +20,10 @@ Row shape (one JSON object per line)::
       "tail_name": "<surface name>",               # the LLM's emitted surface
       "ambiguous_candidates": ["char_a", ...],     # only when tail is null
       "notes": "...",                              # short context (≤30字 by prompt)
+      "source_section": "档案/...",                # optional: where evidence lives
+      "quote": "...",                              # optional: verbatim backing line
+      "loc": "L42" | "stage_03 line 12",           # optional: location within source
+      "confidence": 0.8 | "high",                  # optional: bake/curator confidence
       "source": "bake" | "curated"                 # added at collation
     }
 
@@ -35,6 +39,17 @@ hints :data:`relations_bake.RELATION_TYPES` (9 starter types); novel
 types from the LLM aren't rejected — they're flagged in bake warnings
 so a curator can decide whether to extend the vocabulary, but the
 assertion is kept.
+
+**Evidence + ``navigation_only``.** A row is "grounded" only when it
+carries both ``source_section`` and ``quote``; otherwise an agent
+treating the assertion as a citation would be inventing a source. The
+loader stamps a derived ``navigation_only`` flag on every row
+(``True`` when ungrounded) so agents and the LLM auditor can treat
+ungrounded rows as leads rather than evidence. The flag is recomputed
+at every load — never persisted — so it can't drift from the underlying
+evidence fields. Curators ground a row by adding ``source_section`` +
+``quote`` in ``relations_curated.jsonl``; a bake that learns to emit
+those fields flips its own rows to grounded on the next load.
 """
 
 from __future__ import annotations
@@ -50,8 +65,10 @@ def _ensure_row(row: dict) -> dict:
     `tail` is required as a key but may be `null` — that's how an
     ambiguous-tail assertion (`ambiguous_candidates` set) is preserved
     rather than silently dropped; `tail_name` carries the surface in
-    that case. Callers (the bake, tests) get a useful error instead of
-    a malformed line on disk."""
+    that case. Optional evidence fields (`source_section`, `quote`,
+    `loc`, `confidence`) are type-checked when present so malformed
+    curator entries fail loud. Callers (the bake, tests) get a useful
+    error instead of a malformed line on disk."""
     for k in ("head", "type"):
         v = row.get(k)
         if not isinstance(v, str) or not v:
@@ -61,6 +78,45 @@ def _ensure_row(row: dict) -> dict:
     tail = row["tail"]
     if tail is not None and (not isinstance(tail, str) or not tail):
         raise ValueError(f"relations row 'tail' must be str or null: {row!r}")
+    for k in ("source_section", "quote", "loc"):
+        if k in row and row[k] is not None and not isinstance(row[k], str):
+            raise ValueError(f"relations row {k!r} must be str or absent: {row!r}")
+    if "confidence" in row and row["confidence"] is not None:
+        c = row["confidence"]
+        # Reject bool before the int/float branch: Python's bool is an
+        # int subclass, so `isinstance(True, int)` is True and a bare
+        # `True` would slip through as a confidence score.
+        if isinstance(c, bool) or not isinstance(c, (int, float, str)):
+            raise ValueError(
+                f"relations row 'confidence' must be number, str, or absent: {row!r}"
+            )
+    return row
+
+
+# --- evidence + navigation_only ---------------------------------------
+
+
+_EVIDENCE_FIELDS: tuple[str, ...] = ("source_section", "quote", "loc", "confidence")
+
+
+def is_grounded(row: dict) -> bool:
+    """A row is grounded only when it carries both ``source_section``
+    and ``quote`` as non-empty strings. `loc` and `confidence` are
+    nice-to-haves that refine grounded rows; they don't gate
+    grounding."""
+    section = row.get("source_section")
+    quote = row.get("quote")
+    return (
+        isinstance(section, str) and bool(section)
+        and isinstance(quote, str) and bool(quote)
+    )
+
+
+def _stamp_navigation_only(row: dict) -> dict:
+    """Compute and stamp ``navigation_only`` on a row dict. Always
+    overwrites — the flag is derived from evidence presence, never
+    persisted, so a stale on-disk flag can't lie about grounding."""
+    row["navigation_only"] = not is_grounded(row)
     return row
 
 
@@ -70,23 +126,28 @@ def _ensure_row(row: dict) -> dict:
 def write_relations_jsonl(path: Path, rows: list[dict]) -> None:
     """Atomic JSONL write — same pattern as the entities + cooccurrence
     modules. Each row is validated; a malformed row aborts the write
-    before anything lands on disk."""
+    before anything lands on disk. The derived ``navigation_only`` flag
+    is stripped before write so it can't drift from the underlying
+    evidence fields on disk."""
     validated = [_ensure_row(r) for r in rows]
-    body = "\n".join(json.dumps(r, ensure_ascii=False) for r in validated) + "\n"
+    cleaned = [{k: v for k, v in r.items() if k != "navigation_only"} for r in validated]
+    body = "\n".join(json.dumps(r, ensure_ascii=False) for r in cleaned) + "\n"
     atomic_write_text(path, body)
 
 
 def load_relations(path: Path) -> list[dict]:
     """Read a JSONL relations file. Returns ``[]`` if missing — the
     common case until the bake runs. Malformed lines raise so a corrupt
-    file fails loud rather than silently truncating the graph."""
+    file fails loud rather than silently truncating the graph. Each
+    loaded row gets a derived ``navigation_only`` flag (true when
+    ungrounded) so callers don't have to recompute it."""
     if not path.is_file():
         return []
     out: list[dict] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         s = line.strip()
         if s:
-            out.append(_ensure_row(json.loads(s)))
+            out.append(_stamp_navigation_only(_ensure_row(json.loads(s))))
     return out
 
 
@@ -131,14 +192,15 @@ def load_char_relations_file(path: Path) -> list[dict]:
     """Read a single ``kb/relations/chars/<char_id>.jsonl``. Same
     `_ensure_row` validation as the collated load — a malformed bake
     output fails loud rather than silently truncating one char's
-    relations."""
+    relations. Each loaded row gets a derived ``navigation_only`` flag
+    via :func:`_stamp_navigation_only`."""
     if not path.is_file():
         return []
     out: list[dict] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         s = line.strip()
         if s:
-            out.append(_ensure_row(json.loads(s)))
+            out.append(_stamp_navigation_only(_ensure_row(json.loads(s))))
     return out
 
 
@@ -166,7 +228,7 @@ def parse_curated_relations_file(
             errors.append({"line_no": i, "raw": raw, "reason": "not a JSON object"})
             continue
         try:
-            entries.append(_ensure_row(row))
+            entries.append(_stamp_navigation_only(_ensure_row(row)))
         except ValueError as e:
             errors.append({"line_no": i, "raw": raw, "reason": str(e)})
     return entries, errors

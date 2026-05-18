@@ -142,12 +142,14 @@ def main() -> int:
     parser.add_argument(
         "--min-event-count",
         type=int,
-        default=1,
+        default=2,
         help=(
             "Noise floor for tier-D discovered entities: drop "
             "<关键人物> names that appear in fewer than N event "
-            "summaries. Default 1 keeps every mention (legacy "
-            "behavior); 2+ trims one-offs."
+            "summaries. Default 2 trims one-off mentions (usually "
+            "wiki artifacts); pass 1 to keep every singleton (legacy, "
+            "useful for QA inspection — a curator can always hand-add "
+            "a missing one via entities_curated.jsonl regardless)."
         ),
     )
     parser.add_argument(

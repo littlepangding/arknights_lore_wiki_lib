@@ -625,3 +625,41 @@ The KB is now retrieval-ready end-to-end *modulo* a `kb_build.py` script (Phase 
 - **POV-flattening detector** — orthogonal; tracked separately under Phase 6 v2 follow-ups.
 
 Full design lives in `docs/V2_ENTITY_PLAN.md`.
+
+### 2026-05-17 — PR3 non-operator grounding hardening (schema evidence + tier-D floor + summary QA + curation)
+
+**User intent:** Codex review 09 §4–§5 flagged that non-operator grounding was weak in two ways: (a) baked relation rows lacked evidence (a curator-grounded row couldn't be distinguished from an ungrounded one, agents could cite either as if it were a citation), (b) tier-D discovered entities polluted name resolution with one-off `<关键人物>` mentions (mostly wiki artifacts or LLM misattributions), and (c) major non-operator entities the wiki references constantly (`司辰`, `罗德岛`, `卡兹戴尔`, `整合运动`, ...) were entirely missing from the entity layer. User approved PR3 (four sub-pieces below) and PR4 (golden retrieval suite) as the closeout of the review's roadmap; PR3 is code-only / no LLM-spend, evidence-field re-bake deferred to a separate future ask.
+
+**Outcome — four sub-pieces, bundled into one commit:**
+
+**PR3.1 — relation evidence fields + derived `navigation_only`:**
+- `libs/kb/relations.py` row schema gains four optional fields: `source_section`, `quote`, `loc`, `confidence`. None are required; the bake emits none of them today.
+- New helper `is_grounded(row)` returns `True` iff both `source_section` and `quote` are non-empty strings; `loc` / `confidence` refine grounded rows but don't gate grounding.
+- Loaders (`load_relations`, `load_char_relations_file`, `parse_curated_relations_file`) stamp a derived `navigation_only` flag on every row via `_stamp_navigation_only` — `True` when ungrounded. Recomputed at every load, never persisted (the writer strips the flag before write), so the derived value can't drift from the underlying evidence.
+- `source_pack.RelationHint` carries the four evidence fields and honors the loader-set flag (was hardcoded `True`).
+- CLI: the blanket `_label_navigation_only` helper in `scripts/kb/query.py` is removed — the loader sets the flag, so `relations for / between / list` emit the truthful per-row value (currently `True` for every baked row; a future curator-grounded row in `relations_curated.jsonl` would arrive `False`).
+
+**PR3.2 — tier-D `min_event_count` default 1 → 2:**
+- `build_auto_seeded_entities`, `build_entities`, `indexer.build_indexes` library defaults flipped to 2. The CLI flag `--min-event-count` defaults to 2; pass 1 to opt back into the legacy keep-everything behavior (useful for QA inspection of one-off mentions).
+- Rationale: a `<关键人物>` name that appears in exactly one event is almost always either a typo, a wiki misattribution, or a one-shot character the graph doesn't need. Promoting it to a tier-D entity pollutes name resolution (every `kb.lookup` ambiguity gains tier-D candidates) without buying anything.
+- Live impact: tier-D auto-seeded entities drop from 2425 → 247 (89% noise filtered). `kb.entity resolve 预言家` no longer ambiguates against a wiki-misattribution-only entity.
+
+**PR3.3 — `kb.summary_qa` read-only QA CLI:**
+- New `libs/kb/summary_qa.py` + `scripts/kb/summary_qa.py`. Four deterministic passes over baked event summaries: (i) unresolved `<关键人物>` surfaces (names no alias index maps), (ii) tier-D singletons (`entity_type='unknown'` with exactly 1 distinct event), (iii) role-phrase / sentence-noise patterns (`…干员`, `…博士的…`, trailing-period names, possessive descriptors), (iv) summary-asserts-operator-but-no-participant-edge (the summary says they were there; the raw script doesn't speak / mention them — likely LLM misattribution).
+- Output: markdown report to stdout or `--output`; `--json` for tooling. No LLM. Read-only.
+- Live findings on the current corpus: 1085 total — 866 unresolved, 0 tier-D singletons (the new floor handles them), 216 role-phrase candidates, 3 summary-without-participant findings (real audit signal — `星熊` / `诗怀雅` for `act6d5`, `银灰` for `story_slchan_set_1`).
+
+**PR3.4 — `entities_curated.jsonl` expansion (+43 entries, hand-vetted):**
+- 8 organizations (`罗德岛`, `整合运动`, `莱茵生命`, `深海猎人`, `巴别塔`, `PRTS`, `教廷`, `叙拉古七大家族`).
+- 13 locations (`卡兹戴尔`, `龙门`, `乌萨斯`, `维多利亚`, `叙拉古`, `哥伦比亚`, `炎国`, `伊比利亚`, `萨米`, `谢拉格`, `卡西米尔`, `林尼凯尔`, `拉特兰`).
+- 22 NPCs — primarily tier-D promotions from the QA report's highest-frequency non-role-phrase auto-seeds (`恩希欧迪斯`, `费德里科`, `维娜`, `恩雅`, `克丽斯腾`, `卡尔`, `马丁`, `查丝汀娜`, `雅拉`, `马修`, `瓦利亚`, `汉克`, `查德`, `尤塔`, `尤吉`, `卢卡`, `卡门`, `凯特`, `乔迪`, `帕特尔`, `巴蒂`) plus the review's flagship missing case (`司辰`).
+- User-vetted before write: collisions with operator aliases (`莱娜`, `玛恩纳`, `玛嘉烈·临光`) explicitly skipped. Zero `entity_curated_warnings` after rebuild.
+- Live: every codex-flagged missing case (`司辰`, `罗德岛`, `卡兹戴尔`, `整合运动`, `恩希欧迪斯`, `PRTS`) now resolves through `kb.entity resolve` and `kb.lookup`. Promoted tier-D entities keep their existing `entity_to_events_summary` indexes (synthetic_entity_id is name-deterministic, so the curated row claims the same `ent_<6hex>`).
+
+**Tests:** 655 passing (was 626 after PR2). 29 new: 9 relation evidence + navigation_only tests in `test_relations.py`, 1 new auto-seed singleton-default test + tweaks to 3 existing tests in `test_entities.py`, 19 summary_qa primitives in new `tests/test_summary_qa.py` (walk_key_chars, four pass implementations, render report empty/clean).
+
+**What's NOT in PR3 (deferred):**
+- **Re-baking relations with evidence-emitting LLM prompt** — token-spend ask; the user said "surface that as a separate proposal with cost estimate before touching." For now every baked row stays `navigation_only=True` and the schema is ready.
+- **Golden retrieval suite (PR4)** — `tests/golden_retrieval/` pinning expected resolution behavior for the review's six questions. Next PR.
+- **Audit subscription to navigation_only** — the audit prompt builder *can* now branch on `RelationHint.navigation_only`, but the actual prompt copy hasn't been updated to surface grounded `quote`s differently from ungrounded notes. Cosmetic; ships when the grounded rows actually exist.
+- **Role-phrase normalization at summary-parse time** — the QA report flags them; auto-fixing them at the participant-extraction layer is a different change (touches `participants.parse_key_chars`) and the user hasn't asked for it.
