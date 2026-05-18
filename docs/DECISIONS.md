@@ -663,3 +663,27 @@ Full design lives in `docs/V2_ENTITY_PLAN.md`.
 - **Golden retrieval suite (PR4)** — `tests/golden_retrieval/` pinning expected resolution behavior for the review's six questions. Next PR.
 - **Audit subscription to navigation_only** — the audit prompt builder *can* now branch on `RelationHint.navigation_only`, but the actual prompt copy hasn't been updated to surface grounded `quote`s differently from ungrounded notes. Cosmetic; ships when the grounded rows actually exist.
 - **Role-phrase normalization at summary-parse time** — the QA report flags them; auto-fixing them at the participant-extraction layer is a different change (touches `participants.parse_key_chars`) and the user hasn't asked for it.
+
+### 2026-05-17 — PR4: golden retrieval suite (codex review #09 P3)
+
+**User intent:** Lock the six review-named retrieval scenarios as
+regression tests against the live KB so future agent-usability drift
+fails loudly. Goal isn't to freeze answers; it's to pin the agent-
+facing contracts (resolve_name `kind`, summary-QA detections,
+relation `navigation_only` invariant).
+
+**Outcome:** New `tests/test_golden_retrieval.py` — 7 tests, one per
+review bullet (with 特蕾西娅 / 殿下 split into two cases for the
+ambiguity contract). Module-level `skipif` makes the suite a no-op
+when `kb/data/manifest.json` is absent, so CI environments without a
+built KB skip cleanly with a hint to run `scripts.kb.build`. No new
+production code, no LLM spend. 663/663 tests pass on the live KB.
+
+**Cases pinned:**
+- 司辰 → `ResolvedName` against the PR3.4 curated NPC entry (zero raw text — curation is the contract).
+- 特蕾西娅 → resolves to a single entity carrying the full `魔王/殿下/预言家` alias bundle.
+- 殿下 → `AmbiguousName` with ≥2 candidates including the 特蕾西娅 entity.
+- 罗德岛 → resolves as curated NPC/organization (catches: a removed curated row would silently break since 罗德岛 isn't in any `<关键人物>` tag).
+- 陈 → resolves to `char_010_chen` and is the ONLY entity named 陈 (catches: `min_event_count` floor regression).
+- act6d5 / 星熊 → `summary_qa.build_qa_report` continues to flag the known participant-drift finding.
+- relations → every collated row obeys `navigation_only ⇔ not is_grounded(row)`.
