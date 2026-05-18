@@ -2906,34 +2906,6 @@
       "model": "gemini-3-flash-preview",
       "generated_at": "2026-05-18T01:44:05"
     },
-    "char_504_rguard": {
-      "source_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "summary_path": "chars/char_504_rguard.jsonl",
-      "backend": "cli",
-      "model": "gemini-3-flash-preview",
-      "generated_at": "2026-05-18T01:47:22"
-    },
-    "char_505_rcast": {
-      "source_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "summary_path": "chars/char_505_rcast.jsonl",
-      "backend": "cli",
-      "model": "gemini-3-flash-preview",
-      "generated_at": "2026-05-18T01:56:33"
-    },
-    "char_506_rmedic": {
-      "source_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "summary_path": "chars/char_506_rmedic.jsonl",
-      "backend": "cli",
-      "model": "gemini-3-flash-preview",
-      "generated_at": "2026-05-18T02:01:27"
-    },
-    "char_507_rsnipe": {
-      "source_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "summary_path": "chars/char_507_rsnipe.jsonl",
-      "backend": "cli",
-      "model": "gemini-3-flash-preview",
-      "generated_at": "2026-05-18T02:05:08"
-    },
     "char_508_aguard": {
       "source_hash": "cbd6faf40a897683497cecef9e5b344162a09897b3e8f847353cf9fea914cbad",
       "summary_path": "chars/char_508_aguard.jsonl",

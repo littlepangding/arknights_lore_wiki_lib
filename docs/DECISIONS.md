@@ -777,3 +777,45 @@ knowledge" before producing these rows.
 - Defers (still): post-bake substring-quote validator for the remaining
   Flash-baked chars whose handbooks *do* exist but whose quotes haven't
   been verified verbatim.
+
+### 2026-05-18 — Post-bake substring quote validator (deferred from PR5)
+
+**User intent:** PR5 added the `quote` field to the relation-bake prompt
+with a contract that it be verbatim text from the labelled handbook
+section, but no enforcement. The user asked to land the deferred
+post-bake validator before opening the cleanup PR so we ship bake +
+curation + verification as one coherent unit, catching any further
+fabrications in chars whose handbooks *do* exist.
+
+**Outcome:**
+- New module `libs/kb/relations_validate.py` + CLI
+  `scripts.kb.relations_validate`. Report-only by default — does not
+  mutate `kb/relations/chars/*.jsonl` or the manifest.
+- Logic: concatenate `profile.txt + archive.txt + voice.txt`, strip
+  whitespace from both quote and handbook, check substring. Ellipsis
+  (`…`, `……`, `...`, `......`) is treated as elision: a quote written
+  `<A>……<B>` matches if both A and B independently appear in the
+  handbook. Without this allowance ~20% of grounded rows surface as
+  false-positive misses (the LLM truncates rather than fabricates).
+- First-pass results on the post-curation corpus (2331 grounded rows):
+  - 0 misses from empty handbooks (was 1 before extending the
+    blocklist).
+  - 27 misses (1.2%) from chars with real handbooks — all
+    punctuation-decoration drift, not fabrication: quote-mark
+    variants (`""` vs `“”` vs `「」`), attribution suffixes
+    (`——干员名`), `【...】` decorative brackets, trailing comma
+    instead of period. Content overlap is real in every case.
+- Extended `_RESERVE_OPERATOR_BLOCKLIST` to add `char_504`–`char_507`
+  (the "r-" prefix reserve family — same pattern as 600–617). Deleted
+  4 stale files (1 fabricated row + 3 already-empty). Collated drops
+  2330 → 2329 rows.
+- 14 new unit tests under `tests/test_relations_validate.py`. Full
+  suite (683 tests) green.
+
+**Open:**
+- The 27 punctuation-drift cases are a prompt-tightening concern, not
+  a data-corruption one. Options: (a) add quote-mark normalization to
+  the validator, (b) tighten the bake prompt to forbid decorative
+  re-rendering, (c) accept as cosmetic. No action taken yet.
+- Validator is report-only. A `--strip-unverified` mutating flag is
+  available as a follow-up if the soft-miss count grows.
