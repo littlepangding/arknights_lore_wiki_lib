@@ -61,16 +61,19 @@ def _wrap(body: str) -> str:
 
 def test_parse_relations_block_basic():
     body = _wrap(
-        "member_of;罗德岛;阿米娅是领导者之一\n"
-        "mentor_of;凯尔希\n"
+        "member_of;罗德岛;基础档案;陈现为罗德岛干员;龙门借调\n"
+        "mentor_of;凯尔希;客观履历;陈受教于凯尔希医生\n"
     )
     rows, warns = relations_bake.parse_relations_block(body)
     assert warns == []
     assert len(rows) == 2
     assert rows[0].type == "member_of"
     assert rows[0].tail_surface == "罗德岛"
-    assert rows[0].notes == "阿米娅是领导者之一"
+    assert rows[0].source_section == "基础档案"
+    assert rows[0].quote == "陈现为罗德岛干员"
+    assert rows[0].notes == "龙门借调"
     assert rows[1].notes is None
+    assert rows[1].quote == "陈受教于凯尔希医生"
 
 
 def test_parse_relations_block_skips_blank_and_comments():
@@ -78,7 +81,7 @@ def test_parse_relations_block_skips_blank_and_comments():
         "# 这是一个注释\n"
         "\n"
         "  \n"
-        "ally_of;凯尔希\n"
+        "ally_of;凯尔希;客观履历;陈与凯尔希长期合作\n"
         "# 另一个注释\n"
     )
     rows, warns = relations_bake.parse_relations_block(body)
@@ -111,9 +114,9 @@ def test_parse_relations_block_missing_tag_warns():
 
 def test_parse_relations_block_unparseable_line_warns():
     body = _wrap(
-        "member_of;罗德岛\n"
+        "member_of;罗德岛;基础档案;陈现为罗德岛干员\n"
         "this line has no semicolon\n"
-        "mentor_of;凯尔希\n"
+        "mentor_of;凯尔希;客观履历;陈师从凯尔希\n"
     )
     rows, warns = relations_bake.parse_relations_block(body)
     assert len(rows) == 2
@@ -122,10 +125,30 @@ def test_parse_relations_block_unparseable_line_warns():
 
 
 def test_parse_relations_block_empty_field_warns():
-    body = _wrap(";罗德岛\n")  # empty type
+    body = _wrap(";罗德岛;基础档案;陈现为罗德岛干员\n")  # empty type
     rows, warns = relations_bake.parse_relations_block(body)
     assert rows == []
     assert any("unparseable" in w["reason"] or "empty" in w["reason"] for w in warns)
+
+
+def test_parse_relations_block_missing_quote_warns():
+    """A row with only 3 fields (old 3-field format, or LLM dropping
+    evidence) must land in warnings — the new schema requires
+    source_section + quote per assertion."""
+    body = _wrap("member_of;罗德岛;阿米娅是领导者之一\n")  # legacy 3-field
+    rows, warns = relations_bake.parse_relations_block(body)
+    assert rows == []
+    assert any("unparseable" in w["reason"] for w in warns)
+
+
+def test_parse_relations_block_preserves_cjk_semicolon_in_quote():
+    """CJK fullwidth `；` inside a quote must survive — the separator is
+    ASCII `;`, so the quote field carries `；` as-is."""
+    body = _wrap("ally_of;凯尔希;语音;长姐如母；同袍如友\n")
+    rows, warns = relations_bake.parse_relations_block(body)
+    assert warns == []
+    assert len(rows) == 1
+    assert rows[0].quote == "长姐如母；同袍如友"
 
 
 # -------- resolve_tail -----------------------------------------------
@@ -153,9 +176,14 @@ def test_resolve_tail_missing():
 # -------- assemble_char_rows ----------------------------------------
 
 
-def _parsed(type_, tail, notes=None, line_no=1):
+def _parsed(type_, tail, *, section="基础档案", quote="证据", notes=None, line_no=1):
     return relations_bake._ParsedLine(
-        type=type_, tail_surface=tail, notes=notes, line_no=line_no
+        type=type_,
+        tail_surface=tail,
+        source_section=section,
+        quote=quote,
+        notes=notes,
+        line_no=line_no,
     )
 
 
@@ -163,7 +191,10 @@ def test_assemble_rows_resolved_keeps_entity_id_and_surface():
     aliases = {"罗德岛": ["ent_rhodes"]}
     rows, warns = relations_bake.assemble_char_rows(
         "char_002_amiya",
-        [_parsed("member_of", "罗德岛", "领导者之一")],
+        [_parsed(
+            "member_of", "罗德岛",
+            section="基础档案", quote="阿米娅为罗德岛领导者", notes="领导者之一",
+        )],
         aliases,
     )
     assert warns == []
@@ -173,6 +204,8 @@ def test_assemble_rows_resolved_keeps_entity_id_and_surface():
             "type": "member_of",
             "tail": "ent_rhodes",
             "tail_name": "罗德岛",
+            "source_section": "基础档案",
+            "quote": "阿米娅为罗德岛领导者",
             "notes": "领导者之一",
         }
     ]
@@ -290,8 +323,8 @@ def _ent_aliases() -> dict[str, list[str]]:
 
 def _bake_response() -> str:
     return _wrap(
-        "member_of;罗德岛;阿米娅是领导者之一\n"
-        "mentor_of;凯尔希\n"
+        "member_of;罗德岛;基础档案;阿米娅是罗德岛领导者;领导者之一\n"
+        "mentor_of;凯尔希;客观履历;阿米娅师从凯尔希\n"
     )
 
 
@@ -332,7 +365,7 @@ def test_bake_skips_when_hash_unchanged(tmp_path):
 
     # First run — one response consumed.
     relations_bake.bake_relations_all(
-        kb_root, rels_root, FakeClient(responses=[_wrap("member_of;罗德岛")]),
+        kb_root, rels_root, FakeClient(responses=[_wrap("member_of;罗德岛;基础档案;X是罗德岛干员")]),
         {"罗德岛": ["ent_rhodes"]}, chars,
     )
 
@@ -354,11 +387,11 @@ def test_bake_force_reruns_even_when_hash_matches(tmp_path):
 
     relations_bake.bake_relations_all(
         kb_root, rels_root,
-        FakeClient(responses=[_wrap("member_of;罗德岛")]),
+        FakeClient(responses=[_wrap("member_of;罗德岛;基础档案;X是罗德岛干员")]),
         {"罗德岛": ["ent_rhodes"]}, chars,
     )
 
-    client2 = FakeClient(responses=[_wrap("ally_of;凯尔希")])
+    client2 = FakeClient(responses=[_wrap("ally_of;凯尔希;客观履历;X与凯尔希长期合作")])
     report = relations_bake.bake_relations_all(
         kb_root, rels_root, client2,
         {"凯尔希": ["char_003_kalts"]},

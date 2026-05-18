@@ -83,11 +83,11 @@ SYSTEM_PROMPT_RELATIONS = (
     "不揣测原作未交代的内容。"
 )
 
-USER_PROMPT_RELATIONS = """以下是明日方舟干员 **{char_name}** 的档案文本（含基础档案、客观履历、语音、回忆等）。请基于这些文本，提取该干员与其他实体之间的 **类型化关系**。
+USER_PROMPT_RELATIONS = """以下是明日方舟干员 **{char_name}** 的档案文本（含基础档案、客观履历、语音、回忆等）。请基于这些文本，提取该干员与其他实体之间的 **类型化关系**，并为每一条关系提供档案原文证据。
 
 输出格式：
 <关系>
-type;tail;notes
+type;tail;source_section;quote;notes
 </关系>
 
 每行一条关系。字段含义：
@@ -95,13 +95,16 @@ type;tail;notes
 - `type`（关系类型，必填）：仅使用以下 9 个之一。novel 类型会被记录为警告，请尽量使用预设值。
 {relation_types_list}
 - `tail`（关系对象，必填）：该关系指向的实体名称（人物名 / 组织名 / 地点名）。请使用档案文本中出现的最规范的名称（如「罗德岛」而不是「岛」；如「凯尔希」而不是「医生」）。**`head` 自动设为本干员（{char_name}），不需要写出。**
-- `notes`（说明，选填）：简短中文说明（≤30 字），可省略，但 `family_of` / `identifies_as` 这类需要语境的关系建议写明（例如 `family_of;<姐姐名>;长姐`）。
+- `source_section`（证据所在章节，必填）：该关系出自档案的哪一节。请使用档案中实际出现的小节名，例如 `基础档案`、`综合体检测试`、`客观履历`、`档案资料一`、`档案资料二`、`晋升记录`、`档案资料三`、`模组档案`、`语音`、`皮肤`、`记录`。跨多个章节时写最直接的那一个。
+- `quote`（证据原文，必填，≤50 字）：从档案中**直接复制**一句支持该关系的原文。必须是档案中真实存在的文字，不要改写、不要总结、不要意译。如果原句过长，可用 `…` 表示中间省略。
+- `notes`（说明，选填）：简短中文说明（≤30 字），可省略，但 `family_of` / `identifies_as` 这类需要语境的关系建议写明（例如 `…;…;长姐`）。
 
 允许多条同一类型的关系（如多位同伴）。每行只写一条。
 
 【硬性要求】
 - 严格使用简体中文，不要使用繁体或日文汉字。
-- **只提取档案中明确陈述或强烈暗示的关系**，不要凭剧情常识或泛文化背景补全。
+- **每一条关系都必须能从档案中找到直接依据**，并把该依据完整写入 `quote` 字段。无具体证据的关系一律省略——宁可少几条，也不要凭印象写。
+- 字段分隔符是 ASCII 半角分号 `;`。`quote` 中如出现中文全角分号 `；` 可保留；如出现 ASCII `;`，请用 `，` 替换以避免分隔符冲突。
 - 不要列出"博士"作为 tail —— 博士与每位干员都有关系，没有索引价值。
 - 不要把"罗德岛"列为 `member_of` 之外的类型（如 `ally_of;罗德岛` 没有意义）。
 - 如果该干员档案中没有可提取的明确关系，输出空的 `<关系>` 标签即可：
@@ -173,16 +176,23 @@ _PROMPT_OVERHEAD = len(SYSTEM_PROMPT_RELATIONS) + len(
 
 # --- response parsing ------------------------------------------------
 
-# A bake line is `type;tail[;notes]` — semicolons inside `notes` are
-# tolerated by capping the split to 3. Empty lines, all-whitespace
-# lines, and `# comment` lines are ignored.
-_LINE_RE = re.compile(r"^\s*([^;]+?)\s*;\s*([^;]+?)\s*(?:;\s*(.+?))?\s*$")
+# A bake line is `type;tail;source_section;quote[;notes]` — five
+# semicolon-separated fields, the last (notes) optional. ASCII `;`
+# inside any field is disallowed by the prompt (the LLM is told to
+# replace it with `，`); CJK fullwidth `；` is fine and stays in the
+# quote verbatim. Empty / `#` / blank lines are ignored.
+_LINE_RE = re.compile(
+    r"^\s*([^;]+?)\s*;\s*([^;]+?)\s*;\s*([^;]+?)\s*;\s*([^;]+?)\s*"
+    r"(?:;\s*(.+?))?\s*$"
+)
 
 
 @dataclass
 class _ParsedLine:
     type: str
     tail_surface: str
+    source_section: str
+    quote: str
     notes: Optional[str]
     line_no: int  # 1-based, within the <关系> block
 
@@ -209,14 +219,24 @@ def parse_relations_block(body: str) -> tuple[list[_ParsedLine], list[dict]]:
         if not m:
             warnings.append({"line_no": i, "raw": line, "reason": "unparseable line"})
             continue
-        rtype, tail, notes = m.group(1).strip(), m.group(2).strip(), m.group(3)
-        if not rtype or not tail:
-            warnings.append({"line_no": i, "raw": line, "reason": "empty type or tail"})
+        rtype = m.group(1).strip()
+        tail = m.group(2).strip()
+        section = m.group(3).strip()
+        quote = m.group(4).strip()
+        notes = m.group(5)
+        if not rtype or not tail or not section or not quote:
+            warnings.append({
+                "line_no": i,
+                "raw": line,
+                "reason": "empty required field (type / tail / source_section / quote)",
+            })
             continue
         rows.append(
             _ParsedLine(
                 type=rtype,
                 tail_surface=tail,
+                source_section=section,
+                quote=quote,
                 notes=(notes.strip() if notes else None),
                 line_no=i,
             )
@@ -275,6 +295,8 @@ def assemble_char_rows(
             "type": p.type,
             "tail": tail_id,  # entity_id when resolved; null when ambiguous
             "tail_name": p.tail_surface,
+            "source_section": p.source_section,
+            "quote": p.quote,
         }
         if status == "ambiguous":
             row["ambiguous_candidates"] = ambig
@@ -356,10 +378,11 @@ def save_relations_manifest(relations_root: Path, data: dict) -> None:
 
 # --- cost estimation (no LLM, no token spend) -----------------------
 
-# Output side: ~9 relation types max, ~5-15 rows per char, ~80 chars
-# per row (type + tail + notes + JSON markup). 1000 chars is a slightly
-# generous ceiling.
-EST_RELATIONS_OUT_CHARS = 1000
+# Output side: ~5-15 rows per char × ~200 chars per row (type + tail +
+# source_section + quote ≤50字 + notes + JSON markup). The evidence
+# fields added in PR5 ~2.5× the per-row size vs the pre-PR5 bake;
+# 2500 is a slightly generous ceiling.
+EST_RELATIONS_OUT_CHARS = 2500
 
 
 def estimate_char_cost(
