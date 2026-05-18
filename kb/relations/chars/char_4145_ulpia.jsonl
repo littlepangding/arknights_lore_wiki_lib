@@ -1,4 +1,6 @@
-{"head": "char_4145_ulpia", "type": "mentor_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "notes": "传授其战斗技巧"}
-{"head": "char_4145_ulpia", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "notes": "深海猎人同伴"}
-{"head": "char_4145_ulpia", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "notes": "深海猎人同伴"}
-{"head": "char_4145_ulpia", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "劳伦缇娜", "notes": "深海猎人同伴"}
+{"head": "char_4145_ulpia", "type": "member_of", "tail": "ent_0b1d88", "tail_name": "深海猎人", "source_section": "客观履历", "quote": "阿戈尔军事团体“深海猎人”作战指挥官之一", "notes": "作战指挥官"}
+{"head": "char_4145_ulpia", "type": "mentor_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "source_section": "档案资料一", "quote": "斯卡蒂的那些手段都是这个叫“乌尔比安”的家伙教的", "notes": "教导战斗方式"}
+{"head": "char_4145_ulpia", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "source_section": "档案资料一", "quote": "在深海猎人里，乌尔比安的身体机能数据谈不上有多么突出，单论耐力或者速度，他比不上斯卡蒂和我。", "notes": "战友与同僚"}
+{"head": "char_4145_ulpia", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "劳伦缇娜", "source_section": "晋升记录", "quote": "穿越记录：…劳伦缇娜 95分22秒", "notes": "战友"}
+{"head": "char_4145_ulpia", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "source_section": "语音", "quote": "“深海猎人”为消灭海嗣而生，那么，“罗德岛”呢？", "notes": "宿敌"}
+{"head": "char_4145_ulpia", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "本次联络被强加上这样的形式，是罗德岛的安排"}

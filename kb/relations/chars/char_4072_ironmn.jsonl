@@ -1,5 +1,5 @@
-{"head": "char_4072_ironmn", "type": "identifies_as", "tail": "char_4072_ironmn", "tail_name": "费斯特", "notes": "本名"}
-{"head": "char_4072_ironmn", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "罗德岛工程部负责人"}
-{"head": "char_4072_ironmn", "type": "ally_of", "tail": "char_4040_rockr", "tail_name": "洛洛", "notes": "自救军同伴"}
-{"head": "char_4072_ironmn", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "notes": "工程部同事"}
-{"head": "char_4072_ironmn", "type": "family_of", "tail": "ent_b50dde", "tail_name": "奶奶", "notes": "祖母"}
+{"head": "char_4072_ironmn", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4072_ironmn", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后与罗德岛签订长期合作条款，作为工程干员与行动队成员活跃在维多利亚地区的各项任务中。"}
+{"head": "char_4072_ironmn", "type": "identifies_as", "tail": "char_4072_ironmn", "tail_name": "费斯特", "source_section": "档案资料一", "quote": "“自从费斯特来了以后，我这个老大在部门内部人气排行榜上排名要下滑了啊！”", "notes": "本名"}
+{"head": "char_4072_ironmn", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "“自从费斯特来了以后，我这个老大在部门内部人气排行榜上排名要下滑了啊！”可露希尔抱怨道", "notes": "上级，工程部首席"}
+{"head": "char_4072_ironmn", "type": "ally_of", "tail": "char_4040_rockr", "tail_name": "洛洛", "source_section": "档案资料二", "quote": "洛洛的无人机也在迅速地换代。"}

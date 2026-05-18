@@ -1,3 +1,5 @@
-{"head": "char_4211_snhunt", "type": "ally_of", "tail": "char_174_slbell", "tail_name": "初雪", "notes": "曾救下初雪，交情深厚"}
-{"head": "char_4211_snhunt", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "谢拉格猎人与工匠，已故"}
-{"head": "char_4211_snhunt", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "已故"}
+{"head": "char_4211_snhunt", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛接受治疗，并根据个人意愿成为一名外勤干员。"}
+{"head": "char_4211_snhunt", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_4211_snhunt", "type": "ally_of", "tail": "char_174_slbell", "tail_name": "初雪", "source_section": "档案资料三", "quote": "雪猎和初雪的关系看起来似乎还不错……初雪则常会和大家讲起自己被雪猎救下的经历", "notes": "曾救过初雪，受其介绍加入"}
+{"head": "char_4211_snhunt", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "在雪猎的眼中，她的父亲是一个很厉害的猎手……", "notes": "父亲"}
+{"head": "char_4211_snhunt", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "晋升记录", "quote": "请保佑我的母亲", "notes": "母亲"}

@@ -1,4 +1,5 @@
-{"head": "char_2013_cerber", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "notes": "极度依赖的伙伴，受其推荐加入罗德岛"}
-{"head": "char_2013_cerber", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "好友，常吃其制作的蜜饼"}
-{"head": "char_2013_cerber", "type": "ally_of", "tail": "char_199_yak", "tail_name": "角峰", "notes": "好友，常吃其制作的蜜饼"}
-{"head": "char_2013_cerber", "type": "ally_of", "tail": "char_123_fang", "tail_name": "芬", "notes": "其带领的小队在莱塔尼亚发现并带回了刻俄柏"}
+{"head": "char_2013_cerber", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现已被罗德岛救助并顺利通过干员测试，成为罗德岛的一员。"}
+{"head": "char_2013_cerber", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "档案资料二", "quote": "现在的话，只吃炎熔、火神和角峰烤的饼", "notes": "信任的烤饼对象"}
+{"head": "char_2013_cerber", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "source_section": "档案资料三", "quote": "除了博士以外，刻俄柏最依赖的就是火神了。", "notes": "极度依赖的好友"}
+{"head": "char_2013_cerber", "type": "ally_of", "tail": "char_199_yak", "tail_name": "角峰", "source_section": "档案资料二", "quote": "现在的话，只吃炎熔、火神和角峰烤的饼", "notes": "信任的烤饼对象"}
+{"head": "char_2013_cerber", "type": "identifies_as", "tail": "char_2013_cerber", "tail_name": "小刻", "source_section": "语音", "quote": "我是刻俄柏，要是觉得拗口可以叫我小刻", "notes": "昵称"}

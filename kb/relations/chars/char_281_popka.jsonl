@@ -1,5 +1,6 @@
-{"head": "char_281_popka", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "由其带回罗德岛并作为干员生活"}
-{"head": "char_281_popka", "type": "family_of", "tail": "char_278_orchid", "tail_name": "梓兰", "notes": "预备行动组A6成员，视作长姐"}
-{"head": "char_281_popka", "type": "family_of", "tail": "char_282_catap", "tail_name": "空爆", "notes": "预备行动组A6成员，视作姐姐"}
-{"head": "char_281_popka", "type": "family_of", "tail": "char_283_midn", "tail_name": "月见夜", "notes": "预备行动组A6成员，视作哥哥"}
-{"head": "char_281_popka", "type": "family_of", "tail": "char_284_spot", "tail_name": "斑点", "notes": "预备行动组A6成员，视作哥哥"}
+{"head": "char_281_popka", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "成为罗德岛的一员，被分配到预备行动组A6。"}
+{"head": "char_281_popka", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "泡普卡是被凯尔希医生捡回来的。", "notes": "凯尔希将其带回罗德岛并安排其加入"}
+{"head": "char_281_popka", "type": "family_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "档案资料四", "quote": "在被编入A6后，她还多了许多家人，这一家子的鸡飞狗跳……", "notes": "拟似家人，称其为姐姐"}
+{"head": "char_281_popka", "type": "family_of", "tail": "char_282_catap", "tail_name": "空爆", "source_section": "语音", "quote": "空爆姐姐，那个，出发时间到了哦......", "notes": "拟似家人，称其为姐姐"}
+{"head": "char_281_popka", "type": "family_of", "tail": "char_283_midn", "tail_name": "月见夜", "source_section": "语音", "quote": "月见夜哥哥，该归队了哦......", "notes": "拟似家人，称其为哥哥"}
+{"head": "char_281_popka", "type": "family_of", "tail": "char_284_spot", "tail_name": "斑点", "source_section": "语音", "quote": "空爆姐姐？月见夜哥哥，斑点哥哥？你们，怎么满头都是包？", "notes": "拟似家人，称其为哥哥"}

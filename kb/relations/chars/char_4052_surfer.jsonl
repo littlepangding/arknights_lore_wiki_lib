@@ -1,3 +1,5 @@
-{"head": "char_4052_surfer", "type": "identifies_as", "tail": "char_4052_surfer", "tail_name": "蒂拉", "notes": "本名"}
-{"head": "char_4052_surfer", "type": "ally_of", "tail": "char_378_asbest", "tail_name": "石棉", "notes": "野营时曾被其在乱石滩救助"}
-{"head": "char_4052_surfer", "type": "ally_of", "tail": "char_328_cammou", "tail_name": "卡达", "notes": "曾受其邀请共同拍摄荒野视频"}
+{"head": "char_4052_surfer", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "以合作干员的身份于罗德岛就职，拓展黑钢与罗德岛合作的前期情报搜集工作。"}
+{"head": "char_4052_surfer", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_4052_surfer", "type": "identifies_as", "tail": "char_4052_surfer", "tail_name": "蒂拉", "source_section": "客观履历", "quote": "黑钢先遣小组队员蒂拉，代号寻澜。", "notes": "本名"}
+{"head": "char_4052_surfer", "type": "ally_of", "tail": "char_378_asbest", "tail_name": "石棉", "source_section": "档案资料二", "quote": "有一次她去往一片乱石滩野营，最后还是由半路经过的石棉发现并扛回来的。"}
+{"head": "char_4052_surfer", "type": "ally_of", "tail": "char_328_cammou", "tail_name": "卡达", "source_section": "档案资料三", "quote": "寻澜也很惊讶居然会碰到同样知道这里的人，她邀请卡达去了她的露营地…"}

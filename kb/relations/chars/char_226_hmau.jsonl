@@ -1,3 +1,5 @@
-{"head": "char_226_hmau", "type": "subordinate_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "notes": "侦探事务所所长、上级"}
-{"head": "char_226_hmau", "type": "family_of", "tail": "char_225_haak", "tail_name": "阿", "notes": "视为弟弟、监护人"}
-{"head": "char_226_hmau", "type": "family_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "notes": "视为妹妹、监护人"}
+{"head": "char_226_hmau", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛重装干员吽，将在前线保护所有干员。"}
+{"head": "char_226_hmau", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_226_hmau", "type": "subordinate_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "source_section": "档案资料三", "quote": "饿得不行的时候被老鲤捡了回去，从此上了贼船"}
+{"head": "char_226_hmau", "type": "family_of", "tail": "char_225_haak", "tail_name": "阿", "source_section": "档案资料四", "quote": "吽是将阿和槐琥当做弟弟和妹妹看待的。", "notes": "视作弟弟/监护人"}
+{"head": "char_226_hmau", "type": "family_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "source_section": "档案资料四", "quote": "吽是将阿和槐琥当做弟弟和妹妹看待的。", "notes": "视作妹妹/监护人"}

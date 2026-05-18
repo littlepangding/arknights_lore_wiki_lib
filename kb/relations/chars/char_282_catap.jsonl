@@ -1,6 +1,7 @@
-{"head": "char_282_catap", "type": "subordinate_of", "tail": "char_278_orchid", "tail_name": "梓兰", "notes": "预备行动组A6队长"}
-{"head": "char_282_catap", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "负责管理新进干员的教官"}
-{"head": "char_282_catap", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "notes": "预备行动组A6队友"}
-{"head": "char_282_catap", "type": "ally_of", "tail": "char_283_midn", "tail_name": "月见夜", "notes": "预备行动组A6队友"}
-{"head": "char_282_catap", "type": "ally_of", "tail": "char_284_spot", "tail_name": "斑点", "notes": "预备行动组A6队友"}
-{"head": "char_282_catap", "type": "ally_of", "tail": "char_281_popka", "tail_name": "泡普卡", "notes": "预备行动组A6队友"}
+{"head": "char_282_catap", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_282_catap", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "成为罗德岛的一员，被分配到预备行动组A6。"}
+{"head": "char_282_catap", "type": "subordinate_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "档案资料一", "quote": "每次出事总是被梓兰批评得最狠的那一个。", "notes": "预备行动组A6队长"}
+{"head": "char_282_catap", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "语音", "quote": "新进干员晋升之后还是由杜宾小姐管理？你骗我的吧——？！", "notes": "罗德岛教官"}
+{"head": "char_282_catap", "type": "ally_of", "tail": "char_283_midn", "tail_name": "月见夜", "source_section": "语音", "quote": "唔，总觉得好没劲，是不是因为月见夜不在啊？", "notes": "预备行动组A6队友"}
+{"head": "char_282_catap", "type": "ally_of", "tail": "char_284_spot", "tail_name": "斑点", "source_section": "语音", "quote": "博士，你知道我们小组里谁最可靠吗？……是斑点哦。", "notes": "预备行动组A6队友"}
+{"head": "char_282_catap", "type": "ally_of", "tail": "char_281_popka", "tail_name": "泡普卡", "source_section": "语音", "quote": "听、听我说小泡普卡，吵架什么的，我不会再干了！", "notes": "预备行动组A6队友"}

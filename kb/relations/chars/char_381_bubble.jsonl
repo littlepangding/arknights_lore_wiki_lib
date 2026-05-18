@@ -1,3 +1,6 @@
-{"head": "char_381_bubble", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "notes": "至交好友"}
-{"head": "char_381_bubble", "type": "rival_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "notes": "训练与比试对手"}
-{"head": "char_381_bubble", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "notes": "崇拜的对象"}
+{"head": "char_381_bubble", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "在经过测试后，泡泡成为了罗德岛的预备干员。"}
+{"head": "char_381_bubble", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "客观履历", "quote": "萨尔贡某塞拉托部族勇士的末女", "notes": "父亲"}
+{"head": "char_381_bubble", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "source_section": "档案资料二", "quote": "泡泡有许多朋友，其中关系最好的，是刻俄柏。", "notes": "好友"}
+{"head": "char_381_bubble", "type": "rival_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "source_section": "语音", "quote": "我觉得我能和小刻五五开了！好，我要和她大战一场，博士你来做见证！", "notes": "竞争对手"}
+{"head": "char_381_bubble", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "语音", "quote": "我可是嘉维尔姐姐的头号粉丝，看到我盾牌里那个签名了吗，是亲笔签名哦！", "notes": "崇拜，粉丝"}
+{"head": "char_381_bubble", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "source_section": "语音", "quote": "我要在罗德岛好好锻炼！……接着超过嘉维尔，最终超过火神大姐！", "notes": "超越目标"}

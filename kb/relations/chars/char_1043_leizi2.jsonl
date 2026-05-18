@@ -1,4 +1,5 @@
-{"head": "char_1043_leizi2", "type": "identifies_as", "tail": "char_306_leizi", "tail_name": "麟青砚", "notes": "本名"}
-{"head": "char_1043_leizi2", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "notes": "好友"}
-{"head": "char_1043_leizi2", "type": "ally_of", "tail": "char_4121_zuole", "tail_name": "左乐", "notes": "受义姐之托关照的对象"}
-{"head": "char_1043_leizi2", "type": "ally_of", "tail": "ent_44901f", "tail_name": "苍霆伯", "notes": "看重其才华的长辈，雷法高人"}
+{"head": "char_1043_leizi2", "type": "identifies_as", "tail": "char_306_leizi", "tail_name": "麟青砚", "source_section": "客观履历", "quote": "麟青砚，曾官居炎国大理寺少卿，现已辞去官职，回到天师府研修雷法。", "notes": "本名"}
+{"head": "char_1043_leizi2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "游历途中暂居罗德岛，参与部分外勤任务。", "notes": "参与外勤"}
+{"head": "char_1043_leizi2", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_1043_leizi2", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "档案资料二", "quote": "与她共同经历过什么的煌时常会把惊蛰约去小酒吧喝酒，两人互相关心一番。"}
+{"head": "char_1043_leizi2", "type": "family_of", "tail": "char_4121_zuole", "tail_name": "左乐", "source_section": "语音", "quote": "我答应过义姐要关照左乐，故而有些担忧罢了", "notes": "受义姐之托关照"}

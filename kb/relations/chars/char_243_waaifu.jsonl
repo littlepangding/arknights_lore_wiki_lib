@@ -1,4 +1,5 @@
-{"head": "char_243_waaifu", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "传授其武艺，后失踪"}
-{"head": "char_243_waaifu", "type": "ally_of", "tail": "char_225_haak", "tail_name": "阿", "notes": "侦探事务所同事"}
-{"head": "char_243_waaifu", "type": "ally_of", "tail": "char_226_hmau", "tail_name": "吽", "notes": "侦探事务所同事"}
-{"head": "char_243_waaifu", "type": "ally_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "认可其能力的罗德岛教官"}
+{"head": "char_243_waaifu", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "干员招聘文本", "quote": "来自龙门的实习干员槐琥，在干员综合测试中获得了相当高的分数。"}
+{"head": "char_243_waaifu", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_243_waaifu", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "槐琥，龙门在校大学生，龙门-罗德岛秘密商业交流协议中第一批次录用人员之一。"}
+{"head": "char_243_waaifu", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "晋升记录", "quote": "“如果你不能，你就不是我的女儿。你必须能！”……太自私了，父亲。", "notes": "父女"}
+{"head": "char_243_waaifu", "type": "ally_of", "tail": "char_226_hmau", "tail_name": "吽", "source_section": "语音", "quote": "很久没有吃过吽做的菜了，结果一不小心......抵抗诱惑的确需要强大的意志"}

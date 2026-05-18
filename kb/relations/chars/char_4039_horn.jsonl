@@ -1,5 +1,7 @@
-{"head": "char_4039_horn", "type": "ally_of", "tail": "char_222_bpipe", "tail_name": "风笛", "notes": "战友"}
-{"head": "char_4039_horn", "type": "ally_of", "tail": "char_615_acspec", "tail_name": "Misery", "notes": "救命恩人，介绍其加入罗德岛"}
-{"head": "char_4039_horn", "type": "identifies_as", "tail": "ent_fddfa1", "tail_name": "丽塔", "notes": "真名"}
-{"head": "char_4039_horn", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "notes": "伦敦纽姆事件中的敌对势力首领"}
-{"head": "char_4039_horn", "type": "rival_of", "tail": "ent_687c49", "tail_name": "蔓德拉", "notes": "在被关押期间曾受其辱骂"}
+{"head": "char_4039_horn", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4039_horn", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "与罗德岛协同作战，经精英干员Misery介绍，与罗德岛签订战略合作条款。"}
+{"head": "char_4039_horn", "type": "ally_of", "tail": "char_615_acspec", "tail_name": "Misery", "source_section": "语音", "quote": "那位叫作Misery的罗德岛干员两次救出了我，我由衷地感激他。"}
+{"head": "char_4039_horn", "type": "ally_of", "tail": "char_222_bpipe", "tail_name": "风笛", "source_section": "档案资料一", "quote": "这完全符合我们对她的第一印象，也与风笛的描述高度吻合。"}
+{"head": "char_4039_horn", "type": "identifies_as", "tail": "ent_fddfa1", "tail_name": "丽塔", "source_section": "晋升记录", "quote": "“给亲爱的丽塔”——照片背面写着这样一行字", "notes": "真名"}
+{"head": "char_4039_horn", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "source_section": "档案资料三", "quote": "特雷西斯采取了全面行动。食腐者率领的王庭军队正在伦蒂尼姆城外……"}
+{"head": "char_4039_horn", "type": "rival_of", "tail": "ent_687c49", "tail_name": "蔓德拉", "source_section": "档案资料三", "quote": "小丘郡的蔓德拉和她的手下经常辱骂和嘲笑她。"}

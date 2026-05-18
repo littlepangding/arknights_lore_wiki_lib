@@ -1,1 +1,3 @@
-{"head": "char_343_tknogi", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "notes": "同属于天灾信使跨国交流网络"}
+{"head": "char_343_tknogi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "现在她就在这，重新认识环境，构筑人际关系，处理与天灾相关的事物，一如往常。"}
+{"head": "char_343_tknogi", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "source_section": "档案资料一", "quote": "月禾是由天灾信使们推荐过来的干员，据普罗旺斯所说……许多人能够成为天灾信使", "notes": "通过信使网络引荐月禾"}
+{"head": "char_343_tknogi", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "临床诊断分析", "quote": "明明是我关心她，却总感觉是她在关心我，好像有点本末倒置了...... ——医疗干员芙蓉", "notes": "负责照料月禾的医疗干员"}

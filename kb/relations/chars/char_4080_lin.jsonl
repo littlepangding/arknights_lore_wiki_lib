@@ -1,6 +1,8 @@
-{"head": "char_4080_lin", "type": "identifies_as", "tail": "char_4080_lin", "tail_name": "林雨霞", "notes": "本名"}
-{"head": "char_4080_lin", "type": "family_of", "tail": "ent_7b7416", "tail_name": "鼠王", "notes": "父亲，绰号“灰色的林”"}
-{"head": "char_4080_lin", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "旧识，向罗德岛举荐林的合作"}
-{"head": "char_4080_lin", "type": "ally_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "notes": "旧识，龙门近卫局警司"}
-{"head": "char_4080_lin", "type": "ally_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "notes": "鲤氏侦探所所长，情报合作者"}
-{"head": "char_4080_lin", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "notes": "在玉门事件中与其有接触"}
+{"head": "char_4080_lin", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_4080_lin", "type": "identifies_as", "tail": "char_4080_lin", "tail_name": "林雨霞", "source_section": "客观履历", "quote": "林，本名林雨霞，龙门人。", "notes": "本名"}
+{"head": "char_4080_lin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "主动提出与罗德岛正式建立合作。"}
+{"head": "char_4080_lin", "type": "family_of", "tail": "ent_7b7416", "tail_name": "鼠王", "source_section": "档案资料四", "quote": "“鼠王”或者是“灰色的林”……现在，林小姐选择继承了这个名字。", "notes": "父亲"}
+{"head": "char_4080_lin", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "档案资料一", "quote": "她愿意从个人角度相信林雨霞小姐，也愿意以干员的身份向罗德岛推荐这份合作。"}
+{"head": "char_4080_lin", "type": "ally_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "source_section": "档案资料二", "quote": "已经是近卫局高级警司的诗怀雅小姐也对林小姐保留着一种默契的信任。"}
+{"head": "char_4080_lin", "type": "ally_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "source_section": "语音", "quote": "你应该已经和鲤先生有过合作，你的确可以信任他的情报。"}
+{"head": "char_4080_lin", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "source_section": "档案资料四", "quote": "根据干员槐琥和老鲤描述的“玉门事件”，我们大致从侧面了解了这次动乱的起因经过。"}

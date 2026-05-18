@@ -1,5 +1,7 @@
-{"head": "char_272_strong", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "notes": "引荐人，平时对其多有照顾"}
-{"head": "char_272_strong", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "notes": "因老鲤而结识的熟人与同伴"}
-{"head": "char_272_strong", "type": "ally_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "notes": "摊位常客，经常光顾"}
-{"head": "char_272_strong", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "罗德岛高层，称其为“大姐”"}
-{"head": "char_272_strong", "type": "ally_of", "tail": "ent_a30c81", "tail_name": "董阿伯", "notes": "默默支持其生计的背后人物"}
+{"head": "char_272_strong", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_272_strong", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经星熊警官介绍，通过测试后加入罗德岛成为干员。"}
+{"head": "char_272_strong", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "source_section": "档案资料四", "quote": "星熊因为他的传闻特地来看了看他，在了解他的本性后，平时会对他有所照顾……"}
+{"head": "char_272_strong", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "source_section": "档案资料三", "quote": "二人结识后……槐琥也和孑更加熟络起来。"}
+{"head": "char_272_strong", "type": "ally_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "source_section": "档案资料三", "quote": "鲤氏侦探事务所的老鲤也十分喜欢光顾他的水产摊子和鱼丸店。"}
+{"head": "char_272_strong", "type": "ally_of", "tail": "ent_a30c81", "tail_name": "董阿伯", "source_section": "档案资料四", "quote": "和他有关的董阿伯倒是跟着鼠王一路过来的人，而这位老人某种意义上算是孑背后的人", "notes": "照顾孑的长辈"}
+{"head": "char_272_strong", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "凯尔希大姐特别允许我用罗德岛的渠道来进货，可以尝试一些新东西。"}

@@ -1,1 +1,4 @@
-{"head": "char_4004_pudd", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "工程部助理"}
+{"head": "char_4004_pudd", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_4004_pudd", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "来到罗德岛应聘工作并寻求治疗。"}
+{"head": "char_4004_pudd", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "实际担任可露希尔小姐的助理职位。"}
+{"head": "char_4004_pudd", "type": "family_of", "tail": "ent_05a394", "tail_name": "爷爷", "source_section": "档案资料三", "quote": "布丁的爷爷在很早以前便移民到了哥伦比亚", "notes": "祖父"}

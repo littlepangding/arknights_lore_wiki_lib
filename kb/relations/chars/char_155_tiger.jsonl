@@ -1,2 +1,4 @@
-{"head": "char_155_tiger", "type": "subordinate_of", "tail": "char_112_siege", "tail_name": "推进之王", "notes": "维娜；忠诚的下属"}
-{"head": "char_155_tiger", "type": "ally_of", "tail": "char_154_morgan", "tail_name": "摩根", "notes": "格拉斯哥帮初创成员，同僚"}
+{"head": "char_155_tiger", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "罗德岛驻维多利亚办事处的联络人之一"}
+{"head": "char_155_tiger", "type": "subordinate_of", "tail": null, "tail_name": "维娜·维多利亚", "source_section": "客观履历", "quote": "战争时期，跟随维娜·维多利亚参与了典范军的行动，表现英勇。", "ambiguous_candidates": ["char_1019_siege2", "char_112_siege"]}
+{"head": "char_155_tiger", "type": "ally_of", "tail": "char_154_morgan", "tail_name": "摩根", "source_section": "档案资料三", "quote": "因陀罗和摩根一起成为了其忠诚的下属和朋友。"}
+{"head": "char_155_tiger", "type": "subordinate_of", "tail": "char_112_siege", "tail_name": "推进之王", "source_section": "档案资料三", "quote": "对因陀罗来说，自己就是推进之王最忠诚的下属，为其奉献一切。"}

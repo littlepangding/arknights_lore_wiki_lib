@@ -1,4 +1,8 @@
-{"head": "char_4026_vulpis", "type": "family_of", "tail": "char_358_lisa", "tail_name": "铃兰", "notes": "女儿，本名丽萨"}
-{"head": "char_4026_vulpis", "type": "identifies_as", "tail": "char_4026_vulpis", "tail_name": "英格丽", "notes": "本名"}
-{"head": "char_4026_vulpis", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "罗德岛上级"}
-{"head": "char_4026_vulpis", "type": "ally_of", "tail": "char_4065_judge", "tail_name": "斥罪", "notes": "任务报告与公函往来对象"}
+{"head": "char_4026_vulpis", "type": "identifies_as", "tail": "char_4026_vulpis", "tail_name": "英格丽", "source_section": "客观履历", "quote": "现以罗德岛驻舰干员身份活动，代号忍冬。", "notes": "本名"}
+{"head": "char_4026_vulpis", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_4026_vulpis", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现以罗德岛驻舰干员身份活动，代号忍冬。"}
+{"head": "char_4026_vulpis", "type": "family_of", "tail": "char_358_lisa", "tail_name": "铃兰", "source_section": "客观履历", "quote": "英格丽，铃兰干员的母亲", "notes": "母女"}
+{"head": "char_4026_vulpis", "type": "family_of", "tail": "ent_1a131d", "tail_name": "法布里齐奥·威尼斯", "source_section": "档案资料四", "quote": "我的外孙女小丽萨一直在贵司接受矿石病治疗，近日她的母亲英格丽也去到了贵司", "notes": "父亲"}
+{"head": "char_4026_vulpis", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "在请示过凯尔希医生后，我们通过了英格丽女士的留舰申请。"}
+{"head": "char_4026_vulpis", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "晋升记录", "quote": "“梓兰小姐，刚刚那是英格丽女士？”“是啊。她过来借针线……”"}
+{"head": "char_4026_vulpis", "type": "ally_of", "tail": "char_4065_judge", "tail_name": "斥罪", "source_section": "档案资料四", "quote": "斥罪干员例行同步了一些任务报告与公函"}

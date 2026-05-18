@@ -1,2 +1,6 @@
-{"head": "char_473_mberry", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯"}
-{"head": "char_473_mberry", "type": "ally_of", "tail": "char_343_tknogi", "tail_name": "月禾"}
+{"head": "char_473_mberry", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_473_mberry", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在学习之余，也作为临时干员协助医疗部工作。"}
+{"head": "char_473_mberry", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "source_section": "语音", "quote": "请问您知道普罗旺斯小姐她们去哪儿了吗？……这段时间受了很多照顾"}
+{"head": "char_473_mberry", "type": "ally_of", "tail": "char_343_tknogi", "tail_name": "月禾", "source_section": "语音", "quote": "最近我在自学天灾救援时的矿石病感染预防，月禾小姐推荐我来找您咨询……"}
+{"head": "char_473_mberry", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "桑葚目睹曾激烈反对她加入救援组织的父亲……捏着她往家里寄送的信件", "notes": "父亲"}
+{"head": "char_473_mberry", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料三", "quote": "桑葚的父母对于女儿未来的人生早已有所规划及安排", "notes": "母亲"}

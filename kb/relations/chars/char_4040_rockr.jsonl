@@ -1,7 +1,8 @@
-{"head": "char_4040_rockr", "type": "family_of", "tail": "ent_1ed0a9", "tail_name": "洛洛的父亲", "notes": "父亲"}
-{"head": "char_4040_rockr", "type": "subordinate_of", "tail": "char_4072_ironmn", "tail_name": "费斯特", "notes": "自救军队长"}
-{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_4072_ironmn", "tail_name": "费斯特", "notes": "自救军同伴"}
-{"head": "char_4040_rockr", "type": "ally_of", "tail": "ent_72a8bb", "tail_name": "比尔", "notes": "自救军同伴，曾被洛洛父亲救下"}
-{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_4045_heidi", "tail_name": "海蒂", "notes": "互相送礼的朋友"}
-{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "并肩作战的伙伴"}
-{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "罗德岛领袖"}
+{"head": "char_4040_rockr", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4040_rockr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "根据本人意向，与罗德岛驻伦蒂尼姆办事处达成合作关系。"}
+{"head": "char_4040_rockr", "type": "subordinate_of", "tail": "char_4072_ironmn", "tail_name": "费斯特", "source_section": "档案资料一", "quote": "是她的队长费斯特由废品改造而来的。", "notes": "自救军队长"}
+{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_4072_ironmn", "tail_name": "费斯特", "source_section": "档案资料一", "quote": "洛洛是自救军的元老之一。", "notes": "自救军战友"}
+{"head": "char_4040_rockr", "type": "ally_of", "tail": "ent_1c6439", "tail_name": "比尔", "source_section": "档案资料一", "quote": "比尔是洛洛父亲当时救下的人之一，洛洛曾经怨恨过他当时抛下自己的父亲", "notes": "自救军战友"}
+{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_4045_heidi", "tail_name": "海蒂", "source_section": "档案资料二", "quote": "在海蒂第一次收到这份礼物时，深感意外的她和洛洛聊了几句", "notes": "好友"}
+{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料四", "quote": "源于一次次亲身与罗德岛众人，尤其是可露希尔的并肩作战。", "notes": "同僚"}
+{"head": "char_4040_rockr", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "雕的是你和阿米娅，我还是第一次尝试这种装饰品，效果不太好", "notes": "同僚"}

@@ -1,3 +1,5 @@
-{"head": "char_4193_lemuen", "type": "family_of", "tail": "char_103_angel", "tail_name": "能天使", "notes": "妹妹"}
-{"head": "char_4193_lemuen", "type": "ally_of", "tail": "char_213_mostma", "tail_name": "莫斯提马"}
-{"head": "char_4193_lemuen", "type": "ally_of", "tail": "char_300_phenxi", "tail_name": "菲亚梅塔"}
+{"head": "char_4193_lemuen", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_4193_lemuen", "type": "family_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "干员招聘文本", "quote": "她是作为拉特兰的枢机，还是能天使的姐姐前来？", "notes": "妹妹"}
+{"head": "char_4193_lemuen", "type": "ally_of", "tail": "char_213_mostma", "tail_name": "莫斯提马", "source_section": "档案资料三", "quote": "直到莫斯提马那个家伙，没心没肺地在我的病房里放电影。"}
+{"head": "char_4193_lemuen", "type": "ally_of", "tail": null, "tail_name": "菲亚梅塔", "source_section": "语音", "quote": "菲亚梅塔生了好大的气，我也就动手适当地教训了他们。", "ambiguous_candidates": ["char_300_phenxi", "ent_81e7f7"]}
+{"head": "char_4193_lemuen", "type": "ally_of", "tail": "ent_3fe7ff", "tail_name": "费德里科", "source_section": "档案资料一", "quote": "执行者费德里科，在一次对接工作后如是评价", "notes": "同事"}

@@ -1,3 +1,10 @@
-{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_261_sddrag", "tail_name": "苇草", "notes": "推荐其加入罗德岛"}
-{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "notes": "赛跑俱乐部同伴"}
-{"head": "char_4177_brigid", "type": "ally_of", "tail": "ent_2325ac", "tail_name": "涅梅丝", "notes": "曾为其提供帮助"}
+{"head": "char_4177_brigid", "type": "identifies_as", "tail": "char_4177_brigid", "tail_name": "布莉吉", "source_section": "客观履历", "quote": "水灯心，本名布莉吉，游牧民。", "notes": "本名"}
+{"head": "char_4177_brigid", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4177_brigid", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现经干员苇草推荐与罗德岛合作，在接受矿石病治疗的同时，作为狙击干员协助战斗。"}
+{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_261_sddrag", "tail_name": "苇草", "source_section": "客观履历", "quote": "现经干员苇草推荐与罗德岛合作，在接受矿石病治疗的同时，作为狙击干员协助战斗。", "notes": "推荐人"}
+{"head": "char_4177_brigid", "type": "ally_of", "tail": "ent_2325ac", "tail_name": "涅梅丝", "source_section": "语音", "quote": "以前除了给涅梅丝帮忙，我都奔波在天灾预警，或为人们传递最后一封信的路上。", "notes": "塔拉守灵人"}
+{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "source_section": "档案资料二", "quote": "日前，水灯心、格拉尼两位赛跑俱乐部成员在中层甲板走廊进行了短途赛跑", "notes": "赛跑俱乐部成员"}
+{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "耀骑士", "source_section": "档案资料二", "quote": "我要去问问耀骑士，我们什么时候能恢复比赛！", "notes": "赛跑俱乐部相关"}
+{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_486_takila", "tail_name": "龙舌兰", "source_section": "档案资料二", "quote": "水灯心回来了吗？……没有，不知道，以及别问。——龙舌兰", "notes": "赛跑俱乐部成员"}
+{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_433_windft", "tail_name": "掠风", "source_section": "档案资料二", "quote": "水灯心回来了吗？——掠风", "notes": "赛跑俱乐部成员"}
+{"head": "char_4177_brigid", "type": "ally_of", "tail": "char_496_wildmn", "tail_name": "野鬃", "source_section": "档案资料二", "quote": "没有！——野鬃", "notes": "赛跑俱乐部成员"}

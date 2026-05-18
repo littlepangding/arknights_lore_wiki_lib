@@ -1,9 +1,6 @@
-{"head": "char_1502_crosly", "type": "identifies_as", "tail": "char_1502_crosly", "tail_name": "柳德米拉·伊里尼奇娜", "notes": "真实姓名"}
-{"head": "char_1502_crosly", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": "原干部"}
-{"head": "char_1502_crosly", "type": "family_of", "tail": "ent_8001bc", "tail_name": "伊利亚", "notes": "父亲，研究员"}
-{"head": "char_1502_crosly", "type": "subordinate_of", "tail": "ent_7cc28a", "tail_name": "塔露拉", "notes": "原整合运动领袖"}
-{"head": "char_1502_crosly", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "现上级，父辈旧友"}
-{"head": "char_1502_crosly", "type": "ally_of", "tail": "char_311_mudrok", "tail_name": "泥岩", "notes": "前整合运动成员，现罗德岛同僚"}
-{"head": "char_1502_crosly", "type": "ally_of", "tail": "char_144_red", "tail_name": "红", "notes": "复杂的对手与救助关系"}
-{"head": "char_1502_crosly", "type": "ally_of", "tail": "ent_d9a636", "tail_name": "伊雷妮", "notes": "卡车互助会负责人"}
-{"head": "char_1502_crosly", "type": "rival_of", "tail": "ent_64bfbc", "tail_name": "谢尔盖", "notes": "背叛父亲的科研伙伴"}
+{"head": "char_1502_crosly", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_1502_crosly", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "source_section": "客观履历", "quote": "柳德米拉·伊里尼奇娜，原整合运动干部，从事潜伏活动与突袭暗杀行动"}
+{"head": "char_1502_crosly", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "这位前整合运动成员以一种未公开的形式出现在了罗德岛，并在某种程度上成为我们的一员。"}
+{"head": "char_1502_crosly", "type": "identifies_as", "tail": "char_1502_crosly", "tail_name": "柳德米拉·伊里尼奇娜", "source_section": "客观履历", "quote": "柳德米拉·伊里尼奇娜，原整合运动干部", "notes": "本名"}
+{"head": "char_1502_crosly", "type": "family_of", "tail": "ent_8001bc", "tail_name": "伊利亚", "source_section": "档案资料四", "quote": "“爸爸，显然，我已经不会是什么领航员或者政治家。", "notes": "父亲"}
+{"head": "char_1502_crosly", "type": "subordinate_of", "tail": "ent_7cc28a", "tail_name": "塔露拉", "source_section": "语音", "quote": "那么多次站在塔露拉身后，眼看她把那么多理想葬送，眼看她成为我们的暴君", "notes": "前下属"}

@@ -1,16 +1,10 @@
-{"head": "char_1050_chen3", "type": "identifies_as", "tail": "ent_d3820d", "tail_name": "晖洁", "notes": "本名"}
-{"head": "char_1050_chen3", "type": "family_of", "tail": "ent_7cc28a", "tail_name": "塔露拉", "notes": "姐姐"}
-{"head": "char_1050_chen3", "type": "family_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "notes": "亲属，与其有复杂家事纠葛"}
-{"head": "char_1050_chen3", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "notes": "曾任职于其领导下的龙门近卫局"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "notes": "前近卫局同僚，常往来罗德岛"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "notes": "前近卫局同僚，常往来罗德岛"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_4080_lin", "tail_name": "林", "notes": "即林雨霞，旧友，常往来罗德岛"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "ent_7cc28a", "tail_name": "塔露拉", "notes": "在乌萨斯与其重逢并保持联络"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": "为其提供物资情报并履行监督职能"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "ent_4c223c", "tail_name": "文月", "notes": "保持书信往来"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_4121_zuole", "tail_name": "左乐", "notes": "玉门事件中的同行者"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "玉门事件中的同行者"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_2025_shu", "tail_name": "黍", "notes": "玉门事件中的同行者"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_455_nothin", "tail_name": "乌有", "notes": "玉门事件中的同行者"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_4082_qiubai", "tail_name": "仇白", "notes": "点评其剑法并有所交流"}
-{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_4196_reckpr", "tail_name": "云青萍", "notes": "点评其剑法并有所交流"}
+{"head": "char_1050_chen3", "type": "identifies_as", "tail": "char_010_chen", "tail_name": "陈", "source_section": "基础档案", "quote": "【代号】陈", "notes": "代号"}
+{"head": "char_1050_chen3", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_1050_chen3", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后辞去职务，正式成为罗德岛的一员。"}
+{"head": "char_1050_chen3", "type": "identifies_as", "tail": "ent_d3820d", "tail_name": "晖洁", "source_section": "档案资料一", "quote": "孩子们都期盼着晖洁的到来。", "notes": "本名"}
+{"head": "char_1050_chen3", "type": "identifies_as", "tail": "char_010_chen", "tail_name": "老陈", "source_section": "档案资料三", "quote": "Missy冷静——这一剑，就是‘老陈从不是半途而废的人’的意思。", "notes": "昵称"}
+{"head": "char_1050_chen3", "type": "family_of", "tail": "ent_7cc28a", "tail_name": "塔露拉", "source_section": "语音", "quote": "我向那个人追问母亲与姐姐悲剧的缘由，不出所料地，没有得到想要的答案。", "notes": "姐姐"}
+{"head": "char_1050_chen3", "type": "family_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "source_section": "晋升记录", "quote": "母亲，你的父亲，那个懦弱的男人，还有魏彦吾，当年究竟......我们本该知晓真相，我们有权知道真相。", "notes": "长辈"}
+{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_308_swire", "tail_name": "诗怀雅", "source_section": "语音", "quote": "罗德岛的访客记录？诗怀雅，星熊，还有林......好，我姑且相信她们会经常来过问我的近况", "notes": "同伴"}
+{"head": "char_1050_chen3", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "source_section": "语音", "quote": "罗德岛的访客记录？诗怀雅，星熊，还有林......好，我姑且相信她们会经常来过问我的近况", "notes": "同伴"}
+{"head": "char_1050_chen3", "type": "ally_of", "tail": null, "tail_name": "林", "source_section": "语音", "quote": "罗德岛的访客记录？诗怀雅，星熊，还有林......好，我姑且相信她们会经常来过问我的近况", "ambiguous_candidates": ["char_4080_lin", "ent_7b7416"], "notes": "同伴"}

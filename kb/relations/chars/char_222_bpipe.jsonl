@@ -1,2 +1,5 @@
-{"head": "char_222_bpipe", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "好友，皇家近卫学校同学"}
-{"head": "char_222_bpipe", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "notes": "在罗德岛交情甚笃的好友"}
+{"head": "char_222_bpipe", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在维多利亚军队中服役满3年后，退役并经由陈警司介绍加入罗德岛。"}
+{"head": "char_222_bpipe", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "档案资料一", "quote": "曾与陈警司一同就读维多利亚皇家近卫学校，据本人描述，在学生时代两人就结下了深厚友谊。", "notes": "学生时代好友"}
+{"head": "char_222_bpipe", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "source_section": "晋升记录", "quote": "风笛背着格拉尼从走廊里匆匆跑过，两个人一起去“骚扰”某些干员的样子，很是令人开怀。"}
+{"head": "char_222_bpipe", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料三", "quote": "另一方面似乎是因为其母从小的教育所致——众所周知，瓦伊凡的女性通常都十分强大。", "notes": "母亲"}
+{"head": "char_222_bpipe", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}

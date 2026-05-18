@@ -1,5 +1,7 @@
-{"head": "char_1046_sbell2", "type": "family_of", "tail": "ent_3eb568", "tail_name": "恩希欧迪斯", "notes": "长兄"}
-{"head": "char_1046_sbell2", "type": "family_of", "tail": "char_173_slchan", "tail_name": "恩希亚", "notes": "幺妹"}
-{"head": "char_1046_sbell2", "type": "ally_of", "tail": "char_4013_kjera", "tail_name": "耶拉", "notes": "即档案中的“雅儿”，谢拉格神明，曾化身为其侍女"}
-{"head": "char_1046_sbell2", "type": "ally_of", "tail": "char_135_halo", "tail_name": "星源", "notes": "友人，与其保持书信往来并互相关心身体近况"}
-{"head": "char_1046_sbell2", "type": "rival_of", "tail": "ent_8c7067", "tail_name": "阿德颂", "notes": "蔓珠院保守派长老，曾与其派系发生权力斗争"}
+{"head": "char_1046_sbell2", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "客观履历", "quote": "初雪，谢拉格出身，喀兰圣女，全谢拉格的宗教领袖。"}
+{"head": "char_1046_sbell2", "type": "family_of", "tail": "ent_3eb568", "tail_name": "恩希欧迪斯", "source_section": "档案资料二", "quote": "民间的传闻都在说，此后谢拉格只会有一种声音，毕竟恩希欧迪斯是圣女的亲兄长。", "notes": "亲兄长"}
+{"head": "char_1046_sbell2", "type": "family_of", "tail": "char_173_slchan", "tail_name": "恩希亚", "source_section": "语音", "quote": "呣？这个吗？这个是我前不久在工作空余时织的，给恩希亚的生日礼物。", "notes": "妹妹"}
+{"head": "char_1046_sbell2", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "语音", "quote": "就像小时候一样，每隔三年我和父亲都会为全家人编织新的斗篷或是围巾......", "notes": "父亲"}
+{"head": "char_1046_sbell2", "type": "ally_of", "tail": "char_135_halo", "tail_name": "星源", "source_section": "档案资料三", "quote": "在收到体检报告的一周后，初雪将它放进包裹，寄给了忙于研究但始终挂记此事的星源。", "notes": "友人"}
+{"head": "char_1046_sbell2", "type": "ally_of", "tail": "char_4013_kjera", "tail_name": "雅儿", "source_section": "语音", "quote": "如果没有雅儿和侍女帮忙，我每天不知道要花费多少时间在这上头。", "notes": "侍女、友人"}
+{"head": "char_1046_sbell2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料三", "quote": "其一，初雪的源石技艺适应性相较于初入罗德岛时出现了小幅度的提升；"}

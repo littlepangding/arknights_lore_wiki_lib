@@ -1,10 +1,9 @@
-{"head": "char_311_mudrok", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": "曾随军加入，后因意见不合带领小队离开"}
-{"head": "char_311_mudrok", "type": "creator_of", "tail": "ent_76366d", "tail_name": "泥岩小队", "notes": "领导并在莱塔尼亚吸纳感染者形成的团体"}
-{"head": "char_311_mudrok", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "罗德岛领导层"}
-{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "Logos", "notes": "精英干员，在卡兹戴尔协助泥岩小队并引荐入职"}
-{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "notes": "通过分享冒险经历促使泥岩产生入职意愿"}
-{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_345_folnic", "tail_name": "亚叶", "notes": "劝说其留任罗德岛的干员"}
-{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_358_lisa", "tail_name": "铃兰", "notes": "劝说其留任罗德岛的干员"}
-{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "对泥岩的真面目示人与生活习惯提供建议"}
-{"head": "char_311_mudrok", "type": "rival_of", "tail": "ent_f7fc89", "tail_name": "安托", "notes": "罗德岛干员，在沃伦姆德事件中与泥岩小队冲突"}
-{"head": "char_311_mudrok", "type": "rival_of", "tail": "ent_d04ca9", "tail_name": "毕德曼", "notes": "沃伦姆德事件元凶"}
+{"head": "char_311_mudrok", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_311_mudrok", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "现在我只是罗德岛的干员，我服从您的指挥。"}
+{"head": "char_311_mudrok", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "source_section": "客观履历", "quote": "萨卡兹雇佣兵泥岩，随军加入整合运动后，由于意见不合而带领小队成员远离了乌萨斯。", "notes": "曾随军加入，后脱离"}
+{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "Logos", "source_section": "客观履历", "quote": "在卡兹戴尔境内与精英干员Logos接触，随后者前往罗德岛。", "notes": "精英干员，协助其进入罗德岛"}
+{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_220_grani", "tail_name": "格拉尼", "source_section": "档案资料三", "quote": "格拉尼小姐与泥岩分享了一个关于赏金猎人，宝藏和误会的小故事后，泥岩难得地流露出了欣喜的情绪。"}
+{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_345_folnic", "tail_name": "亚叶", "source_section": "档案资料三", "quote": "以及，干员亚叶和干员铃兰的劝说，也促使泥岩最终选择留在了罗德岛。"}
+{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_358_lisa", "tail_name": "铃兰", "source_section": "档案资料三", "quote": "以及，干员亚叶和干员铃兰的劝说，也促使泥岩最终选择留在了罗德岛。"}
+{"head": "char_311_mudrok", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "凯尔希医生吗......虽然很吃惊，但是也能让人更安心一些......"}
+{"head": "char_311_mudrok", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "可露希尔小姐提醒过我，在罗德岛上最好不要“全副武装”地走来走去......", "notes": "建议其脱下盔甲"}

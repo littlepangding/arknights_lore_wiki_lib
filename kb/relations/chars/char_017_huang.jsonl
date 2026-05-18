@@ -1,4 +1,5 @@
-{"head": "char_017_huang", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "现由其带领，受其调动权限限制"}
-{"head": "char_017_huang", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "受其调动权限限制，受其救治并视其为恩人"}
-{"head": "char_017_huang", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "认可其战士天分，视其为亲密同僚"}
-{"head": "char_017_huang", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "相互信任，认可其对罗德岛的责任"}
+{"head": "char_017_huang", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_017_huang", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "煌，罗德岛精英干员，在机动作战、歼灭战与突袭作战中体现出了专业的战斗技巧与战术素养。"}
+{"head": "char_017_huang", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "客观履历", "quote": "现由阿米娅带领，作为攻坚战的战术核心之一发挥作用。"}
+{"head": "char_017_huang", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "拿着，这是可以直接调遣我的权限认可书，凯尔希医生已经签了名了。", "notes": "凯尔希拥有调遣权限"}
+{"head": "char_017_huang", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "档案资料四", "quote": "炎，维多利亚。", "notes": "身份相关"}

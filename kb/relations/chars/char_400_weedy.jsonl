@@ -1,3 +1,5 @@
-{"head": "char_400_weedy", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "顶头上司"}
-{"head": "char_400_weedy", "type": "ally_of", "tail": "char_326_glacus", "tail_name": "格劳克斯", "notes": "共同进行自动化工程实验"}
-{"head": "char_400_weedy", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "notes": "常去其庭院休息"}
+{"head": "char_400_weedy", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "罗德岛成立之初就加入的研究者。"}
+{"head": "char_400_weedy", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "她的顶头上司，众所周知的不拘小节派，可露希尔小姐在面对她时，会罕见地抬不起头。", "notes": "工程部负责人"}
+{"head": "char_400_weedy", "type": "origin_from", "tail": "ent_830f95", "tail_name": "伊比利亚", "source_section": "基础档案", "quote": "【出身地】伊比利亚"}
+{"head": "char_400_weedy", "type": "ally_of", "tail": "char_326_glacus", "tail_name": "格劳克斯", "source_section": "语音", "quote": "和格劳克斯约好的自动化工程实验时间差不多快到了，博士有兴趣一起去看看吗？", "notes": "工程实验伙伴"}
+{"head": "char_400_weedy", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "语音", "quote": "平时我也偶尔会去一趟调香师小姐的庭院休息休息。", "notes": "休憩伙伴"}

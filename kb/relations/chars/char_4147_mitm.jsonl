@@ -1,6 +1,8 @@
-{"head": "char_4147_mitm", "type": "identifies_as", "tail": "char_4147_mitm", "tail_name": "珀耳", "notes": "本名"}
-{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_4146_nymph", "tail_name": "妮芙", "notes": "推荐其加入罗德岛"}
-{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_311_mudrok", "tail_name": "泥岩", "notes": "曾向其了解罗德岛待遇"}
-{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_491_humus", "tail_name": "休谟斯", "notes": "“樱桃三号”联合发明人"}
-{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_4131_odda", "tail_name": "奥达", "notes": "经常交谈的罗德岛干员"}
-{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "notes": "曾为其介绍商人"}
+{"head": "char_4147_mitm", "type": "identifies_as", "tail": "char_4147_mitm", "tail_name": "珀耳", "source_section": "档案资料一", "quote": "我叫珀耳，像我这样的萨卡兹，名字大都是爸妈随便起的，没什么特殊含义。", "notes": "原名"}
+{"head": "char_4147_mitm", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4147_mitm", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后经干员妮芙推荐加入罗德岛，以“渡桥”为代号，负责罗德岛在卡兹戴尔区域的情报及联络工作。"}
+{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_4146_nymph", "tail_name": "妮芙", "source_section": "客观履历", "quote": "后经干员妮芙推荐加入罗德岛...", "notes": "推荐人"}
+{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_311_mudrok", "tail_name": "泥岩", "source_section": "档案资料一", "quote": "但听妮芙和泥岩说的，这里好像还不错，我指的是福利待遇这方面。"}
+{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_491_humus", "tail_name": "休谟斯", "source_section": "档案资料三", "quote": "渡桥干员和休谟斯干员最终还是成功制造出了一台原型机。", "notes": "联合发明人"}
+{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "source_section": "档案资料三", "quote": "经过梅尔干员介绍，他们将这台“樱桃牌侦察车”的专利权与商标以高价转让..."}
+{"head": "char_4147_mitm", "type": "ally_of", "tail": "char_4131_odda", "tail_name": "奥达", "source_section": "档案资料四", "quote": "他们从帮忙送信的奥达干员那里听说，罗德岛上来了一位卡兹戴尔的“大人物”..."}

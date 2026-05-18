@@ -1,10 +1,9 @@
-{"head": "char_113_cqbw", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": "曾受邀加入，后叛出并单方面撕毁合作"}
-{"head": "char_113_cqbw", "type": "identifies_as", "tail": "ent_fba19a", "tail_name": "萨卡兹雇佣兵"}
-{"head": "char_113_cqbw", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "notes": "萨卡兹正统王室继承人，W追随效忠的对象"}
-{"head": "char_113_cqbw", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "达成合作共识，并由其负责监管"}
-{"head": "char_113_cqbw", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "虽然嫌弃但会听从其安排并完成任务"}
-{"head": "char_113_cqbw", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "notes": "雇佣兵时期的同伴，经常与其互动"}
-{"head": "char_113_cqbw", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "notes": "雇佣兵时期的同伴，与其性格不合但常共事"}
-{"head": "char_113_cqbw", "type": "ally_of", "tail": "char_4132_ascln", "tail_name": "阿斯卡纶", "notes": "巴别塔时期的旧识"}
-{"head": "char_113_cqbw", "type": "rival_of", "tail": "ent_7cc28a", "tail_name": "塔露拉", "notes": "整合运动领袖，W曾为其部下后转为敌对"}
-{"head": "char_113_cqbw", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "notes": "萨卡兹摄政王，W称其为篡位者"}
+{"head": "char_113_cqbw", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_113_cqbw", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在凯尔希医生亲自进行了充分交涉后，与罗德岛签订战略合作条款。", "notes": "战略合作"}
+{"head": "char_113_cqbw", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "source_section": "客观履历", "quote": "后因为某些原因叛出整合运动", "notes": "曾作为帮凶加入"}
+{"head": "char_113_cqbw", "type": "subordinate_of", "tail": "ent_7cc28a", "tail_name": "塔露拉", "source_section": "档案资料一", "quote": "W以雇佣兵身份接受整合运动领袖塔露拉的邀请，成为整合运动的帮凶之一。"}
+{"head": "char_113_cqbw", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料三", "quote": "可从汇报结果上而言，W都完成了阿米娅交代的事情。"}
+{"head": "char_113_cqbw", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料四", "quote": "就是个只知道跟在殿下后面，也只对殿下唯命是从的孩子。", "notes": "殿下即特蕾西娅"}
+{"head": "char_113_cqbw", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "source_section": "语音", "quote": "做完饭之后伊内丝一定会要我去搭帐篷，接着赫德雷多半就要拉我去踩点了", "notes": "前雇佣兵同伴"}
+{"head": "char_113_cqbw", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "source_section": "语音", "quote": "做完饭之后伊内丝一定会要我去搭帐篷，接着赫德雷多半就要拉我去踩点了", "notes": "前雇佣兵同伴"}
+{"head": "char_113_cqbw", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "语音", "quote": "一个不剩，回去该让巴别塔加钱了。", "notes": "曾受雇于巴别塔"}

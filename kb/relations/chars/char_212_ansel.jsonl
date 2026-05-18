@@ -1,6 +1,7 @@
-{"head": "char_212_ansel", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "医疗组上级及导师"}
-{"head": "char_212_ansel", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "notes": "行动预备组A4队友"}
-{"head": "char_212_ansel", "type": "ally_of", "tail": "char_210_stward", "tail_name": "史都华德", "notes": "行动预备组A4队友"}
-{"head": "char_212_ansel", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "notes": "行动预备组A4队友"}
-{"head": "char_212_ansel", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔", "notes": "行动预备组A4队友"}
-{"head": "char_212_ansel", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "医疗部同事，存在换班关系"}
+{"head": "char_212_ansel", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于多项测试中获得优异成绩，遂获准调入罗德岛医疗组。"}
+{"head": "char_212_ansel", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "使他受到了公司高层凯尔希医生的认可。"}
+{"head": "char_212_ansel", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "source_section": "语音", "quote": "卡缇！下次别再用那种攻击动作了，都说了这样会让你自己受伤的！"}
+{"head": "char_212_ansel", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "语音", "quote": "这样正好能和芙蓉小姐换班哟。"}
+{"head": "char_212_ansel", "type": "ally_of", "tail": "char_210_stward", "tail_name": "史都华德", "source_section": "语音", "quote": "不过听凯尔希老师说，史都华德和玫兰莎的状况都不太好......"}
+{"head": "char_212_ansel", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "source_section": "语音", "quote": "不过听凯尔希老师说，史都华德和玫兰莎的状况都不太好......"}
+{"head": "char_212_ansel", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔", "source_section": "语音", "quote": "安德切尔，能让卡缇稍微安静一下吗？博士休息了。"}

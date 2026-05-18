@@ -1,3 +1,6 @@
-{"head": "char_4011_lessng", "type": "ally_of", "tail": "char_4046_ebnhlz", "tail_name": "黑键", "notes": "随其一同来到罗德岛，与其互为同伴"}
-{"head": "char_4011_lessng", "type": "subordinate_of", "tail": "ent_81e7f7", "tail_name": "弗莱蒙特", "notes": "称其为老师，曾在其座旁长大并为其处理杂务"}
-{"head": "char_4011_lessng", "type": "ally_of", "tail": "ent_4952a3", "tail_name": "赫琳玛特", "notes": "认同并支持其愿景，曾为其传递信息"}
+{"head": "char_4011_lessng", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_4011_lessng", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "莱辛与罗德岛签订了合作协议，现以“止颂”为代号……协助。", "notes": "合作协议"}
+{"head": "char_4011_lessng", "type": "ally_of", "tail": "char_4046_ebnhlz", "tail_name": "黑键", "source_section": "客观履历", "quote": "莱辛·梅耶尔，莱塔尼亚路德维格大学旁听生，随干员黑键一同来到罗德岛。"}
+{"head": "char_4011_lessng", "type": "subordinate_of", "tail": "ent_81e7f7", "tail_name": "弗莱蒙特", "source_section": "语音", "quote": "老爷子那边有很多事要我帮忙，只有我受得了他的脾气。", "notes": "路德维格大学老师，巫妖"}
+{"head": "char_4011_lessng", "type": "ally_of", "tail": "ent_4952a3", "tail_name": "赫琳玛特", "source_section": "档案资料四", "quote": "你见过赫琳玛特……哪怕赫琳玛特没有和巫妖的这层关系，你也会选择支持她。", "notes": "支持女皇的愿景"}
+{"head": "char_4011_lessng", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "档案资料二", "quote": "——后勤部，芙蓉与某干员的聊天记录"}

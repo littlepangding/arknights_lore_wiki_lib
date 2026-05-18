@@ -1,3 +1,6 @@
-{"head": "char_294_ayer", "type": "ally_of", "tail": "char_373_lionhd", "tail_name": "莱恩哈特", "notes": "儿时好友，为其担任护卫"}
-{"head": "char_294_ayer", "type": "ally_of", "tail": "char_253_greyy", "tail_name": "格雷伊", "notes": "曾向其请教增加身体电荷的方法"}
-{"head": "char_294_ayer", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "惊蛰", "notes": "曾向其请教增加身体电荷的方法"}
+{"head": "char_294_ayer", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "与其一同来到罗德岛就职，主要提供护卫、侦查以及复杂条件下进行渗透与游击的经验。"}
+{"head": "char_294_ayer", "type": "ally_of", "tail": "char_373_lionhd", "tail_name": "莱恩哈特", "source_section": "档案资料三", "quote": "断崖和莱恩哈特从小就是好友，两人的分工也很明确…", "notes": "童年好友及搭档"}
+{"head": "char_294_ayer", "type": "origin_from", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "档案资料四", "quote": "“是莱茵生命，看武器样式就知道了。”", "notes": "武器RT-01的技术来源"}
+{"head": "char_294_ayer", "type": "ally_of", "tail": "char_253_greyy", "tail_name": "格雷伊", "source_section": "晋升记录", "quote": "还到处找那些用电的人问怎么能挨电。格雷伊啊、修插座的叔叔啊、还有惊蛰。", "notes": "寻找能放电的干员协助其充电"}
+{"head": "char_294_ayer", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "惊蛰", "source_section": "晋升记录", "quote": "还到处找那些用电的人问怎么能挨电。...还有惊蛰。", "notes": "寻找能放电的干员协助其充电"}
+{"head": "char_294_ayer", "type": "ally_of", "tail": "char_377_gdglow", "tail_name": "澄闪", "source_section": "晋升记录", "quote": "那个维多利亚的小理发师就更惨了…他还一天到晚去和别人说：“可以电我一下吗。”", "notes": "指澄闪，寻找其请求触电"}

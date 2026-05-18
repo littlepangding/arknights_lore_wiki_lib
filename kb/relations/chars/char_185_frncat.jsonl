@@ -1,3 +1,5 @@
-{"head": "char_185_frncat", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "notes": "最喜欢的偶像，曾获其签名和鼓励"}
-{"head": "char_185_frncat", "type": "ally_of", "tail": "char_235_jesica", "tail_name": "杰西卡", "notes": "共同处理过“猫猫”引发的后勤问题"}
-{"head": "char_185_frncat", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "notes": "共同处理过“猫猫”引发的后勤问题"}
+{"head": "char_185_frncat", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛担任常规后勤人员，并提供战场辅助工作。"}
+{"head": "char_185_frncat", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_185_frncat", "type": "ally_of", "tail": "char_235_jesica", "tail_name": "杰西卡", "source_section": "档案资料三", "quote": "在干员慕斯、杰西卡、普罗旺斯，以及全体行动预备组与行动组成员的努力下，这些问题才得以妥善解决。"}
+{"head": "char_185_frncat", "type": "ally_of", "tail": "char_145_prove", "tail_name": "普罗旺斯", "source_section": "档案资料三", "quote": "在干员慕斯、杰西卡、普罗旺斯，以及全体行动预备组与行动组成员的努力下，这些问题才得以妥善解决。"}
+{"head": "char_185_frncat", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "source_section": "语音", "quote": "空小姐又给了我几张她的签名专辑，真开心！"}

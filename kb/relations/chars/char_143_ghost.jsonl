@@ -1,1 +1,2 @@
-{"head": "char_143_ghost", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "提供治疗并指引其为罗德岛而战"}
+{"head": "char_143_ghost", "type": "member_of", "tail": "ent_0b1d88", "tail_name": "深海猎人", "source_section": "干员招聘文本", "quote": "深海猎人幽灵鲨，早已结束祈祷，在战场上游荡多时。"}
+{"head": "char_143_ghost", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为近卫干员于罗德岛某作战小队任职。"}

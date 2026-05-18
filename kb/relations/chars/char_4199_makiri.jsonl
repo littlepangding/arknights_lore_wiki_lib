@@ -1,2 +1,3 @@
-{"head": "char_4199_makiri", "type": "identifies_as", "tail": "ent_b15784", "tail_name": "森内彻", "notes": "本名"}
-{"head": "char_4199_makiri", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "notes": "朋友"}
+{"head": "char_4199_makiri", "type": "identifies_as", "tail": "ent_b15784", "tail_name": "森内彻", "source_section": "客观履历", "quote": "松桐，本名森内彻，酒保、关东煮摊摊主……", "notes": "本名"}
+{"head": "char_4199_makiri", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "根据本人意愿，作为先锋干员为罗德岛提供服务。"}
+{"head": "char_4199_makiri", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "source_section": "语音", "quote": "结下了实在的“缘”，御机城的各位老板、常客，星熊，还有你……"}

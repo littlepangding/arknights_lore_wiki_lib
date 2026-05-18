@@ -1,2 +1,2 @@
-{"head": "char_4016_kazema", "type": "identifies_as", "tail": "ent_5a9c5e", "tail_name": "忍者", "notes": "出身于东国忍者家族"}
-{"head": "char_4016_kazema", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "曾受其诫文“应为必为”的教导"}
+{"head": "char_4016_kazema", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "被推荐来罗德岛工作。目前为罗德岛驻维多利亚情报人员。"}
+{"head": "char_4016_kazema", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "语音", "quote": "小时候，父亲告诫我“应为必为”，我本以为那是要我凡事皆身体力行。", "notes": "父亲"}

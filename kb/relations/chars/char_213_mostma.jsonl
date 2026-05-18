@@ -1,2 +1,3 @@
-{"head": "char_213_mostma", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "notes": "企鹅物流同僚"}
-{"head": "char_213_mostma", "type": "subordinate_of", "tail": "ent_f207a2", "tail_name": "大帝", "notes": "企鹅物流老板"}
+{"head": "char_213_mostma", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_213_mostma", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "档案资料四", "quote": "她为何会为企鹅物流提供服务，为何与能天使小姐相识，以及最重要的，她为何是堕天使。"}
+{"head": "char_213_mostma", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料四", "quote": "即使莫斯提马小姐似乎已经融入了罗德岛并与博士建立了相当的信任关系，在旁人看来，她的身上依然谜团重重。"}

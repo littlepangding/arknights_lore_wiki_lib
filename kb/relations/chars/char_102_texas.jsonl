@@ -1,3 +1,6 @@
-{"head": "char_102_texas", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "notes": "企鹅物流同伴"}
-{"head": "char_102_texas", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "notes": "企鹅物流同伴"}
-{"head": "char_102_texas", "type": "ally_of", "tail": "char_201_moeshd", "tail_name": "可颂", "notes": "企鹅物流同伴"}
+{"head": "char_102_texas", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于合约期内任企鹅物流驻罗德岛联络人员，同时为罗德岛的多项行动提供协助。"}
+{"head": "char_102_texas", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_102_texas", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "语音", "quote": "能天使，掩护我。"}
+{"head": "char_102_texas", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "source_section": "语音", "quote": "开车的时候我一般会听“空”她自己录的歌。"}
+{"head": "char_102_texas", "type": "ally_of", "tail": "char_201_moeshd", "tail_name": "可颂", "source_section": "语音", "quote": "可颂刚才还在搬自己进的那一大批货，现在应该是摆摊去了。"}
+{"head": "char_102_texas", "type": "subordinate_of", "tail": "ent_04060a", "tail_name": "老板", "source_section": "语音", "quote": "这箱是老板珍藏的黑胶，我从龙门带来的。"}

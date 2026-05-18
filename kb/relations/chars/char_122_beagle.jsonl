@@ -1,6 +1,6 @@
-{"head": "char_122_beagle", "type": "ally_of", "tail": "char_123_fang", "tail_name": "芬", "notes": "行动预备组A1队友"}
-{"head": "char_122_beagle", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "notes": "行动预备组A1队友"}
-{"head": "char_122_beagle", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "行动预备组A1队友"}
-{"head": "char_122_beagle", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "行动预备组A1队友"}
-{"head": "char_122_beagle", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "教官"}
-{"head": "char_122_beagle", "type": "subordinate_of", "tail": "char_123_fang", "tail_name": "芬", "notes": "行动预备组A1队长"}
+{"head": "char_122_beagle", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "与芬以及克洛丝一起来到罗德岛。"}
+{"head": "char_122_beagle", "type": "ally_of", "tail": "char_123_fang", "tail_name": "芬", "source_section": "客观履历", "quote": "与芬以及克洛丝一起来到罗德岛。"}
+{"head": "char_122_beagle", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "source_section": "客观履历", "quote": "与芬以及克洛丝一起来到罗德岛。"}
+{"head": "char_122_beagle", "type": "subordinate_of", "tail": "char_123_fang", "tail_name": "芬", "source_section": "干员语音", "quote": "每次战斗前我总是紧张得不得了，害得芬队长也要为我捏一把汗......"}
+{"head": "char_122_beagle", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "干员语音", "quote": "芙蓉和炎熔总是来找我抱怨对方，可她们都是我的好朋友......"}
+{"head": "char_122_beagle", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "干员语音", "quote": "芙蓉和炎熔总是来找我抱怨对方，可她们都是我的好朋友......"}

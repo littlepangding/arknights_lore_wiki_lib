@@ -1,2 +1,6 @@
-{"head": "char_4162_cathy", "type": "ally_of", "tail": "ent_9d8a40", "tail_name": "整合运动"}
-{"head": "char_4162_cathy", "type": "family_of", "tail": "char_4072_ironmn", "tail_name": "费斯特", "notes": "孙子"}
+{"head": "char_4162_cathy", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4162_cathy", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在凯瑟琳的协调下，伦蒂尼姆的多家工厂及工人团体先后与罗德岛达成合作"}
+{"head": "char_4162_cathy", "type": "family_of", "tail": "char_4072_ironmn", "tail_name": "白铁", "source_section": "档案资料二", "quote": "希望借此机会探望一下在工程部“鬼混”的孙子费斯特", "notes": "孙子；费斯特"}
+{"head": "char_4162_cathy", "type": "ally_of", "tail": "ent_69c845", "tail_name": "维娜", "source_section": "语音", "quote": "“维娜·维多利亚”，议长阁下有个多漂亮的名字啊……她找过我，想让我坐进议会的大厅", "notes": "伦蒂尼姆议长"}
+{"head": "char_4162_cathy", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "可露希尔、干员白铁、干员洛洛，还有其他几位工程部干员正把头埋在一块。"}
+{"head": "char_4162_cathy", "type": "ally_of", "tail": "char_4040_rockr", "tail_name": "洛洛", "source_section": "档案资料二", "quote": "当陪同的人事部干员帮她刷开工程部工作室的大门时……干员洛洛，还有其他几位工程部干员正把头埋在一块。"}

@@ -1,4 +1,5 @@
-{"head": "char_1021_kroos2", "type": "identifies_as", "tail": "char_124_kroos", "tail_name": "克洛丝", "notes": "正式干员晋升前代号"}
-{"head": "char_1021_kroos2", "type": "ally_of", "tail": "char_123_fang", "tail_name": "芬", "notes": "行动预备组A1队友"}
-{"head": "char_1021_kroos2", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "同僚及好友"}
-{"head": "char_1021_kroos2", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
+{"head": "char_1021_kroos2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛狙击干员寒芒克洛丝，绝不让任何敌人从眼前溜走。"}
+{"head": "char_1021_kroos2", "type": "identifies_as", "tail": "char_124_kroos", "tail_name": "克洛丝", "source_section": "基础档案", "quote": "【代号】克洛丝", "notes": "过去身份/代号"}
+{"head": "char_1021_kroos2", "type": "ally_of", "tail": "char_123_fang", "tail_name": "芬", "source_section": "档案资料二", "quote": "从前芬她们拿来喊我起床的恶作剧，现在终于有机会用在别人身上啦！", "notes": "前小队同伴"}
+{"head": "char_1021_kroos2", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "语音", "quote": "今年宴会上小炎熔烤的肉松蛋糕好像格外好吃呀，但焦糖布丁的甜度不如去年。"}
+{"head": "char_1021_kroos2", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "说起来，三年前可露希尔做的灯光秀至今还是无法被超越呢。"}

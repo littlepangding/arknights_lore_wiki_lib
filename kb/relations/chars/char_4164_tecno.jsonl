@@ -1,7 +1,6 @@
-{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_486_takila", "tail_name": "龙舌兰"}
-{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_366_acdrop", "tail_name": "酸糖"}
-{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_385_finlpp", "tail_name": "清流"}
-{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘"}
-{"head": "char_4164_tecno", "type": "rival_of", "tail": "ent_48a45e", "tail_name": "马特奥"}
-{"head": "char_4164_tecno", "type": "rival_of", "tail": "ent_a4a37d", "tail_name": "雷内尔"}
+{"head": "char_4164_tecno", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "病情稳定后，她主动提出加入罗德岛。现已通过相关培训和测试，作为外勤干员常驻于多索雷斯。"}
+{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_486_takila", "tail_name": "龙舌兰", "source_section": "客观履历", "quote": "经干员龙舌兰介绍，特克诺来到罗德岛寻求医疗援助。"}
+{"head": "char_4164_tecno", "type": "rival_of", "tail": "ent_48a45e", "tail_name": "马特奥", "source_section": "档案资料三", "quote": "冲上天台的时候，大家一齐扑到马特奥身上。", "notes": "恐怖袭击主谋"}
+{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_366_acdrop", "tail_name": "酸糖", "source_section": "语音", "quote": "我主动去跟可露希尔承认了错误，给被冤枉的酸糖送了礼物……"}
+{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_385_finlpp", "tail_name": "清流", "source_section": "语音", "quote": "还替负责清洁的清流顶了班……"}
+{"head": "char_4164_tecno", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "source_section": "晋升记录", "quote": "但我之前听桃金娘说——"}

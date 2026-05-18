@@ -1,3 +1,4 @@
-{"head": "char_1029_yato2", "type": "identifies_as", "tail": "char_502_nblade", "tail_name": "夜刀", "notes": "其原本的干员代号与身份"}
-{"head": "char_1029_yato2", "type": "ally_of", "tail": "char_500_noirc", "tail_name": "黑角", "notes": "长久以来的搭档，不可替代的同伴"}
-{"head": "char_1029_yato2", "type": "ally_of", "tail": "ent_2bdcef", "tail_name": "艾露猫", "notes": "传授其战斗技巧并打造装备的伙伴"}
+{"head": "char_1029_yato2", "type": "identifies_as", "tail": "char_502_nblade", "tail_name": "夜刀", "source_section": "基础档案", "quote": "【代号】夜刀"}
+{"head": "char_1029_yato2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "从东国归来的夜刀回到岗位，继续履行罗德岛A4行动组组长的职责。"}
+{"head": "char_1029_yato2", "type": "ally_of", "tail": "char_500_noirc", "tail_name": "黑角", "source_section": "语音", "quote": "是罗德岛给予了我和黑角栖身之地，手中刀刃的分量承载着大家的信任。"}
+{"head": "char_1029_yato2", "type": "ally_of", "tail": "ent_2bdcef", "tail_name": "艾露猫", "source_section": "晋升记录", "quote": "她解释说在和随从艾露猫学习新招式，可我得花三天三夜才能把那几面墙修好啊！", "notes": "随从"}

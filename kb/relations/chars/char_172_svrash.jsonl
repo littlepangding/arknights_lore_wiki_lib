@@ -1,3 +1,4 @@
-{"head": "char_172_svrash", "type": "identifies_as", "tail": "char_172_svrash", "tail_name": "恩希欧迪斯·希瓦艾什", "notes": "本名"}
-{"head": "char_172_svrash", "type": "family_of", "tail": "char_174_slbell", "tail_name": "初雪", "notes": "胞妹（长妹）"}
-{"head": "char_172_svrash", "type": "family_of", "tail": "char_173_slchan", "tail_name": "崖心", "notes": "胞妹（幼妹）"}
+{"head": "char_172_svrash", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_172_svrash", "type": "family_of", "tail": "char_173_slchan", "tail_name": "崖心", "source_section": "档案资料二", "quote": "虽然银灰确实很关心自己正在罗德岛接受医治的感染者妹妹，崖心", "notes": "妹妹"}
+{"head": "char_172_svrash", "type": "family_of", "tail": "char_174_slbell", "tail_name": "初雪", "source_section": "档案资料三", "quote": "长妹初雪在宗教仪式中被选作喀兰圣女，幺妹崖心感染了矿石病。", "notes": "长妹"}
+{"head": "char_172_svrash", "type": "family_of", "tail": "char_173_slchan", "tail_name": "恩希亚", "source_section": "语音", "quote": "恩希亚是否给你添了麻烦？抱歉......保护她、引导她本应是我的责任。", "notes": "妹妹（崖心本名）"}

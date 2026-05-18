@@ -1,3 +1,6 @@
-{"head": "char_346_aosta", "type": "subordinate_of", "tail": "char_349_chiave", "tail_name": "贾维", "notes": "贾维团伙首领"}
-{"head": "char_346_aosta", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维"}
-{"head": "char_346_aosta", "type": "ally_of", "tail": "char_356_broca", "tail_name": "布洛卡"}
+{"head": "char_346_aosta", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_346_aosta", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "某次事件后随首领贾维一同加入罗德岛"}
+{"head": "char_346_aosta", "type": "subordinate_of", "tail": "char_349_chiave", "tail_name": "贾维", "source_section": "档案资料一", "quote": "令人多少难以想象过去竟然是那个贾维的手下"}
+{"head": "char_346_aosta", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维", "source_section": "语音", "quote": "贾维、布洛卡、我，我们三个是伙伴，也在一起做了不少事。"}
+{"head": "char_346_aosta", "type": "ally_of", "tail": "char_356_broca", "tail_name": "布洛卡", "source_section": "语音", "quote": "贾维、布洛卡、我，我们三个是伙伴，也在一起做了不少事。"}
+{"head": "char_346_aosta", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "语音", "quote": "直到父亲第一次让我拿起武器。", "notes": "父亲"}

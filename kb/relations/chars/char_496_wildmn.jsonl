@@ -1,8 +1,7 @@
-{"head": "char_496_wildmn", "type": "identifies_as", "tail": "char_496_wildmn", "tail_name": "艾沃娜", "notes": "本名"}
-{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_420_flamtl", "tail_name": "焰尾", "notes": "红松骑士团同伴"}
-{"head": "char_496_wildmn", "type": "subordinate_of", "tail": "char_420_flamtl", "tail_name": "焰尾", "notes": "红松骑士团团长"}
-{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_420_flamtl", "tail_name": "索娜", "notes": "即焰尾"}
-{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_431_ashlok", "tail_name": "灰毫", "notes": "酒友与搭档"}
-{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_430_fartth", "tail_name": "远牙", "notes": "搭档"}
-{"head": "char_496_wildmn", "type": "ally_of", "tail": "ent_e87db9", "tail_name": "查丝汀娜", "notes": "即远牙"}
-{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_4000_jnight", "tail_name": "正义骑士号", "notes": "宠物与搭档"}
+{"head": "char_496_wildmn", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_496_wildmn", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在经历卡西米尔本届特锦赛及一系列风波之后加入罗德岛。"}
+{"head": "char_496_wildmn", "type": "subordinate_of", "tail": "char_420_flamtl", "tail_name": "焰尾", "source_section": "档案资料四", "quote": "焰尾是骑士团的团长，是值得自己交付忠诚、为之奔走拼命的人。", "notes": "红松骑士团团长"}
+{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_431_ashlok", "tail_name": "灰毫", "source_section": "档案资料四", "quote": "灰毫是野鬃的酒友，同时也是志同道合的对象。"}
+{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_430_fartth", "tail_name": "远牙", "source_section": "档案资料四", "quote": "与野鬃的性格完全相反……和远牙进行搭档的过程会十分顺利。"}
+{"head": "char_496_wildmn", "type": "ally_of", "tail": "char_4000_jnight", "tail_name": "正义骑士号", "source_section": "档案资料四", "quote": "正义骑士号是野鬃的“宠物”，更是她的好搭档，在战场上曾不少次在关键时为她解围。"}
+{"head": "char_496_wildmn", "type": "rival_of", "tail": "char_148_nearl", "tail_name": "耀骑士", "source_section": "档案资料四", "quote": "野鬃曾在见到耀骑士的第一面就提出了决斗的要求。", "notes": "渴望挑战的对象"}

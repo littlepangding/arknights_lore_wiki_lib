@@ -1,7 +1,8 @@
-{"head": "char_2023_ling", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "notes": "酒友，获其酒品评价"}
-{"head": "char_2023_ling", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "妹妹"}
-{"head": "char_2023_ling", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "notes": "妹妹"}
-{"head": "char_2023_ling", "type": "family_of", "tail": "char_2027_wang", "tail_name": "二哥", "notes": "兄弟"}
-{"head": "char_2023_ling", "type": "family_of", "tail": "ent_e6599d", "tail_name": "颉", "notes": "兄弟姐妹，正编纂书籍"}
-{"head": "char_2023_ling", "type": "family_of", "tail": "char_2026_yu", "tail_name": "余", "notes": "年幼的兄弟姐妹"}
-{"head": "char_2023_ling", "type": "identifies_as", "tail": "ent_43e84a", "tail_name": "岁", "notes": "曾经共有的名字，神性碎片"}
+{"head": "char_2023_ling", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_2023_ling", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在尚蜀事件中接触罗德岛，现通过审核，以访客身份驻留本舰。"}
+{"head": "char_2023_ling", "type": "identifies_as", "tail": "ent_43e84a", "tail_name": "岁", "source_section": "档案资料二", "quote": "岁，我们曾经共有的那个名字。它就快要醒了，它做的这一场梦，比起我来可长多了哟！", "notes": "岁之相"}
+{"head": "char_2023_ling", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "语音", "quote": "令，如此称呼我就好，我那两个麻烦妹妹没给您添麻烦吧？", "notes": "妹妹"}
+{"head": "char_2023_ling", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "source_section": "语音", "quote": "令，如此称呼我就好，我那两个麻烦妹妹没给您添麻烦吧？", "notes": "妹妹"}
+{"head": "char_2023_ling", "type": "family_of", "tail": "char_2027_wang", "tail_name": "二哥", "source_section": "档案资料三", "quote": "但她的事情，除了这些年和她接触颇多的大哥二哥，其他人恐怕也知之甚少。", "notes": "兄长"}
+{"head": "char_2023_ling", "type": "family_of", "tail": "ent_e6599d", "tail_name": "颉", "source_section": "语音", "quote": "颉还在编纂那册书，余还小......大哥顾虑多，臭棋篓子又有别的图谋，我懒得掺和", "notes": "兄弟姐妹"}
+{"head": "char_2023_ling", "type": "family_of", "tail": "char_2026_yu", "tail_name": "余", "source_section": "语音", "quote": "颉还在编纂那册书，余还小......大哥顾虑多，臭棋篓子又有别的图谋，我懒得掺和", "notes": "兄弟姐妹"}

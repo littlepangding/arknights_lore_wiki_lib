@@ -1,3 +1,7 @@
-{"head": "char_180_amgoat", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "在其处接受治疗，听取关于视力与听力恶化的建议"}
-{"head": "char_180_amgoat", "type": "ally_of", "tail": "char_185_frncat", "tail_name": "慕斯", "notes": "关系良好的玩伴，曾共同研究熔岩蛋糕"}
-{"head": "char_180_amgoat", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "notes": "曾向其请教熔岩蛋糕的制作方法"}
+{"head": "char_180_amgoat", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_180_amgoat", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛接受治疗，同时为罗德岛提供天灾研究、环境观察与评估、危险地形航行保障等相关服务。"}
+{"head": "char_180_amgoat", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料二", "quote": "其父为源石技艺学院教授，研修生导师", "notes": "父亲"}
+{"head": "char_180_amgoat", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料二", "quote": "其母为自然环境与生态系统研究专家。", "notes": "母亲"}
+{"head": "char_180_amgoat", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "除了完成前辈您安排的工作，我还要抽空去凯尔希医生那里做检查。", "notes": "主治医生"}
+{"head": "char_180_amgoat", "type": "ally_of", "tail": "char_185_frncat", "tail_name": "慕斯", "source_section": "语音", "quote": "玩伴吗？我和慕斯她们关系很好，所以一点也不寂寞~", "notes": "玩伴"}
+{"head": "char_180_amgoat", "type": "ally_of", "tail": "char_196_sunbr", "tail_name": "古米", "source_section": "语音", "quote": "我请教了古米还有慕斯干员，她们教我做出来了", "notes": "朋友"}

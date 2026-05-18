@@ -1,7 +1,10 @@
-{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_4132_ascln", "tail_name": "阿斯卡纶", "notes": "老朋友"}
-{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳"}
-{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_4010_etlchi", "type": "ally_of", "tail": "ent_165be5", "tail_name": "菈玛莲", "notes": "与其留下的咒言交流"}
-{"head": "char_4010_etlchi", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "notes": "追随的对象"}
+{"head": "char_4010_etlchi", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4010_etlchi", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "客观履历", "quote": "隐德来希，作为卡兹戴尔情报组织玫瑰河畔的成员，曾为巴别塔提供过情报。"}
+{"head": "char_4010_etlchi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "伦蒂尼姆战争期间，隐德来希主动与罗德岛取得联系，现以访客身份留舰。", "notes": "访客身份"}
+{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_4132_ascln", "tail_name": "阿斯卡纶", "source_section": "档案资料一", "quote": "“看看老朋友呀，阿斯卡纶。”", "notes": "老朋友"}
+{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料二", "quote": "“阿米娅，戒指本来就该是漂亮的饰品呀。”"}
+{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "“这不是重点吧，凯尔希？把脸转过去，让我看看侧面。”"}
+{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "“这么可爱的小翅膀，明明很衬你的身形嘛，可露希尔。”"}
+{"head": "char_4010_etlchi", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "source_section": "档案资料二", "quote": "“醒醒吧，华法琳，这是你自己的血，你上次做实验的时候抽的。”"}
+{"head": "char_4010_etlchi", "type": "ally_of", "tail": "ent_165be5", "tail_name": "菈玛莲", "source_section": "语音", "quote": "没有别人，刚才我在和菈玛莲聊天——或者说得准确些，和女妖们编织的咒言聊天"}
+{"head": "char_4010_etlchi", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料四", "quote": "学会悲伤，然后与她一同见证特蕾西娅殿下的愿景实现。", "notes": "见证其愿景"}

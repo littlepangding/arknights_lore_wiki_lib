@@ -1,5 +1,7 @@
-{"head": "char_209_ardign", "type": "subordinate_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "notes": "行动预备组A4小组负责人"}
-{"head": "char_209_ardign", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "notes": "行动预备组A4同伴"}
-{"head": "char_209_ardign", "type": "ally_of", "tail": "char_210_stward", "tail_name": "史都华德", "notes": "行动预备组A4同伴"}
-{"head": "char_209_ardign", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔", "notes": "行动预备组A4同伴"}
-{"head": "char_209_ardign", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "notes": "行动预备组A4同伴"}
+{"head": "char_209_ardign", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于多项测试中获得优异成绩，遂获准加入罗德岛。"}
+{"head": "char_209_ardign", "type": "ally_of", "tail": "char_210_stward", "tail_name": "史都华德", "source_section": "档案资料三", "quote": "卡缇与旅行至此的史都华德和安德切尔结识，并结下了深厚的友谊。"}
+{"head": "char_209_ardign", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔", "source_section": "档案资料三", "quote": "卡缇与旅行至此的史都华德和安德切尔结识，并结下了深厚的友谊。"}
+{"head": "char_209_ardign", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "source_section": "语音", "quote": "啊，安赛尔！哎呀，不会的不会的，我才不会带大家乱跑啦......", "notes": "同属A4组"}
+{"head": "char_209_ardign", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "source_section": "语音", "quote": "哼哼，这股香气，一定是玫兰莎！", "notes": "同属A4组"}
+{"head": "char_209_ardign", "type": "subordinate_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "source_section": "档案资料四", "quote": "直接责任人交由小组负责人进行行动预备组组规强化教育。", "notes": "玫兰莎为小组负责人"}
+{"head": "char_209_ardign", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}

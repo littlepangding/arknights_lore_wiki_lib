@@ -1,1 +1,6 @@
-{"head": "char_4148_philae", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "notes": "讨教战争游戏心得"}
+{"head": "char_4148_philae", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "与办事处建立长期合作关系，……兼任外勤重装干员。"}
+{"head": "char_4148_philae", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "source_section": "档案资料四", "quote": "她一本正经地向桃金娘讨教战争游戏心得时的情形。"}
+{"head": "char_4148_philae", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "档案资料四", "quote": "即便你力大如嘉维尔，她的盾牌也足够让你打个尽兴。"}
+{"head": "char_4148_philae", "type": "ally_of", "tail": "char_283_midn", "tail_name": "月见夜", "source_section": "语音", "quote": "博士，月见夜先生正扭着斑点先生的脖子，梓兰小姐在捶打他……"}
+{"head": "char_4148_philae", "type": "ally_of", "tail": "char_284_spot", "tail_name": "斑点", "source_section": "语音", "quote": "博士，月见夜先生正扭着斑点先生的脖子，梓兰小姐在捶打他……"}
+{"head": "char_4148_philae", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "语音", "quote": "博士，月见夜先生正扭着斑点先生的脖子，梓兰小姐在捶打他……"}

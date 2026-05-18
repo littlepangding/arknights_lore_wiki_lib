@@ -1,10 +1,9 @@
-{"head": "char_451_robin", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默"}
-{"head": "char_451_robin", "type": "ally_of", "tail": "char_264_f12yin", "tail_name": "山"}
-{"head": "char_451_robin", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_451_robin", "type": "ally_of", "tail": "char_264_f12yin", "tail_name": "安东尼"}
-{"head": "char_451_robin", "type": "ally_of", "tail": "char_214_kafka", "tail_name": "卡夫卡"}
-{"head": "char_451_robin", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔"}
-{"head": "char_451_robin", "type": "ally_of", "tail": "ent_0fc2d6", "tail_name": "杜玛"}
-{"head": "char_451_robin", "type": "ally_of", "tail": "char_440_pinecn", "tail_name": "松果"}
-{"head": "char_451_robin", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "罗宾的父亲"}
-{"head": "char_451_robin", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "罗宾的母亲"}
+{"head": "char_451_robin", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_451_robin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经干员赫默引荐，通过测试加入罗德岛。"}
+{"head": "char_451_robin", "type": "ally_of", "tail": "char_264_f12yin", "tail_name": "山", "source_section": "档案资料四", "quote": "这成了后来她和山以及赫默认识，并最终来到罗德岛的契机。", "notes": "即安东尼"}
+{"head": "char_451_robin", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "档案资料四", "quote": "这成了后来她和山以及赫默认识，并最终来到罗德岛的契机。"}
+{"head": "char_451_robin", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料三", "quote": "罗宾的到来为她缓解了一些问题……最大的爱好就是看电影。", "notes": "电影同好"}
+{"head": "char_451_robin", "type": "ally_of", "tail": "char_214_kafka", "tail_name": "卡夫卡", "source_section": "晋升记录", "quote": "这件事他知道，卡夫卡知道，为了讲明越狱的经过他也告诉了赫默与梅尔"}
+{"head": "char_451_robin", "type": "ally_of", "tail": "char_242_otter", "tail_name": "梅尔", "source_section": "晋升记录", "quote": "为了讲明越狱的经过他也告诉了赫默与梅尔"}
+{"head": "char_451_robin", "type": "ally_of", "tail": "char_440_pinecn", "tail_name": "松果", "source_section": "晋升记录", "quote": "并没有特别告诉杜玛和松果，并且希望她们二人永远不知道"}
+{"head": "char_451_robin", "type": "ally_of", "tail": "ent_0fc2d6", "tail_name": "杜玛", "source_section": "晋升记录", "quote": "并没有特别告诉杜玛和松果，并且希望她们二人永远不知道"}

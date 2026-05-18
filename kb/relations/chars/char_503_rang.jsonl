@@ -1,2 +1,5 @@
-{"head": "char_503_rang", "type": "ally_of", "tail": "char_501_durin", "tail_name": "杜林"}
-{"head": "char_503_rang", "type": "ally_of", "tail": "char_500_noirc", "tail_name": "黑角"}
+{"head": "char_503_rang", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "巡林者，罗德岛A4行动组所属干员。"}
+{"head": "char_503_rang", "type": "ally_of", "tail": "char_501_durin", "tail_name": "杜林", "source_section": "语音", "quote": "除了杜林，可很少有人这样追问我平日里过的怎么样了。"}
+{"head": "char_503_rang", "type": "ally_of", "tail": "char_500_noirc", "tail_name": "黑角", "source_section": "语音", "quote": "无穷无尽的挑战哪，这正是咱们一直期望的不是吗，黑角？", "notes": "A4行动组同僚"}
+{"head": "char_503_rang", "type": "member_of", "tail": "char_503_rang", "tail_name": "巡林者", "source_section": "语音", "quote": "打呼噜可不好，会被其他巡林者听见的。", "notes": "指代其曾所属的同名武装团体"}
+{"head": "char_503_rang", "type": "identifies_as", "tail": "char_2015_dusk", "tail_name": "说书人", "source_section": "档案资料二", "quote": "毫无疑问，巡林者是个优秀的说书人…他本人似乎也期待着与他人分享这些故事"}

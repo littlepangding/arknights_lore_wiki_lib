@@ -1,8 +1,13 @@
-{"head": "char_4134_cetsyr", "type": "identifies_as", "tail": "ent_90a323", "tail_name": "特蕾西娅", "notes": "为特蕾西娅留下的记忆与程序"}
-{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "notes": "卫国战争时期的战友"}
-{"head": "char_4134_cetsyr", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "notes": "后敌对并被其刺杀"}
-{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "ent_165be5", "tail_name": "菈玛莲"}
-{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_4132_ascln", "tail_name": "阿斯卡纶"}
+{"head": "char_4134_cetsyr", "type": "identifies_as", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料二", "quote": "如果愿意的话，你同样可以称呼我为特蕾西娅。", "notes": "特蕾西娅的记忆程序"}
+{"head": "char_4134_cetsyr", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4134_cetsyr", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "干员招聘文本", "quote": "巴别塔的创立者，特蕾西娅。", "notes": "组织创立者"}
+{"head": "char_4134_cetsyr", "type": "creator_of", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "客观履历", "quote": "特蕾西娅，卡兹戴尔移动城市的建立者"}
+{"head": "char_4134_cetsyr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "我会陪在阿米娅身边，也会陪着罗德岛的大家", "notes": "作为程序存在"}
+{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "所以，特蕾西娅从来都相信，你是她的同伴。", "notes": "共同创始人"}
+{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料二", "quote": "在今后的时间里，我会替她履行守护你的承诺。", "notes": "守护对象"}
+{"head": "char_4134_cetsyr", "type": "family_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "source_section": "语音", "quote": "特雷西斯总是不笑。我戳过他的眉头那么多次，他就是改不了。", "notes": "兄妹"}
+{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "可露希尔已经为了改建工程彻夜不眠，可不能再苛求她了。"}
+{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "char_4132_ascln", "tail_name": "阿斯卡纶", "source_section": "语音", "quote": "连阿斯卡纶也越来越不把自己的身体当回事了……"}
+{"head": "char_4134_cetsyr", "type": "ally_of", "tail": "ent_165be5", "tail_name": "菈玛莲", "source_section": "语音", "quote": "菈玛莲，我会让他们沉默。异邦人的乐音不会再干扰你的歌声。", "notes": "女妖宗长"}
+{"head": "char_4134_cetsyr", "type": "rival_of", "tail": "ent_bbbde5", "tail_name": "以勒什", "source_section": "语音", "quote": "凯尔希本不打算杀死以勒什……而“懦弱的魔王”以仅有的方法阻挠了她。", "notes": "历史战争对手"}
+{"head": "char_4134_cetsyr", "type": "creator_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "这间会议室。这是专门为特蕾西娅空着的位置吗？", "notes": "组织前身创立者"}

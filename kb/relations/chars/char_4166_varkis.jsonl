@@ -1,10 +1,9 @@
-{"head": "char_4166_varkis", "type": "identifies_as", "tail": "char_4166_varkis", "tail_name": "赞索斯"}
-{"head": "char_4166_varkis", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "已故，接过了其衣钵"}
-{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "notes": "介绍其来到罗德岛"}
-{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_4138_narant", "tail_name": "娜仁图亚", "notes": "曾一同外出"}
-{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_4043_erato", "tail_name": "埃拉托", "notes": "邀请其加入诗歌协会"}
-{"head": "char_4166_varkis", "type": "mentor_of", "tail": "ent_d6a76a", "tail_name": "吕刻伊昂", "notes": "在雅赛努斯收的徒弟"}
-{"head": "char_4166_varkis", "type": "ally_of", "tail": "ent_d1865d", "tail_name": "伊萨科斯", "notes": "曾设计沼地建筑"}
-{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_281_popka", "tail_name": "泡普卡", "notes": "曾在罗德岛互动"}
-{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_381_bubble", "tail_name": "泡泡", "notes": "曾在罗德岛互动"}
-{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "notes": "曾在罗德岛互动"}
+{"head": "char_4166_varkis", "type": "identifies_as", "tail": "char_4166_varkis", "tail_name": "赞索斯", "source_section": "客观履历", "quote": "赞索斯，移动城市雅赛努斯中特尔斐运河的前任渡口管理者，河流的摆渡人。", "notes": "原名"}
+{"head": "char_4166_varkis", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "以近卫干员的身份为罗德岛提供服务。"}
+{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "客观履历", "quote": "经干员调香师介绍来到罗德岛接受矿石病的治疗"}
+{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_4138_narant", "tail_name": "娜仁图亚", "source_section": "档案资料一", "quote": "人事部只知道这两人确实曾经一同外出。", "notes": "曾一同前往沙漠"}
+{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "档案资料一", "quote": "嘉维尔医生……猛拍他的肩膀表示嘉许"}
+{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_4043_erato", "tail_name": "埃拉托", "source_section": "档案资料二", "quote": "我就邀请他来加入我们的诗歌爱好者协会。"}
+{"head": "char_4166_varkis", "type": "mentor_of", "tail": "ent_d6a76a", "tail_name": "吕刻伊昂", "source_section": "档案资料三", "quote": "吕刻伊昂所掌握的其实远甚于我……我是因为这一点，才收他做徒弟的。"}
+{"head": "char_4166_varkis", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料二", "quote": "他的父亲在他很小的时候就去世了，他接过了父亲的衣钵", "notes": "父亲"}
+{"head": "char_4166_varkis", "type": "ally_of", "tail": "char_4056_titi", "tail_name": "梅捷缇克缇", "source_section": "语音", "quote": "博士，梅捷缇克缇小姐刚才来找你，记得联系她……"}

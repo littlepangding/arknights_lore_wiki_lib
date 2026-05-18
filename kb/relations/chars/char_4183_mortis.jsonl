@@ -1,1 +1,4 @@
-{"head": "char_4183_mortis", "type": "ally_of", "tail": "char_4182_oblvns", "tail_name": "丰川祥子", "notes": "好友"}
+{"head": "char_4183_mortis", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "沉默寡言的她在罗德岛上大多时候负责一些简单的工作。"}
+{"head": "char_4183_mortis", "type": "ally_of", "tail": "char_4182_oblvns", "tail_name": "丰川祥子", "source_section": "档案资料一", "quote": "她也是在那个时候成了祥子的好友。"}
+{"head": "char_4183_mortis", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "语音", "quote": "这是调香师小姐给我的香水。"}
+{"head": "char_4183_mortis", "type": "ally_of", "tail": "char_164_nightm", "tail_name": "葛罗莉亚", "source_section": "语音", "quote": "葛罗莉亚也在用的。"}

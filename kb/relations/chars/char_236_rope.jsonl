@@ -1,1 +1,2 @@
-{"head": "char_236_rope", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "由陈警官推荐加入罗德岛"}
+{"head": "char_236_rope", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛特种干员暗索，将凭借钩索技术为小队提供便利。"}
+{"head": "char_236_rope", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "客观履历", "quote": "龙门贫民窟的惯偷，在一次行窃中失手被抓获。", "notes": "曾在龙门贫民窟生活"}

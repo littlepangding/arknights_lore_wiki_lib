@@ -1,1 +1,4 @@
-{"head": "char_4138_narant", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "notes": "一起参加越野跑训练"}
+{"head": "char_4138_narant", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为外勤干员长期驻留罗德岛"}
+{"head": "char_4138_narant", "type": "identifies_as", "tail": "ent_95e103", "tail_name": "梦魇", "source_section": "档案资料一", "quote": "需注意，娜仁图亚具有梦魇血统", "notes": "具有梦魇血统的神民"}
+{"head": "char_4138_narant", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "不过阿米娅才是你们老大", "notes": "罗德岛最高负责人"}
+{"head": "char_4138_narant", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "档案资料四", "quote": "嘉维尔只是跟她一起参加越野跑训练，就听她一边跑一边顺嘴把故事都讲完了。"}

@@ -1,8 +1,9 @@
-{"head": "char_4071_peper", "type": "subordinate_of", "tail": "ent_2075e4", "tail_name": "格林", "notes": "原所属萨卡兹雇佣兵小队队长"}
-{"head": "char_4071_peper", "type": "subordinate_of", "tail": "ent_d92222", "tail_name": "曼弗雷德", "notes": "曾受其召集至伦蒂尼姆阵营"}
-{"head": "char_4071_peper", "type": "rival_of", "tail": "ent_d92222", "tail_name": "曼弗雷德", "notes": "因理念不合脱离其阵营并产生私怨"}
-{"head": "char_4071_peper", "type": "ally_of", "tail": "char_113_cqbw", "tail_name": "W", "notes": "在伦蒂尼姆被其搭救，有私交"}
-{"head": "char_4071_peper", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "notes": "在伦蒂尼姆被其搭救"}
-{"head": "char_4071_peper", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_4071_peper", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "与其关系良好，赠送过医疗包"}
-{"head": "char_4071_peper", "type": "ally_of", "tail": "char_452_bstalk", "tail_name": "豆苗", "notes": "好友，与其商议售卖编织周边"}
+{"head": "char_4071_peper", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现接受罗德岛雇佣，为作战小队提供战场医疗支援。"}
+{"head": "char_4071_peper", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_4071_peper", "type": "subordinate_of", "tail": "ent_d92222", "tail_name": "曼弗雷德", "source_section": "客观履历", "quote": "……自哥伦比亚被曼弗雷德召集至伦蒂尼姆，后因理念不合而带小队脱离原本阵营……", "notes": "曾为其部下"}
+{"head": "char_4071_peper", "type": "rival_of", "tail": "ent_d92222", "tail_name": "曼弗雷德", "source_section": "语音", "quote": "曼弗雷德那个混蛋，竟然真的动手！……我和他的梁子结定了！"}
+{"head": "char_4071_peper", "type": "ally_of", "tail": "char_113_cqbw", "tail_name": "W", "source_section": "语音", "quote": "虽然她和伊内丝当时救了我，我是很感谢啦，但那家伙有时候真的很讨厌欸……", "notes": "救命恩人"}
+{"head": "char_4071_peper", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "source_section": "语音", "quote": "虽然她和伊内丝当时救了我，我是很感谢啦，但那家伙有时候真的很讨厌欸……", "notes": "救命恩人"}
+{"head": "char_4071_peper", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "晋升记录", "quote": "芙蓉也和我说挺喜欢她收到的那个小医疗包，确实还蛮实用的啦。"}
+{"head": "char_4071_peper", "type": "ally_of", "tail": "char_452_bstalk", "tail_name": "豆苗", "source_section": "晋升记录", "quote": "我看她给豆苗的磐蟹织的小东西就还挺不错的，她们俩不还合计着要出周边商品……"}
+{"head": "char_4071_peper", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "阿米娅看起来也挺靠谱，我觉得跟着你们干应该没错！", "notes": "罗德岛领袖"}

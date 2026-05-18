@@ -1,4 +1,7 @@
-{"head": "char_148_nearl", "type": "identifies_as", "tail": "char_148_nearl", "tail_name": "耀骑士", "notes": "在卡西米尔时期的封号"}
-{"head": "char_148_nearl", "type": "identifies_as", "tail": "ent_580e0b", "tail_name": "玛嘉烈·临光", "notes": "本名"}
-{"head": "char_148_nearl", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "notes": "“使徒”同伴，共同流浪并加入罗德岛"}
-{"head": "char_148_nearl", "type": "ally_of", "tail": "char_179_cgbird", "tail_name": "夜莺", "notes": "“使徒”同伴，档案中亦称为丽兹"}
+{"head": "char_148_nearl", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_148_nearl", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛作为重装干员行动，并于现场提供战术指挥支援。"}
+{"head": "char_148_nearl", "type": "identifies_as", "tail": "char_148_nearl", "tail_name": "耀骑士", "source_section": "档案资料一", "quote": "临光之所以被称作耀骑士，并不仅仅因为这是她的封号……", "notes": "封号"}
+{"head": "char_148_nearl", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "source_section": "档案资料二", "quote": "……流浪的临光与日后同样加入了罗德岛的萨卡兹族医师——闪灵与夜莺——偶然相遇，并一同结伴而行。", "notes": "同伴"}
+{"head": "char_148_nearl", "type": "ally_of", "tail": "char_179_cgbird", "tail_name": "夜莺", "source_section": "档案资料二", "quote": "……流浪的临光与日后同样加入了罗德岛的萨卡兹族医师——闪灵与夜莺——偶然相遇，并一同结伴而行。", "notes": "同伴"}
+{"head": "char_148_nearl", "type": "ally_of", "tail": "char_179_cgbird", "tail_name": "丽兹", "source_section": "档案资料四", "quote": "希望在那时，我和丽兹也能照亮她的身后......让她的影子不再孤独。", "notes": "同伴"}
+{"head": "char_148_nearl", "type": "identifies_as", "tail": "ent_580e0b", "tail_name": "玛嘉烈·临光", "source_section": "语音", "quote": "玛嘉烈·临光，卡西米尔耀骑士......不，就让我作为一名罗德岛干员……", "notes": "本名"}

@@ -1,7 +1,9 @@
-{"head": "char_4087_ines", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "notes": "长期搭档，少年时期相识"}
-{"head": "char_4087_ines", "type": "ally_of", "tail": "char_113_cqbw", "tail_name": "W", "notes": "长期队友"}
-{"head": "char_4087_ines", "type": "ally_of", "tail": "char_4132_ascln", "tail_name": "阿斯卡纶", "notes": "前战友，现为其担保人与主管"}
-{"head": "char_4087_ines", "type": "ally_of", "tail": "ent_8a1db4", "tail_name": "Scout", "notes": "前战友，早期赢得其信赖的人"}
-{"head": "char_4087_ines", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "notes": "曾效力于其领导的巴别塔"}
-{"head": "char_4087_ines", "type": "identifies_as", "tail": "ent_fba19a", "tail_name": "萨卡兹雇佣兵", "notes": "通过物理手段打磨角而伪装的身份"}
-{"head": "char_4087_ines", "type": "identifies_as", "tail": "ent_274e89", "tail_name": "信使", "notes": "曾担任的职业身份"}
+{"head": "char_4087_ines", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4087_ines", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在阿斯卡纶的担保下与罗德岛签订了战略合作条款。"}
+{"head": "char_4087_ines", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "语音", "quote": "所以我愿意与巴别塔......与罗德岛签下这份长期合约。"}
+{"head": "char_4087_ines", "type": "member_of", "tail": "ent_fba19a", "tail_name": "萨卡兹雇佣兵", "source_section": "客观履历", "quote": "前萨卡兹佣兵头目，伊内丝。"}
+{"head": "char_4087_ines", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "source_section": "档案资料二", "quote": "伊内丝似乎始终都忠诚地选择着她的搭档——赫德雷。", "notes": "长期搭档"}
+{"head": "char_4087_ines", "type": "ally_of", "tail": "char_113_cqbw", "tail_name": "W", "source_section": "档案资料一", "quote": "究竟是什么人才能和W并肩作战这么久？", "notes": "长期队友"}
+{"head": "char_4087_ines", "type": "subordinate_of", "tail": "char_4132_ascln", "tail_name": "阿斯卡纶", "source_section": "语音", "quote": "阿斯卡纶让我不得不接下这份“护卫”工作。", "notes": "阿斯卡纶为其主管人员"}
+{"head": "char_4087_ines", "type": "ally_of", "tail": "ent_8a1db4", "tail_name": "Scout", "source_section": "档案资料二", "quote": "又曾和阿斯卡纶和Scout是战友", "notes": "旧识战友"}
+{"head": "char_4087_ines", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料三", "quote": "放弃尝试影响我对于……碎片大厦上那位殿下的看法。", "notes": "对应文中“殿下”"}

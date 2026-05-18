@@ -1,2 +1,4 @@
-{"head": "char_394_hadiya", "type": "subordinate_of", "tail": "char_4139_papyrs", "tail_name": "阿娜特", "notes": "受其教导文书试炼技巧"}
-{"head": "char_394_hadiya", "type": "ally_of", "tail": "char_4023_rfalcn", "tail_name": "红隼", "notes": "交流战斗与武器技巧"}
+{"head": "char_394_hadiya", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "为学习战斗技巧于萨尔贡主动加入罗德岛"}
+{"head": "char_394_hadiya", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_394_hadiya", "type": "ally_of", "tail": "char_4139_papyrs", "tail_name": "阿娜特", "source_section": "晋升记录", "quote": "文书诵读，阿娜特小姐教授过的技巧，全部都派上了用场。", "notes": "向其学习文书诵读技巧"}
+{"head": "char_394_hadiya", "type": "ally_of", "tail": "char_4023_rfalcn", "tail_name": "红隼", "source_section": "语音", "quote": "你不觉得红隼姐手里的那把武器超级酷吗？！…有机会我要找她多讨教几次。", "notes": "向其讨教武器技巧"}

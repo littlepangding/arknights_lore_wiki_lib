@@ -1,6 +1,7 @@
-{"head": "char_4114_harold", "type": "subordinate_of", "tail": "ent_f60253", "tail_name": "开斯特公爵", "notes": "时常响应其号召出征"}
-{"head": "char_4114_harold", "type": "ally_of", "tail": "char_112_siege", "tail_name": "推进之王", "notes": "曾指导其进行挤奶等畜牧工作"}
-{"head": "char_4114_harold", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "notes": "在模拟战争游戏中为其提供战术建议"}
-{"head": "char_4114_harold", "type": "ally_of", "tail": "char_188_helage", "tail_name": "赫拉格", "notes": "称其女儿一表人才，表现为旧识"}
-{"head": "char_4114_harold", "type": "ally_of", "tail": "ent_9c3ee0", "tail_name": "威尔", "notes": "随其一同加入罗德岛的士兵"}
-{"head": "char_4114_harold", "type": "ally_of", "tail": "ent_8eaf6b", "tail_name": "查理斯", "notes": "随其一同加入罗德岛的士兵"}
+{"head": "char_4114_harold", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4114_harold", "type": "subordinate_of", "tail": "ent_f60253", "tail_name": "开斯特公爵", "source_section": "客观履历", "quote": "且时常响应开斯特公爵的号召出征"}
+{"head": "char_4114_harold", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "哈洛德以个人身份志愿加入罗德岛。"}
+{"head": "char_4114_harold", "type": "ally_of", "tail": "char_112_siege", "tail_name": "推进之王", "source_section": "档案资料一", "quote": "虽然他很快反应了过来并开始指导推进之王挤奶"}
+{"head": "char_4114_harold", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "source_section": "档案资料三", "quote": "无论如何，祝您旗开得胜，桃金娘大将军。"}
+{"head": "char_4114_harold", "type": "ally_of", "tail": "char_188_helage", "tail_name": "赫拉格", "source_section": "语音", "quote": "赫拉格将军的女儿真是一表人才啊！有机会可以让小辈们交个朋友。", "notes": "提及赫拉格的女儿"}
+{"head": "char_4114_harold", "type": "ally_of", "tail": "ent_9c3ee0", "tail_name": "威尔", "source_section": "语音", "quote": "威尔！查理斯！怪事，人都哪去了。", "notes": "跟随多年的士兵老伙计"}

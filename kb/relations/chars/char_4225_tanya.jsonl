@@ -1,7 +1,10 @@
-{"head": "char_4225_tanya", "type": "identifies_as", "tail": "ent_3b4285", "tail_name": "瑭雅", "notes": "本名"}
-{"head": "char_4225_tanya", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "notes": "曾以此名号发起反抗"}
-{"head": "char_4225_tanya", "type": "ally_of", "tail": "char_1502_crosly", "tail_name": "弑君者", "notes": "介绍其加入罗德岛的同伴"}
-{"head": "char_4225_tanya", "type": "ally_of", "tail": "ent_b3525b", "tail_name": "小锅盖", "notes": "探讨菜谱的干员"}
-{"head": "char_4225_tanya", "type": "ally_of", "tail": "char_4178_alanna", "tail_name": "阿兰娜", "notes": "为其送餐的同伴"}
-{"head": "char_4225_tanya", "type": "family_of", "tail": "ent_ba3f71", "tail_name": "妮娜", "notes": "妹妹（已故）"}
-{"head": "char_4225_tanya", "type": "family_of", "tail": "ent_93311a", "tail_name": "格里沙", "notes": "弟弟或妹妹"}
+{"head": "char_4225_tanya", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "以正式干员身份参与罗德岛外勤任务"}
+{"head": "char_4225_tanya", "type": "identifies_as", "tail": "ent_3b4285", "tail_name": "瑭雅", "source_section": "客观履历", "quote": "裂响，本名瑭雅", "notes": "本名"}
+{"head": "char_4225_tanya", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4225_tanya", "type": "ally_of", "tail": "char_1502_crosly", "tail_name": "弑君者", "source_section": "客观履历", "quote": "后经弑君者介绍来到罗德岛接受治疗"}
+{"head": "char_4225_tanya", "type": "ally_of", "tail": "char_1502_crosly", "tail_name": "柳德米拉", "source_section": "语音", "quote": "柳德米拉说我能在这里找到工作", "notes": "即弑君者"}
+{"head": "char_4225_tanya", "type": "member_of", "tail": "ent_9d8a40", "tail_name": "整合运动", "source_section": "客观履历", "quote": "曾在泽尔格勒以“整合运动”名号发起反抗运动", "notes": "发起人"}
+{"head": "char_4225_tanya", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料一", "quote": "她的母亲是一位乐观勤勉的建筑工人", "notes": "母亲"}
+{"head": "char_4225_tanya", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料一", "quote": "她的父亲则是一位沉默而苦闷的消防员", "notes": "父亲"}
+{"head": "char_4225_tanya", "type": "family_of", "tail": "ent_ba3f71", "tail_name": "妮娜", "source_section": "档案资料一", "quote": "母亲在生下第五个孩子——妮娜后不久就去世了", "notes": "五妹，已故"}
+{"head": "char_4225_tanya", "type": "ally_of", "tail": "char_4178_alanna", "tail_name": "阿兰娜", "source_section": "语音", "quote": "是那个叫阿兰娜的送来的炖菜", "notes": "工程部成员"}

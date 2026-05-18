@@ -1,6 +1,7 @@
-{"head": "char_449_glider", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉"}
-{"head": "char_449_glider", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔"}
-{"head": "char_449_glider", "type": "ally_of", "tail": "char_388_mint", "tail_name": "薄绿"}
-{"head": "char_449_glider", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_449_glider", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "母亲"}
-{"head": "char_449_glider", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "父亲"}
+{"head": "char_449_glider", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "罗德岛医疗部成员。"}
+{"head": "char_449_glider", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料一", "quote": "被罗德岛录用前，蜜莓与母亲共同生活在雷姆必拓西部的森林地带。", "notes": "母亲"}
+{"head": "char_449_glider", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "而二者共同的原因，是蜜莓的父亲，或者说，是他矿石病患者的身份。", "notes": "父亲"}
+{"head": "char_449_glider", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "档案资料二", "quote": "……医疗部的同事——具体来说，是芙蓉——善意提醒她注意糖的摄入量。"}
+{"head": "char_449_glider", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "档案资料二", "quote": "“蜜莓在吗？我想请她吃顿饭，好好谢谢她。……”——……炎熔"}
+{"head": "char_449_glider", "type": "ally_of", "tail": "char_388_mint", "tail_name": "薄绿", "source_section": "档案资料四", "quote": "偶尔还能看见她从甲板高处一跃而下，轻盈地落在同伴怀里——那位同伴经常是薄绿……"}
+{"head": "char_449_glider", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "我向凯尔希医生申请，将一间不用的舱室改装成了谈话室……"}

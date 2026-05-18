@@ -1,1 +1,3 @@
-{"head": "char_252_bibeak", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
+{"head": "char_252_bibeak", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为医疗救助对象加入罗德岛"}
+{"head": "char_252_bibeak", "type": "origin_from", "tail": "ent_4aa276", "tail_name": "萨米", "source_section": "基础档案", "quote": "【出身地】萨米"}
+{"head": "char_252_bibeak", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "晋升记录", "quote": "敢给凯尔希医生设计蕾丝花边超短裙了"}

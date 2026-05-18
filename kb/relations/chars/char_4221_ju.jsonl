@@ -1,2 +1,5 @@
-{"head": "char_4221_ju", "type": "ally_of", "tail": "ent_60be66", "tail_name": "后", "notes": "理念相左但殊途同归的同道者"}
-{"head": "char_4221_ju", "type": "ally_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "一同商讨机械改造方案"}
+{"head": "char_4221_ju", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4221_ju", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现受邀于博士，以工程技术顾问的身份暂驻罗德岛，支持日常工程建设。"}
+{"head": "char_4221_ju", "type": "identifies_as", "tail": "ent_db7a03", "tail_name": "巨兽", "source_section": "档案资料二", "quote": "其中承载着来自炎国上古时代的巨兽的意识与记忆。", "notes": "承载巨兽意识的机关躯壳"}
+{"head": "char_4221_ju", "type": "ally_of", "tail": "ent_07c9fe", "tail_name": "后", "source_section": "档案资料四", "quote": "矩与后的每一次相遇都以漫长的争论告终……二者对于彼此的目标始终未有过异议……殊途同归。", "notes": "互为辩友与同路人"}
+{"head": "char_4221_ju", "type": "ally_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "语音", "quote": "年丫头急着找我，想必是为了继续商讨那日未竟的改造方案……", "notes": "探讨工程改造方案"}

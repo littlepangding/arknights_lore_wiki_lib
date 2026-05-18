@@ -1,4 +1,4 @@
-{"head": "char_4186_tmoris", "type": "ally_of", "tail": "char_338_iris", "tail_name": "爱丽丝", "notes": "介绍其加入罗德岛"}
-{"head": "char_4186_tmoris", "type": "ally_of", "tail": "char_290_vigna", "tail_name": "红豆", "notes": "受邀参观其乐队表演"}
-{"head": "char_4186_tmoris", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "受到其真诚感染"}
-{"head": "char_4186_tmoris", "type": "ally_of", "tail": "char_2013_cerber", "tail_name": "刻俄柏", "notes": "提及小刻喜欢的蜜饼"}
+{"head": "char_4186_tmoris", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经爱丽丝介绍加入罗德岛的干员。"}
+{"head": "char_4186_tmoris", "type": "ally_of", "tail": "char_338_iris", "tail_name": "爱丽丝", "source_section": "客观履历", "quote": "经爱丽丝介绍加入罗德岛的干员。", "notes": "推荐人"}
+{"head": "char_4186_tmoris", "type": "ally_of", "tail": "char_290_vigna", "tail_name": "红豆", "source_section": "语音", "quote": "红豆的吉他也弹得不错啊，她还邀请我去参观她的乐队表演。", "notes": "音乐交流"}
+{"head": "char_4186_tmoris", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "一定是阿米娅和博士的真诚感染了大家。"}

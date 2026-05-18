@@ -1,1 +1,3 @@
-{"head": "char_4078_bdhkgt", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "notes": "经其介绍来到罗德岛接受治疗"}
+{"head": "char_4078_bdhkgt", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经槐琥介绍来到罗德岛在大炎的办事处接受治疗，同时担任外勤干员。"}
+{"head": "char_4078_bdhkgt", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎国", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4078_bdhkgt", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "source_section": "客观履历", "quote": "经槐琥介绍来到罗德岛在大炎的办事处接受治疗"}

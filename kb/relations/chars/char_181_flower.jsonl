@@ -1,3 +1,5 @@
-{"head": "char_181_flower", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "经其许可在罗德岛建立温室"}
-{"head": "char_181_flower", "type": "ally_of", "tail": "char_164_nightm", "tail_name": "夜魔", "notes": "协助其稳定双重人格病症并结下友谊"}
-{"head": "char_181_flower", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "notes": "由其提供样品并获得调香灵感"}
+{"head": "char_181_flower", "type": "identifies_as", "tail": "char_181_flower", "tail_name": "莱娜", "source_section": "客观履历", "quote": "调香师莱娜，米诺斯大家族出身，家境殷实，不谙世事。", "notes": "本名"}
+{"head": "char_181_flower", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "她通过正常应聘程序来到罗德岛，作为休养设施“疗养庭院”的管理人为其他干员提供支援。"}
+{"head": "char_181_flower", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "莱娜经过凯尔希医生的许可，将罗德岛一处闲置空间改造为一间小型温室。"}
+{"head": "char_181_flower", "type": "ally_of", "tail": "char_164_nightm", "tail_name": "夜魔", "source_section": "档案资料四", "quote": "其中显著的案例来自于干员夜魔……两人也因此结下了友谊。"}
+{"head": "char_181_flower", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "source_section": "语音", "quote": "多亏玫兰莎给我的样品，我才获得了这种灵感。"}

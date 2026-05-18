@@ -1,10 +1,12 @@
-{"head": "char_4212_nasti", "type": "identifies_as", "tail": "ent_7e0459", "tail_name": "女妖"}
-{"head": "char_4212_nasti", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "母亲"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_249_mlyss", "tail_name": "缪尔赛思"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "ent_c8e983", "tail_name": "雅拉"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "ent_28a989", "tail_name": "克丽斯腾"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "ent_15d5f0", "tail_name": "斐尔迪南"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_4048_doroth", "tail_name": "多萝西"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "哀珐尼尔"}
-{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_4027_heyak", "tail_name": "霍尔海雅"}
+{"head": "char_4212_nasti", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "客观履历", "quote": "娜斯提·鲁诺瑞伊，莱茵生命工程科主任，哥伦比亚工程科学领域的专家…", "notes": "担任工程科主任"}
+{"head": "char_4212_nasti", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现与罗德岛签订长期合作条款，作为工程部特聘顾问，为罗德岛多个项目提供支持。", "notes": "特聘顾问"}
+{"head": "char_4212_nasti", "type": "subordinate_of", "tail": "ent_28a989", "tail_name": "克丽斯腾", "source_section": "语音", "quote": "哪怕克丽斯腾还在的时候，所谓的“十杰”也很少聚齐", "notes": "莱茵生命前总辖"}
+{"head": "char_4212_nasti", "type": "subordinate_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "source_section": "档案资料三", "quote": "如今，塞雷娅已经改任总辖，但那套行事风格没变。", "notes": "莱茵生命现任总辖"}
+{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_249_mlyss", "tail_name": "缪尔赛思", "source_section": "档案资料三", "quote": "生态科，小心缪尔赛思，别被她抓住一些奇怪的把柄。", "notes": "莱茵生命生态科主任"}
+{"head": "char_4212_nasti", "type": "ally_of", "tail": "ent_15d5f0", "tail_name": "斐尔迪南", "source_section": "档案资料三", "quote": "能量科提交的实验设施建造申请……如斐尔迪南其人……做事还算靠谱。", "notes": "莱茵生命能量科主任"}
+{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_4048_doroth", "tail_name": "多萝西", "source_section": "档案资料三", "quote": "至于多萝西——我很早便认识这样的人……总归值得尊重。", "notes": "莱茵源石技艺应用科主任"}
+{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_4027_heyak", "tail_name": "霍尔海雅", "source_section": "语音", "quote": "霍尔海雅？一个将探究和挑衅写在脸上的羽蛇……她自称是我的朋友"}
+{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "逻各斯", "source_section": "语音", "quote": "你认识逻各斯，以他为参照，我是个不合格的女妖，也已经不属于河谷。", "notes": "同为女妖王庭成员"}
+{"head": "char_4212_nasti", "type": "ally_of", "tail": "char_4133_logos", "tail_name": "哀珐尼尔", "source_section": "档案资料四", "quote": "讲到有关死亡的声音，哀珐尼尔教授让我们聆听了过去千万年间众魂的声音", "notes": "协助教授教学参观"}
+{"head": "char_4212_nasti", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4212_nasti", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "客观履历", "quote": "娜斯提·鲁诺瑞伊……哥伦比亚工程科学领域的专家。"}

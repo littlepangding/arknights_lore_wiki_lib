@@ -1,3 +1,7 @@
-{"head": "char_4196_reckpr", "type": "ally_of", "tail": "char_4121_zuole", "tail_name": "左乐", "notes": "友人"}
-{"head": "char_4196_reckpr", "type": "ally_of", "tail": "char_4082_qiubai", "tail_name": "仇白", "notes": "师姐"}
-{"head": "char_4196_reckpr", "type": "subordinate_of", "tail": "char_2024_chyue", "tail_name": "重岳", "notes": "老师"}
+{"head": "char_4196_reckpr", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4196_reckpr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现经干员左乐介绍……兼任罗德岛后勤干员。"}
+{"head": "char_4196_reckpr", "type": "ally_of", "tail": "char_4121_zuole", "tail_name": "左乐", "source_section": "档案资料三", "quote": "云青萍难得地有了个与他年龄相仿的友人。", "notes": "儿时好友"}
+{"head": "char_4196_reckpr", "type": "subordinate_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "语音", "quote": "我只是他的录武官，不是助理。", "notes": "担任其录武官并受其指导"}
+{"head": "char_4196_reckpr", "type": "ally_of", "tail": "char_4082_qiubai", "tail_name": "仇白", "source_section": "语音", "quote": "仇白师姐虽然从来不端架子，可我和左乐从小都有些怵她……", "notes": "同门师姐"}
+{"head": "char_4196_reckpr", "type": "subordinate_of", "tail": "ent_02be1b", "tail_name": "左宣辽", "source_section": "档案资料三", "quote": "一说左宣辽将军检查左乐的功课时，出其不意地直接拿了录武簿来看", "notes": "军中上级"}
+{"head": "char_4196_reckpr", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "我不会告诉阿米娅姐姐的。", "notes": "称其为姐姐"}

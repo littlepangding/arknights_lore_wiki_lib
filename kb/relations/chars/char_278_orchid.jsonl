@@ -1,4 +1,6 @@
-{"head": "char_278_orchid", "type": "ally_of", "tail": "char_283_midn", "tail_name": "月见夜", "notes": "预备行动组A6成员"}
-{"head": "char_278_orchid", "type": "ally_of", "tail": "char_281_popka", "tail_name": "泡普卡", "notes": "预备行动组A6成员"}
-{"head": "char_278_orchid", "type": "ally_of", "tail": "char_284_spot", "tail_name": "斑点", "notes": "预备行动组A6成员"}
-{"head": "char_278_orchid", "type": "ally_of", "tail": "char_282_catap", "tail_name": "空爆", "notes": "预备行动组A6成员"}
+{"head": "char_278_orchid", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_278_orchid", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "成为罗德岛的一员，被分配到预备行动组A6担任小队队长。"}
+{"head": "char_278_orchid", "type": "ally_of", "tail": "char_283_midn", "tail_name": "月见夜", "source_section": "档案资料四", "quote": "浮夸却真挚的月见夜…这些人，其实都是她的宝物。", "notes": "预备行动组A6成员"}
+{"head": "char_278_orchid", "type": "ally_of", "tail": "char_281_popka", "tail_name": "泡普卡", "source_section": "档案资料四", "quote": "冒失但没有恶意的泡普卡…这些人，其实都是她的宝物。", "notes": "预备行动组A6成员"}
+{"head": "char_278_orchid", "type": "ally_of", "tail": "char_284_spot", "tail_name": "斑点", "source_section": "档案资料四", "quote": "外冷内热的斑点…这些人，其实都是她的宝物。", "notes": "预备行动组A6成员"}
+{"head": "char_278_orchid", "type": "ally_of", "tail": "char_282_catap", "tail_name": "空爆", "source_section": "档案资料四", "quote": "空爆……好吧，先不管她，总之，这些人，其实都是她的宝物。", "notes": "预备行动组A6成员"}

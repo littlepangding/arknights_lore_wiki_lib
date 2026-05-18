@@ -1,5 +1,6 @@
-{"head": "char_225_haak", "type": "ally_of", "tail": "char_226_hmau", "tail_name": "吽", "notes": "视为兄长的伙伴，也是其监护人"}
-{"head": "char_225_haak", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "notes": "同侦探事务所成员"}
-{"head": "char_225_haak", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "notes": "在医学上臭味相投的切磋伙伴"}
-{"head": "char_225_haak", "type": "subordinate_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "notes": "侦探事务所所长，推荐人"}
-{"head": "char_225_haak", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "经由其综合评估推荐入职"}
+{"head": "char_225_haak", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛特种干员阿，将在后方支援其他干员。"}
+{"head": "char_225_haak", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_225_haak", "type": "ally_of", "tail": "char_226_hmau", "tail_name": "吽", "source_section": "档案资料二", "quote": "正如吽毫不掩饰地将阿当作弟弟看待一样，阿虽然平日无法无天，对于吽，恐怕也是打心底里当作兄长看待的。", "notes": "视作兄长"}
+{"head": "char_225_haak", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "source_section": "档案资料二", "quote": "作为同一侦探事务所出身的成员，两人的关系意外的还可以。", "notes": "同事务所成员"}
+{"head": "char_225_haak", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "source_section": "档案资料二", "quote": "同样怪胎的阿反倒是个不错的伙伴。", "notes": "切磋讨论的伙伴"}
+{"head": "char_225_haak", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料三", "quote": "阿的父亲，曾经是龙门中心医院的知名主治医师，以医德而闻名龙门医学界。", "notes": "父亲"}

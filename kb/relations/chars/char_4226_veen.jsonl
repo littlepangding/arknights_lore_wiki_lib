@@ -1,3 +1,5 @@
-{"head": "char_4226_veen", "type": "identifies_as", "tail": "ent_e0ce4a", "tail_name": "斯乔帕·拉辛", "notes": "本名"}
-{"head": "char_4226_veen", "type": "ally_of", "tail": "ent_8619ca", "tail_name": "奥列格", "notes": "副手"}
-{"head": "char_4226_veen", "type": "ally_of", "tail": "ent_f65762", "tail_name": "西尔卡", "notes": "同伴"}
+{"head": "char_4226_veen", "type": "identifies_as", "tail": "ent_e0ce4a", "tail_name": "斯乔帕·拉辛", "source_section": "客观履历", "quote": "斯乔帕·拉辛，乌萨斯独立战术兵团“谢钦”的首领兼总指挥官……", "notes": "真名"}
+{"head": "char_4226_veen", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4226_veen", "type": "ally_of", "tail": "ent_8619ca", "tail_name": "奥列格", "source_section": "档案资料三", "quote": "——干员维伊的副手，奥列格", "notes": "副手"}
+{"head": "char_4226_veen", "type": "ally_of", "tail": "ent_f65762", "tail_name": "西尔卡", "source_section": "语音", "quote": "不管什么内容西尔卡都能像唱歌一样讲出来，你说不定也行。", "notes": "战友"}
+{"head": "char_4226_veen", "type": "rival_of", "tail": "ent_d58379", "tail_name": "叶甫根尼", "source_section": "语音", "quote": "我和叶甫根尼之间不是私人恩怨，没有那么复杂。"}

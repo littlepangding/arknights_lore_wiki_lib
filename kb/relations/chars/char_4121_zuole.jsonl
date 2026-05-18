@@ -1,1 +1,11 @@
-{"head": "char_4121_zuole", "type": "family_of", "tail": "ent_02be1b", "tail_name": "左宣辽", "notes": "父亲"}
+{"head": "char_4121_zuole", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现因监督代理人之故于罗德岛暂驻……兼职罗德岛外勤干员，参与部分外勤任务。"}
+{"head": "char_4121_zuole", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4121_zuole", "type": "family_of", "tail": "ent_02be1b", "tail_name": "左宣辽", "source_section": "档案资料二", "quote": "当时站在核心城城头上的，除了守城将领左宣辽……还有一个年仅四岁的孩子。", "notes": "父亲"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "麟青砚", "source_section": "语音", "quote": "嗯，我确实和麟青砚认识。我们分属司岁台与大理寺，职能不一样。"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "档案资料三", "quote": "而且他连作息时间都开始和重岳先生趋近了......"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "source_section": "语音", "quote": "克洛丝姐和乌有哥说今天要带我“拜山门”，和在船上的干员们都打个招呼……"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_455_nothin", "tail_name": "乌有", "source_section": "语音", "quote": "克洛丝姐和乌有哥说今天要带我“拜山门”，和在船上的干员们都打个招呼……"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_306_leizi", "tail_name": "惊蛰", "source_section": "语音", "quote": "不过“干员惊蛰”在追查的事情，我不会过问。"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "语音", "quote": "后来听说陈小姐辞去了近卫局警司职务……现在想起来，我的确很钦佩她。"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_4082_qiubai", "tail_name": "仇白", "source_section": "档案资料三", "quote": "“……我也没什么好指点他的，非要说的话，他的天赋比我好。” ——仇白"}
+{"head": "char_4121_zuole", "type": "ally_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "档案资料一", "quote": "最终，我们默许了左乐以自己的方式对于这几位来自炎国的特殊访客密切关注……"}

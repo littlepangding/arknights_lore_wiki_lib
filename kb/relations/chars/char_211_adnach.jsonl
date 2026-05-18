@@ -1,4 +1,5 @@
-{"head": "char_211_adnach", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "notes": "行动预备组A4队友"}
-{"head": "char_211_adnach", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "notes": "行动预备组A4队友"}
-{"head": "char_211_adnach", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "notes": "行动预备组A4队友"}
-{"head": "char_211_adnach", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "诊断其光环偏移原因"}
+{"head": "char_211_adnach", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于多项测试中获得优异成绩，遂获准加入罗德岛，现于罗德岛行动预备组A4小组任职。"}
+{"head": "char_211_adnach", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_211_adnach", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "source_section": "语音", "quote": "呀，安赛尔，卡缇看上去挺精神的呢。需要我帮你做什么吗？", "notes": "行动预备组A4队友"}
+{"head": "char_211_adnach", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "source_section": "语音", "quote": "卡缇，你在干什么？看上去很开心的样子。", "notes": "行动预备组A4队友"}
+{"head": "char_211_adnach", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "source_section": "语音", "quote": "我们队里的每个人都很有趣，特别是玫兰莎。", "notes": "行动预备组A4队友"}

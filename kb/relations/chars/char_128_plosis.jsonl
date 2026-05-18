@@ -1,4 +1,5 @@
-{"head": "char_128_plosis", "type": "subordinate_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "担任赫默的助手"}
-{"head": "char_128_plosis", "type": "ally_of", "tail": "char_108_silent", "tail_name": "赫默", "notes": "莱茵生命时期至今的同僚"}
-{"head": "char_128_plosis", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "notes": "协助进行日常监护工作"}
-{"head": "char_128_plosis", "type": "ally_of", "tail": "char_202_demkni", "tail_name": "塞雷娅", "notes": "莱茵生命及炎魔事件相关人员"}
+{"head": "char_128_plosis", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_128_plosis", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "客观履历", "quote": "干员白面鸮，前莱茵生命公司，数据维护专员。", "notes": "前雇主"}
+{"head": "char_128_plosis", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛担任医疗干员，亦就职于医疗部门"}
+{"head": "char_128_plosis", "type": "subordinate_of", "tail": "char_108_silent", "tail_name": "赫默", "source_section": "档案资料一", "quote": "在这其中，白面鸮担任赫默医生的助手。", "notes": "助手"}
+{"head": "char_128_plosis", "type": "ally_of", "tail": "char_134_ifrit", "tail_name": "伊芙利特", "source_section": "档案资料一", "quote": "此外，对矿石病患者，干员伊芙利特，其日常监护工作，白面鸮亦从中进行一定的协助。", "notes": "协助监护"}

@@ -1,1 +1,3 @@
-{"head": "char_193_frostl", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "接受其医疗调养安排及任务审批"}
+{"head": "char_193_frostl", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经过一段时间合作后被吸收进入罗德岛。"}
+{"head": "char_193_frostl", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_193_frostl", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料三", "quote": "但是在正式加入后，她却被凯尔希医生下令，短时间内不得执行任务"}

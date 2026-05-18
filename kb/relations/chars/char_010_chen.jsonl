@@ -1,2 +1,3 @@
-{"head": "char_010_chen", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门", "notes": "出身地"}
-{"head": "char_010_chen", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为特别人员协助罗德岛行动，并为现场提供战术指挥支援。", "notes": "协助行动"}
+{"head": "char_010_chen", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门"}
+{"head": "char_010_chen", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为特别人员协助罗德岛行动，并为现场提供战术指挥支援。", "notes": "特别人员"}
+{"head": "char_010_chen", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "你的父亲已经和你断绝关系。", "notes": "父亲，已断绝关系"}

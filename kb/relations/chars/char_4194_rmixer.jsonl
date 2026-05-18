@@ -1,10 +1,11 @@
-{"head": "char_4194_rmixer", "type": "identifies_as", "tail": "char_4194_rmixer", "tail_name": "帕特里奇昂", "notes": "本名"}
-{"head": "char_4194_rmixer", "type": "family_of", "tail": "char_300_phenxi", "tail_name": "菲亚梅塔", "notes": "养孙女"}
-{"head": "char_4194_rmixer", "type": "mentor_of", "tail": "char_300_phenxi", "tail_name": "菲亚梅塔"}
-{"head": "char_4194_rmixer", "type": "subordinate_of", "tail": "ent_6a3d5d", "tail_name": "伊万杰利斯塔十一世", "notes": "教宗与教宗骑士"}
-{"head": "char_4194_rmixer", "type": "ally_of", "tail": "ent_6a3d5d", "tail_name": "伊万杰利斯塔十一世", "notes": "多年共事的老熟人"}
-{"head": "char_4194_rmixer", "type": "ally_of", "tail": "ent_a0a6e8", "tail_name": "奥罗拉", "notes": "举荐的后辈"}
-{"head": "char_4194_rmixer", "type": "ally_of", "tail": "char_4179_monstr", "tail_name": "Mon3tr", "notes": "相处愉快"}
-{"head": "char_4194_rmixer", "type": "ally_of", "tail": "char_484_robrta", "tail_name": "罗比菈塔", "notes": "介绍参演电影"}
-{"head": "char_4194_rmixer", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "协助改装机车"}
-{"head": "char_4194_rmixer", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维", "notes": "协助改装机车"}
+{"head": "char_4194_rmixer", "type": "identifies_as", "tail": "char_4194_rmixer", "tail_name": "帕特里奇昂", "source_section": "客观履历", "quote": "帕特里奇昂，拉特兰公民……以“信仰搅拌机”为代号", "notes": "本名"}
+{"head": "char_4194_rmixer", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_4194_rmixer", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "以“信仰搅拌机”为代号，作为合作干员为罗德岛提供协助。"}
+{"head": "char_4194_rmixer", "type": "subordinate_of", "tail": "ent_6a3d5d", "tail_name": "伊万杰利斯塔十一世", "source_section": "档案资料一", "quote": "觐见伊万杰利斯塔十一世，汇报拉特兰的防卫事宜"}
+{"head": "char_4194_rmixer", "type": "ally_of", "tail": "ent_6a3d5d", "tail_name": "伊万杰利斯塔十一世", "source_section": "档案资料一", "quote": "与伊万杰利斯塔十一世共同观影", "notes": "私交甚笃"}
+{"head": "char_4194_rmixer", "type": "family_of", "tail": null, "tail_name": "菲亚梅塔", "source_section": "档案资料三", "quote": "在公证所的领养文书上，两人的关系一栏登记为“爷孙”", "ambiguous_candidates": ["char_300_phenxi", "ent_81e7f7"], "notes": "养孙女"}
+{"head": "char_4194_rmixer", "type": "mentor_of", "tail": null, "tail_name": "菲亚梅塔", "source_section": "档案资料三", "quote": "帕特里奇昂先生确实是菲亚梅塔的导师", "ambiguous_candidates": ["char_300_phenxi", "ent_81e7f7"]}
+{"head": "char_4194_rmixer", "type": "mentor_of", "tail": "ent_a0a6e8", "tail_name": "奥罗拉", "source_section": "档案资料四", "quote": "本人，帕特里奇昂·波佐，向你举荐实习铳骑奥罗拉。", "notes": "举荐的实习生"}
+{"head": "char_4194_rmixer", "type": "ally_of", "tail": "char_484_robrta", "tail_name": "罗比菈塔", "source_section": "档案资料二", "quote": "经过罗比菈塔介绍，信仰搅拌机参与了蓝卡坞动作视效大片……的拍摄。"}
+{"head": "char_4194_rmixer", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "为了打造出……专属坐骑，可露希尔、干员贾维等人鼎力相助"}
+{"head": "char_4194_rmixer", "type": "ally_of", "tail": "char_349_chiave", "tail_name": "贾维", "source_section": "档案资料二", "quote": "为了打造出……专属坐骑，可露希尔、干员贾维等人鼎力相助"}

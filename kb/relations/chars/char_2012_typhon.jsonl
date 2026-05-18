@@ -1,5 +1,7 @@
-{"head": "char_2012_typhon", "type": "family_of", "tail": "char_4102_threye", "tail_name": "凛视", "notes": "抚养人"}
-{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_4102_threye", "tail_name": "凛视", "notes": "同行干员，同为萨米协作者"}
-{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "notes": "邀请其与罗德岛合作的同伴"}
-{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_341_sntlla", "tail_name": "西蒙娜", "notes": "长期四处狩猎的同行"}
-{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_4102_threye", "tail_name": "艾尔启", "notes": "指引过提丰的独眼巨人"}
+{"head": "char_2012_typhon", "type": "origin_from", "tail": "ent_4aa276", "tail_name": "萨米", "source_section": "基础档案", "quote": "【出身地】萨米"}
+{"head": "char_2012_typhon", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现应干员麦哲伦邀请与罗德岛进行合作，协助罗德岛在萨米及无尽冰原地区的事务。"}
+{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "source_section": "客观履历", "quote": "现应干员麦哲伦邀请与罗德岛进行合作，协助罗德岛在萨米及无尽冰原地区的事务。"}
+{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_4102_threye", "tail_name": "凛视", "source_section": "档案资料一", "quote": "我们在与她同行的干员凛视那里见到了相近的源石技艺"}
+{"head": "char_2012_typhon", "type": "family_of", "tail": "char_4102_threye", "tail_name": "凛视", "source_section": "档案资料三", "quote": "提丰的诸多习惯显然是受了抚养人凛视的影响。", "notes": "抚养人"}
+{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_4102_threye", "tail_name": "艾尔启", "source_section": "晋升记录", "quote": "也向艾尔启寻求知识"}
+{"head": "char_2012_typhon", "type": "ally_of", "tail": "char_341_sntlla", "tail_name": "西蒙娜", "source_section": "语音", "quote": "西蒙娜确实更适合，她和我一样长期四处狩猎，我可以放心把你们交给她"}

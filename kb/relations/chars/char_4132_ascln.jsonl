@@ -1,9 +1,13 @@
-{"head": "char_4132_ascln", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "听从其指令"}
-{"head": "char_4132_ascln", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "notes": "效忠的殿下"}
-{"head": "char_4132_ascln", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "notes": "昔日导师，现为最终的敌人"}
-{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "暗中保护对象"}
-{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_144_red", "tail_name": "红", "notes": "同事，参与过反追踪特训"}
-{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "notes": "同事"}
-{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "notes": "前巴别塔同伴"}
-{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_113_cqbw", "tail_name": "W", "notes": "前巴别塔同伴"}
-{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "前巴别塔同伴"}
+{"head": "char_4132_ascln", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4132_ascln", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "阿斯卡纶，…作为S.W.E.E.P.负责人，为罗德岛负责反渗透工作。"}
+{"head": "char_4132_ascln", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "客观履历", "quote": "阿斯卡纶，巴别塔时期担任情报官"}
+{"head": "char_4132_ascln", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "S.W.E.E.P.存在的意义之一，就是替她的工作善后。"}
+{"head": "char_4132_ascln", "type": "subordinate_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "source_section": "档案资料二", "quote": "来到卡兹戴尔后，老师......特雷西斯教了我很多"}
+{"head": "char_4132_ascln", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料三", "quote": "虽然我和特蕾西娅都不愿她成为兵刃，但在战争中，她还是成了我们最不愿看到的样子。"}
+{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料二", "quote": "在罗德岛刚刚建立的那段日子里，几乎每天都有针对凯尔希和阿米娅的刺杀行动"}
+{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_144_red", "tail_name": "红", "source_section": "档案资料一", "quote": "现在纪录的保持者是红。她虽然没发现太有价值的情报，但却成功将一团尾巴毛塞进了…口袋"}
+{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "source_section": "档案资料一", "quote": "原来最高纪录的创造者是伊内丝，她跟踪了一个上午"}
+{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "source_section": "档案资料一", "quote": "但她的报告是赫德雷代写的，里面使用了大量过于浮夸的修辞"}
+{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_113_cqbw", "tail_name": "W", "source_section": "语音", "quote": "W，赫德雷，可露希尔......见证过巴别塔挣扎的人，如今仍然团结在罗德岛身边。"}
+{"head": "char_4132_ascln", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "W，赫德雷，可露希尔......见证过巴别塔挣扎的人，如今仍然团结在罗德岛身边。"}
+{"head": "char_4132_ascln", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "source_section": "语音", "quote": "我们和特雷西斯见面才是最后的落幕。未来？假设毫无意义。"}

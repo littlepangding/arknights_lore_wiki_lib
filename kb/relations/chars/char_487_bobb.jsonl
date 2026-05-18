@@ -1,2 +1,5 @@
-{"head": "char_487_bobb", "type": "identifies_as", "tail": "char_487_bobb", "tail_name": "埃利西奥", "notes": "本名"}
-{"head": "char_487_bobb", "type": "ally_of", "tail": "ent_8a7994", "tail_name": "铣痕", "notes": "在伦蒂尼姆期间曾有合作"}
+{"head": "char_487_bobb", "type": "identifies_as", "tail": "char_487_bobb", "tail_name": "埃利西奥", "source_section": "客观履历", "quote": "赤心医疗员工埃利西奥，作为组织代表前来罗德岛交流学习。", "notes": "本名"}
+{"head": "char_487_bobb", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现以“波卜”为代号，以罗德岛合作干员身份参与外勤任务", "notes": "合作干员"}
+{"head": "char_487_bobb", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚", "notes": "出身地"}
+{"head": "char_487_bobb", "type": "ally_of", "tail": "char_112_siege", "tail_name": "推进之王", "source_section": "档案资料二", "quote": "也许他申请前来罗德岛的确带有这样一层私人的动机，也许他想以某种方式表达对维娜的感谢", "notes": "曾受其教导并想表达感谢"}
+{"head": "char_487_bobb", "type": "ally_of", "tail": null, "tail_name": "铣痕", "source_section": "档案资料四", "quote": "我们已经找到了波卜在伦蒂尼姆期间与“铣痕”合作的记录", "ambiguous_candidates": ["ent_8a7994", "ent_8b26ca", "ent_decc31"], "notes": "在伦蒂尼姆期间的合作伙伴"}

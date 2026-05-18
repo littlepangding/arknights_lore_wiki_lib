@@ -1,5 +1,8 @@
-{"head": "char_210_stward", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "预备组教官"}
-{"head": "char_210_stward", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "notes": "行动预备组A4成员"}
-{"head": "char_210_stward", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔", "notes": "行动预备组A4成员"}
-{"head": "char_210_stward", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "notes": "行动预备组A4成员"}
-{"head": "char_210_stward", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "notes": "行动预备组A4成员"}
+{"head": "char_210_stward", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "遂获准加入罗德岛，现于罗德岛行动预备组A4小组任职。"}
+{"head": "char_210_stward", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_210_stward", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "语音", "quote": "炎熔小姐的战斗方式有些与众不同。"}
+{"head": "char_210_stward", "type": "ally_of", "tail": "char_208_melan", "tail_name": "玫兰莎", "source_section": "语音", "quote": "我希望您能更多关照玫兰莎小姐一些。她，总是一个人......"}
+{"head": "char_210_stward", "type": "ally_of", "tail": "char_211_adnach", "tail_name": "安德切尔", "source_section": "语音", "quote": "安德切尔，真是让人捉摸不透......"}
+{"head": "char_210_stward", "type": "ally_of", "tail": "char_212_ansel", "tail_name": "安赛尔", "source_section": "语音", "quote": "安赛尔，请确认伤者的情况，准备下一场战斗。"}
+{"head": "char_210_stward", "type": "ally_of", "tail": "char_209_ardign", "tail_name": "卡缇", "source_section": "语音", "quote": "卡缇，行动之前要多注意气氛。"}
+{"head": "char_210_stward", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "语音", "quote": "我的工作成果能让您满意就足够了。杜宾老师也会很高兴吧。", "notes": "尊称为老师"}

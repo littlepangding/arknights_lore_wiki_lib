@@ -1,2 +1,4 @@
-{"head": "char_388_mint", "type": "ally_of", "tail": "char_166_skfire", "tail_name": "天火", "notes": "学姐，由其介绍加入罗德岛"}
-{"head": "char_388_mint", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "notes": "地质学研究交流对象"}
+{"head": "char_388_mint", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_388_mint", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于罗德岛接受治疗，同时为罗德岛提供源石理论研究及环境地质评测等相关服务。"}
+{"head": "char_388_mint", "type": "ally_of", "tail": "char_166_skfire", "tail_name": "天火", "source_section": "客观履历", "quote": "经干员天火介绍与罗德岛接洽。"}
+{"head": "char_388_mint", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "source_section": "语音", "quote": "今天和艾雅法拉小姐聊天又获得了新的灵感，她对于地质环境真的很有研究！"}

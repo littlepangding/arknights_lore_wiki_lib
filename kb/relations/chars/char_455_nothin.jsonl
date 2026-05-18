@@ -1,3 +1,6 @@
-{"head": "char_455_nothin", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "救命恩人，引荐人"}
-{"head": "char_455_nothin", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝"}
-{"head": "char_455_nothin", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "商业助手"}
+{"head": "char_455_nothin", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_455_nothin", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经协商明确双方需求后，前来罗德岛求职。"}
+{"head": "char_455_nothin", "type": "ally_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "语音", "quote": "炎熔恩人？啊，我叫她恩人，是因为她救过我……", "notes": "救命恩人，也是其入职引荐人"}
+{"head": "char_455_nothin", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "成为了可露希尔小姐在舰内商业活动方面的得力助手之一。", "notes": "舰内商业活动助手"}
+{"head": "char_455_nothin", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "source_section": "档案资料四", "quote": "炎熔和克洛丝却都在一定程度上信赖乌有先生的能力。"}
+{"head": "char_455_nothin", "type": "ally_of", "tail": "char_2015_dusk", "tail_name": "夕", "source_section": "语音", "quote": "夕、夕小姐……我隐约好像在她的画梦之中窥见过自己凄惨的未来。", "notes": "曾在其画中幻境有过交集"}

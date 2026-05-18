@@ -1,7 +1,10 @@
-{"head": "char_4195_radian", "type": "ally_of", "tail": "ent_90a323", "tail_name": "特蕾西娅"}
-{"head": "char_4195_radian", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist"}
-{"head": "char_4195_radian", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌"}
-{"head": "char_4195_radian", "type": "ally_of", "tail": "char_615_acspec", "tail_name": "Misery"}
-{"head": "char_4195_radian", "type": "ally_of", "tail": "char_4204_mantra", "tail_name": "Mantra"}
-{"head": "char_4195_radian", "type": "ally_of", "tail": "char_391_rosmon", "tail_name": "迷迭香"}
-{"head": "char_4195_radian", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
+{"head": "char_4195_radian", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_4195_radian", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "电弧，罗德岛精英干员。"}
+{"head": "char_4195_radian", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "客观履历", "quote": "曾为巴别塔提供通讯支援，主导罗德岛早期的通讯系统建设……"}
+{"head": "char_4195_radian", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料一", "quote": "干员电弧于卡兹戴尔受到特蕾西娅的影响加入巴别塔，成为通讯支援人员……"}
+{"head": "char_4195_radian", "type": "ally_of", "tail": "char_610_acfend", "tail_name": "Mechanist", "source_section": "档案资料二", "quote": "在Mechanist第三次提出非常规能源小型机器擂台赛这个想法时……"}
+{"head": "char_4195_radian", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "档案资料二", "quote": "在Mechanist第三次提出非常规能源小型机器擂台赛这个想法时，煌立刻选择了加入……"}
+{"head": "char_4195_radian", "type": "ally_of", "tail": "char_615_acspec", "tail_name": "Misery", "source_section": "档案资料二", "quote": "煌立刻选择了加入，Misery在一旁沉思许久，看向酒瓶然后看向地面……"}
+{"head": "char_4195_radian", "type": "ally_of", "tail": "char_4204_mantra", "tail_name": "Mantra", "source_section": "档案资料二", "quote": "她甚至能空出来一只手给炉子上的烤肉翻面，然后夹进Mantra的盘子里。"}
+{"head": "char_4195_radian", "type": "ally_of", "tail": "char_391_rosmon", "tail_name": "迷迭香", "source_section": "语音", "quote": "那时，我经常抱着她入睡，也因此被那两只羽兽“啄”伤过。"}
+{"head": "char_4195_radian", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "根据阿米娅的授权口令，接下来我会直接听从你的指挥，博士。"}

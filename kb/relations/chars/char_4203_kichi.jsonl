@@ -1,1 +1,3 @@
-{"head": "char_4203_kichi", "type": "ally_of", "tail": "char_491_humus", "tail_name": "休谟斯"}
+{"head": "char_4203_kichi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为狙击干员为罗德岛提供服务。"}
+{"head": "char_4203_kichi", "type": "ally_of", "tail": "char_491_humus", "tail_name": "休谟斯", "source_section": "档案资料二", "quote": "吉星和休谟斯正蹲在一个铁皮盒子前面，茫然地看向她。", "notes": "共同制作小钢珠机"}
+{"head": "char_4203_kichi", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料二", "quote": "这件事最后以可露希尔帮那台朴素的小钢珠机重新编程联网……作为收场。", "notes": "监管并改装其游戏机"}

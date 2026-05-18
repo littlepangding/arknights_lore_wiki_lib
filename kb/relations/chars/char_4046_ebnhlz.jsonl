@@ -1,4 +1,6 @@
-{"head": "char_4046_ebnhlz", "type": "family_of", "tail": "ent_c6ac39", "tail_name": "巫王", "notes": "远亲"}
-{"head": "char_4046_ebnhlz", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "介绍其加入罗德岛"}
-{"head": "char_4046_ebnhlz", "type": "ally_of", "tail": "char_4047_pianst", "tail_name": "车尔尼", "notes": "同事，曾提供研究手稿"}
-{"head": "char_4046_ebnhlz", "type": "ally_of", "tail": "ent_267a34", "tail_name": "白垩", "notes": "曾共同经历维谢海姆事件"}
+{"head": "char_4046_ebnhlz", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经考核后，作为外勤干员加入罗德岛。"}
+{"head": "char_4046_ebnhlz", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_4046_ebnhlz", "type": "family_of", "tail": "ent_c6ac39", "tail_name": "巫王", "source_section": "档案资料三", "quote": "黑键的父母就因为和巫王遥远的血亲关系死于那一时期。", "notes": "远亲"}
+{"head": "char_4046_ebnhlz", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "客观履历", "quote": "经干员芙蓉介绍来罗德岛治疗"}
+{"head": "char_4046_ebnhlz", "type": "ally_of", "tail": "char_4047_pianst", "tail_name": "车尔尼", "source_section": "档案资料三", "quote": "经黑键介绍，我们从干员车尔尼手中获得了一些研究手稿的复印件。"}
+{"head": "char_4046_ebnhlz", "type": "ally_of", "tail": "ent_267a34", "tail_name": "白垩", "source_section": "晋升记录", "quote": "会不会有一天，……我也变得像白垩那样，在刺耳的旋律中彻底失去我自己。", "notes": "维谢海姆事件中的挚友"}

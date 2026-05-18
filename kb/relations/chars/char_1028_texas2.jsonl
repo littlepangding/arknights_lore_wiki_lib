@@ -1,12 +1,10 @@
-{"head": "char_1028_texas2", "type": "identifies_as", "tail": "char_102_texas", "tail_name": "德克萨斯", "notes": "同一人物的另一代号"}
-{"head": "char_1028_texas2", "type": "subordinate_of", "tail": "ent_f207a2", "tail_name": "大帝", "notes": "企鹅物流老板"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "notes": "企鹅物流队友"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "notes": "企鹅物流队友"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_201_moeshd", "tail_name": "可颂", "notes": "企鹅物流队友"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_427_vigil", "tail_name": "伺夜", "notes": "行动盟友，新沃尔西尼建立者"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_4065_judge", "tail_name": "斥罪", "notes": "行动盟友"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_140_whitew", "tail_name": "拉普兰德", "notes": "宿命相关的旧识"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "ent_81e4a0", "tail_name": "乔万娜", "notes": "哥伦比亚时期的关联者"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_325_bison", "tail_name": "拜松", "notes": "跨国物流渠道合作伙伴"}
-{"head": "char_1028_texas2", "type": "ally_of", "tail": "ent_4d1a87", "tail_name": "扎罗", "notes": "曾与其进行交易的狼之主"}
-{"head": "char_1028_texas2", "type": "rival_of", "tail": "ent_0def7d", "tail_name": "西西里夫人", "notes": "反对其对叙拉古的统治理念"}
+{"head": "char_1028_texas2", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_427_vigil", "tail_name": "伺夜", "source_section": "档案资料一", "quote": "当德克萨斯带着后来成为伺夜与斥罪的两人踏入罗德岛时，许多人都是震惊的。"}
+{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_4065_judge", "tail_name": "斥罪", "source_section": "档案资料一", "quote": "当德克萨斯带着后来成为伺夜与斥罪的两人踏入罗德岛时，许多人都是震惊的。"}
+{"head": "char_1028_texas2", "type": "ally_of", "tail": "ent_81e4a0", "tail_name": "乔万娜", "source_section": "档案资料二", "quote": "当她不得不面对乔万娜时，她在感到怀念的同时，心生愧疚。", "notes": "哥伦比亚时期的旧识"}
+{"head": "char_1028_texas2", "type": "rival_of", "tail": "char_140_whitew", "tail_name": "拉普兰德", "source_section": "语音", "quote": "我在叙拉古见过拉普兰德。……至于我们之间的胜负，并不重要。"}
+{"head": "char_1028_texas2", "type": "subordinate_of", "tail": "ent_f207a2", "tail_name": "大帝", "source_section": "晋升记录", "quote": "“我还以为老板你会说一些特别不着调的理由，没想到这么正经。”", "notes": "企鹅物流老板"}
+{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_101_sora", "tail_name": "空", "source_section": "语音", "quote": "我收到了空新寄来的CD，是和以前不同的风格，很能让人放松。"}
+{"head": "char_1028_texas2", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "语音", "quote": "别担心，快递业务能天使她们会继续受理"}
+{"head": "char_1028_texas2", "type": "family_of", "tail": "ent_05a394", "tail_name": "爷爷", "source_section": "语音", "quote": "我在哥伦比亚出生，但爷爷希望我成为一名合格的家族成员，所以送我到叙拉古接受训练。", "notes": "祖父"}
+{"head": "char_1028_texas2", "type": "rival_of", "tail": "ent_0def7d", "tail_name": "西西里夫人", "source_section": "语音", "quote": "我选择面对西西里夫人，只是因为......她自以为可以驯化所有人，我很讨厌这一点。"}

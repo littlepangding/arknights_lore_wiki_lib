@@ -1,4 +1,6 @@
-{"head": "char_4027_heyak", "type": "subordinate_of", "tail": "ent_28a989", "tail_name": "克丽斯腾", "notes": "曾协助其执行计划"}
-{"head": "char_4027_heyak", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "引荐人及工作协作对象"}
-{"head": "char_4027_heyak", "type": "ally_of", "tail": "char_249_mlyss", "tail_name": "缪尔赛思", "notes": "同僚及友人"}
-{"head": "char_4027_heyak", "type": "rival_of", "tail": "char_4151_tinman", "tail_name": "锡人", "notes": "曾受其束缚并最终脱离其掌控"}
+{"head": "char_4027_heyak", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在凯尔希医生与博士的引荐下加入罗德岛。", "notes": "高级顾问"}
+{"head": "char_4027_heyak", "type": "member_of", "tail": "ent_0e1a25", "tail_name": "莱茵生命", "source_section": "语音", "quote": "我此行不代表梅兰德基金会，也不代表莱茵生命，单纯是霍尔海雅个人想要与罗德岛有进一步的接触……", "notes": "曾参与其计划"}
+{"head": "char_4027_heyak", "type": "subordinate_of", "tail": "ent_28a989", "tail_name": "克丽斯腾", "source_section": "档案资料四", "quote": "她将我引入她的计划，而在计划接近完成时，她随意地将那具……维生舱？是这么叫的吗？"}
+{"head": "char_4027_heyak", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "这件事我和凯尔希都有数。她的立场比你们所有人设想的都要复杂，在工作层面公事公办即可。"}
+{"head": "char_4027_heyak", "type": "ally_of", "tail": "char_249_mlyss", "tail_name": "缪尔赛思", "source_section": "晋升记录", "quote": "这个女人，别说面对你，就算是面对那个凯尔希，她也总是表现得很刻薄……就给你分享一些独家情报吧。"}
+{"head": "char_4027_heyak", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}

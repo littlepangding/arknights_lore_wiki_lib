@@ -1,3 +1,4 @@
-{"head": "char_173_slchan", "type": "family_of", "tail": "char_172_svrash", "tail_name": "银灰", "notes": "兄长"}
-{"head": "char_173_slchan", "type": "family_of", "tail": "char_174_slbell", "tail_name": "初雪", "notes": "姐姐"}
-{"head": "char_173_slchan", "type": "ally_of", "tail": "char_199_yak", "tail_name": "角峰", "notes": "受银灰指派的保护者"}
+{"head": "char_173_slchan", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "崖心，谢拉格出身，现罗德岛干员。"}
+{"head": "char_173_slchan", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "客观履历", "quote": "崖心，谢拉格出身，现罗德岛干员。"}
+{"head": "char_173_slchan", "type": "family_of", "tail": "char_174_slbell", "tail_name": "初雪", "source_section": "档案资料四", "quote": "希瓦艾什一家人过去的和谐随着初雪当上圣女而终结……", "notes": "姐姐"}
+{"head": "char_173_slchan", "type": "family_of", "tail": "char_172_svrash", "tail_name": "银灰", "source_section": "档案资料四", "quote": "……银灰无法坦率对待崖心……", "notes": "兄长"}

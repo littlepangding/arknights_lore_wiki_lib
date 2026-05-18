@@ -1,3 +1,6 @@
-{"head": "char_4036_forcer", "type": "identifies_as", "tail": "char_4036_forcer", "tail_name": "艾泽尔·帕斯托莱", "notes": "本名"}
-{"head": "char_4036_forcer", "type": "subordinate_of", "tail": "char_279_excu", "tail_name": "送葬人", "notes": "前辈、引荐人"}
-{"head": "char_4036_forcer", "type": "ally_of", "tail": "ent_660ffb", "tail_name": "塞茜莉亚", "notes": "旅伴、监护人"}
+{"head": "char_4036_forcer", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经由干员送葬人引荐……现作为特种干员为罗德岛提供协助。"}
+{"head": "char_4036_forcer", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_4036_forcer", "type": "identifies_as", "tail": "char_4036_forcer", "tail_name": "艾泽尔·帕斯托莱", "source_section": "档案资料一", "quote": "干员见行者，本名艾泽尔·帕斯托莱……", "notes": "本名"}
+{"head": "char_4036_forcer", "type": "ally_of", "tail": "char_279_excu", "tail_name": "送葬人", "source_section": "客观履历", "quote": "经由干员送葬人引荐……现作为特种干员为罗德岛提供协助。", "notes": "同事、引荐人"}
+{"head": "char_4036_forcer", "type": "subordinate_of", "tail": "char_279_excu", "tail_name": "送葬人", "source_section": "语音", "quote": "只是没有想到，送葬人前辈会推荐我到这里来......", "notes": "前辈"}
+{"head": "char_4036_forcer", "type": "ally_of", "tail": "ent_660ffb", "tail_name": "塞茜莉亚", "source_section": "档案资料三", "quote": "与他一起登舰的还有一位名叫塞茜莉亚的萨科塔女孩。……见行者也会一路随行。", "notes": "护送对象及旅伴"}

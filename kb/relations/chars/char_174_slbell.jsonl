@@ -1,2 +1,4 @@
-{"head": "char_174_slbell", "type": "family_of", "tail": "char_172_svrash", "tail_name": "银灰", "notes": "长兄"}
-{"head": "char_174_slbell", "type": "family_of", "tail": "char_173_slchan", "tail_name": "恩希亚", "notes": "妹妹"}
+{"head": "char_174_slbell", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现通过保密途径来到罗德岛，具体担任事务与驻留时间不便公开。"}
+{"head": "char_174_slbell", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_174_slbell", "type": "family_of", "tail": "char_172_svrash", "tail_name": "银灰", "source_section": "档案资料一", "quote": "即使是她的哥哥，谢拉格名义上的最高长官银灰，在公开场合见到她时也必须合掌行礼。", "notes": "哥哥"}
+{"head": "char_174_slbell", "type": "family_of", "tail": "char_173_slchan", "tail_name": "恩希亚", "source_section": "语音", "quote": "你看，恩希亚就在罗德岛，身为姐姐在新年时探望自己的妹妹，这是天经地义的一件事情", "notes": "妹妹"}

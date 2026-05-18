@@ -1,7 +1,10 @@
-{"head": "char_4228_closur", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅"}
-{"head": "char_4228_closur", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_4228_closur", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳"}
-{"head": "char_4228_closur", "type": "ally_of", "tail": "char_4010_etlchi", "tail_name": "隐德来希"}
-{"head": "char_4228_closur", "type": "rival_of", "tail": "ent_73cd1b", "tail_name": "杜卡雷"}
-{"head": "char_4228_closur", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_4228_closur", "type": "ally_of", "tail": "char_285_medic2", "tail_name": "Lancet-2"}
+{"head": "char_4228_closur", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "可露希尔，罗德岛总工程师，采购部负责人，兼管其他多个部门的事务。"}
+{"head": "char_4228_closur", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "档案资料二", "quote": "强烈的好奇心促使她追随巴别塔、特蕾西娅乃至博士的脚步……"}
+{"head": "char_4228_closur", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_4228_closur", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料二", "quote": "凯尔希不在的时间里，可露希尔还需要额外对罗德岛各部门……重要决策做最终判断。"}
+{"head": "char_4228_closur", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "语音", "quote": "特蕾西娅殿下把我从阁楼里抓出来的时候，没人能想到……沦为全年无休的工程师"}
+{"head": "char_4228_closur", "type": "ally_of", "tail": "char_171_bldsk", "tail_name": "华法琳", "source_section": "档案资料四", "quote": "她会明确地报出自己不讨厌的血魔（华法琳）……", "notes": "医疗部同事"}
+{"head": "char_4228_closur", "type": "ally_of", "tail": "char_4010_etlchi", "tail_name": "隐德来希", "source_section": "档案资料四", "quote": "不怎么讨厌的血魔（隐德来希）……"}
+{"head": "char_4228_closur", "type": "rival_of", "tail": null, "tail_name": "杜卡雷", "source_section": "档案资料四", "quote": "讨厌的血魔（杜卡雷）……", "ambiguous_candidates": ["ent_73cd1b", "ent_c76c0a"]}
+{"head": "char_4228_closur", "type": "creator_of", "tail": "char_285_medic2", "tail_name": "Lancet-2", "source_section": "语音", "quote": "还是让Lancet-2叫我“可爱的可露希尔姐姐”更有趣。"}
+{"head": "char_4228_closur", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "可阿米娅呢，那么多事憋在心里，还总是逼自己成熟……"}

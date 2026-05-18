@@ -1,5 +1,3 @@
-{"head": "char_1030_noirc2", "type": "identifies_as", "tail": "char_500_noirc", "tail_name": "黑角", "notes": "换上东国新装备后的姿态，本质为同一人"}
-{"head": "char_1030_noirc2", "type": "ally_of", "tail": "char_502_nblade", "tail_name": "夜刀", "notes": "资深作战搭档，曾一同返回东国旧地休假"}
-{"head": "char_1030_noirc2", "type": "ally_of", "tail": "ent_2bdcef", "tail_name": "艾露猫", "notes": "将其介绍入职罗德岛的推荐人，并负责日常关照"}
-{"head": "char_1030_noirc2", "type": "ally_of", "tail": "ent_a17c66", "tail_name": "学者猫", "notes": "常被其纠缠并请教关于泰拉世界的知识"}
-{"head": "char_1030_noirc2", "type": "ally_of", "tail": "ent_cfb819", "tail_name": "工匠猫", "notes": "常被其拖去协助获取各类新材料"}
+{"head": "char_1030_noirc2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员语音", "quote": "看来俺已经完全习惯罗德岛的生活了，俺永远相信罗德岛的大家。"}
+{"head": "char_1030_noirc2", "type": "ally_of", "tail": "char_502_nblade", "tail_name": "夜刀", "source_section": "档案资料二", "quote": "黑角和夜刀在东国执行任务期间遭遇的意外很多干员都有所耳闻"}
+{"head": "char_1030_noirc2", "type": "ally_of", "tail": "ent_2bdcef", "tail_name": "艾露猫", "source_section": "档案资料四", "quote": "作为将艾露猫们介绍上岛的推荐人，黑角也不得不对艾露猫们多加关注。"}

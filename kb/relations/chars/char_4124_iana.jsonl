@@ -1,3 +1,4 @@
-{"head": "char_4124_iana", "type": "identifies_as", "tail": "char_4124_iana", "tail_name": "妮科·梅捷", "notes": "本名"}
-{"head": "char_4124_iana", "type": "ally_of", "tail": "char_4125_rdoc", "tail_name": "医生", "notes": "彩虹小队成员"}
-{"head": "char_4124_iana", "type": "ally_of", "tail": "char_457_blitz", "tail_name": "闪击", "notes": "彩虹小队成员"}
+{"head": "char_4124_iana", "type": "identifies_as", "tail": "char_4124_iana", "tail_name": "妮科·梅捷", "source_section": "档案资料一", "quote": "干员妮科·梅捷，代号双月，彩虹小队成员……", "notes": "真名"}
+{"head": "char_4124_iana", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "在事件结束后登记在罗德岛合作人员的名单里。"}
+{"head": "char_4124_iana", "type": "ally_of", "tail": "char_4125_rdoc", "tail_name": "医生", "source_section": "档案资料二", "quote": "其他几人大多有各自聚焦的领域，例如矿石病问题之于医生……", "notes": "彩虹小队成员"}
+{"head": "char_4124_iana", "type": "ally_of", "tail": "char_457_blitz", "tail_name": "闪击", "source_section": "档案资料二", "quote": "其他几人大多有各自聚焦的领域，例如……或是语言之于闪击……", "notes": "彩虹小队成员"}

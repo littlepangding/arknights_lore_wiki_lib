@@ -1,5 +1,5 @@
-{"head": "char_179_cgbird", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "notes": "使徒成员，曾将其救出"}
-{"head": "char_179_cgbird", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "临光", "notes": "使徒成员"}
-{"head": "char_179_cgbird", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_179_cgbird", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_179_cgbird", "type": "identifies_as", "tail": "char_179_cgbird", "tail_name": "丽兹", "notes": "本名"}
+{"head": "char_179_cgbird", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料三", "quote": "凯尔希医生也依然同意了闪灵的意见，将夜莺编入现有干员编制，允许她为罗德岛服务。"}
+{"head": "char_179_cgbird", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_179_cgbird", "type": "ally_of", "tail": "char_147_shining", "tail_name": "闪灵", "source_section": "档案资料二", "quote": "与“使徒”的另两位成员，闪灵与临光共同抵达罗德岛时", "notes": "同为“使徒”成员"}
+{"head": "char_179_cgbird", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "临光", "source_section": "档案资料二", "quote": "与“使徒”的另两位成员，闪灵与临光共同抵达罗德岛时", "notes": "同为“使徒”成员"}
+{"head": "char_179_cgbird", "type": "identifies_as", "tail": "char_179_cgbird", "tail_name": "丽兹", "source_section": "语音", "quote": "丽兹，这是我真正的名字。", "notes": "本名"}

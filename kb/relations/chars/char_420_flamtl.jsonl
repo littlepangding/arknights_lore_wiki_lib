@@ -1,6 +1,10 @@
-{"head": "char_420_flamtl", "type": "identifies_as", "tail": "char_420_flamtl", "tail_name": "索娜", "notes": "本名"}
-{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_431_ashlok", "tail_name": "灰毫", "notes": "红松骑士团同伴"}
-{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_496_wildmn", "tail_name": "野鬃", "notes": "红松骑士团同伴"}
-{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_430_fartth", "tail_name": "远牙", "notes": "红松骑士团同伴"}
-{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "临光", "notes": "并肩而战的同伴"}
-{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_423_blemsh", "tail_name": "玛莉娅", "notes": "并肩而战的同伴"}
+{"head": "char_420_flamtl", "type": "identifies_as", "tail": "char_420_flamtl", "tail_name": "索娜", "source_section": "档案资料一", "quote": "熟悉她的人，都直呼其名“索娜”。", "notes": "本名"}
+{"head": "char_420_flamtl", "type": "origin_from", "tail": "ent_680419", "tail_name": "卡西米尔", "source_section": "基础档案", "quote": "【出身地】卡西米尔"}
+{"head": "char_420_flamtl", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "于卡西米尔合作期间与罗德岛接触，并主动寻求罗德岛的治疗。"}
+{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_431_ashlok", "tail_name": "灰毫", "source_section": "晋升记录", "quote": "小灰无疑最信任她。", "notes": "红松骑士团成员，格蕾纳蒂"}
+{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_430_fartth", "tail_name": "远牙", "source_section": "晋升记录", "quote": "远牙也会沉默地跟随她。", "notes": "红松骑士团成员，查丝汀娜"}
+{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_496_wildmn", "tail_name": "野鬃", "source_section": "晋升记录", "quote": "野鬃则一如既往地希望她给出一个冲锋的方向。", "notes": "红松骑士团成员，艾沃娜"}
+{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "临光", "source_section": "档案资料三", "quote": "“索娜是一名真正的骑士，我很庆幸，如今的卡西米尔，我还能遇见这样的同伴。”", "notes": "玛格丽特·临光"}
+{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_423_blemsh", "tail_name": "玛莉娅", "source_section": "语音", "quote": "在遇到小灰之前……查丝汀娜，艾沃娜，玛莉娅，还有耀骑士……我愿意与她们并肩而战", "notes": "临光之妹，瑕光"}
+{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "听砾小姐和阿米娅小姐说，您在特锦赛期间与无胄盟斗智斗勇？"}
+{"head": "char_420_flamtl", "type": "ally_of", "tail": "char_237_gravel", "tail_name": "砾", "source_section": "语音", "quote": "听砾小姐和阿米娅小姐说，您在特锦赛期间与无胄盟斗智斗勇？"}

@@ -1,3 +1,4 @@
-{"head": "char_240_wyvern", "type": "subordinate_of", "tail": "char_107_liskam", "tail_name": "雷蛇", "notes": "黑钢的前辈"}
-{"head": "char_240_wyvern", "type": "subordinate_of", "tail": "char_106_franka", "tail_name": "芙兰卡", "notes": "黑钢的前辈"}
-{"head": "char_240_wyvern", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "负责其训练的教官"}
+{"head": "char_240_wyvern", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "虽然加入黑钢也没有经过很长时间，但因为其努力认真的态度而破格成为派往罗德岛的干员之一。", "notes": "交流项目干员"}
+{"head": "char_240_wyvern", "type": "ally_of", "tail": "char_107_liskam", "tail_name": "雷蛇", "source_section": "档案资料一", "quote": "虽然身高比雷蛇与芙兰卡都要高不少，不过经常会看到她对两人唯唯诺诺的光景。", "notes": "黑钢前辈"}
+{"head": "char_240_wyvern", "type": "ally_of", "tail": "char_106_franka", "tail_name": "芙兰卡", "source_section": "档案资料一", "quote": "虽然身高比雷蛇与芙兰卡都要高不少，不过经常会看到她对两人唯唯诺诺的光景。", "notes": "黑钢前辈"}
+{"head": "char_240_wyvern", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "语音", "quote": "杜宾教官太残忍了！为什么只有我要面对活生生的源石蜗牛呢！", "notes": "受训干员与教官"}

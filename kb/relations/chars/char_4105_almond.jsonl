@@ -1,4 +1,6 @@
-{"head": "char_4105_almond", "type": "ally_of", "tail": "char_235_jesica", "tail_name": "杰西卡", "notes": "好友"}
-{"head": "char_4105_almond", "type": "ally_of", "tail": "char_106_franka", "tail_name": "芙兰卡"}
-{"head": "char_4105_almond", "type": "ally_of", "tail": "char_107_liskam", "tail_name": "雷蛇"}
-{"head": "char_4105_almond", "type": "identifies_as", "tail": "char_4105_almond", "tail_name": "罗拉·阿里亚斯", "notes": "本名"}
+{"head": "char_4105_almond", "type": "identifies_as", "tail": "char_4105_almond", "tail_name": "罗拉·阿里亚斯", "source_section": "客观履历", "quote": "罗拉·阿里亚斯，黑钢国际工程专家，年纪轻轻就具备了不俗的技术实力…", "notes": "本名"}
+{"head": "char_4105_almond", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "罗拉主动申请作为派遣干员前往罗德岛。现以特别技术顾问的身份与工程部合作…", "notes": "派遣干员"}
+{"head": "char_4105_almond", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_4105_almond", "type": "ally_of", "tail": "char_235_jesica", "tail_name": "杰西卡", "source_section": "档案资料三", "quote": "在黑钢同事中，罗拉最放心不下的就是杰西卡。", "notes": "好友"}
+{"head": "char_4105_almond", "type": "subordinate_of", "tail": "char_107_liskam", "tail_name": "雷蛇", "source_section": "档案资料三", "quote": "【黑钢国际·行动记录】…操作权限：雷蛇", "notes": "黑钢前辈"}
+{"head": "char_4105_almond", "type": "ally_of", "tail": "char_106_franka", "tail_name": "芙兰卡", "source_section": "语音", "quote": "芙兰卡想逗我喝一大杯，但我只喝了这——么一点点！", "notes": "同事"}

@@ -1,1 +1,3 @@
-{"head": "char_4019_ncdeer", "type": "ally_of", "tail": "char_117_myrrh", "tail_name": "末药", "notes": "在药理与草药制作方面互相交流学习"}
+{"head": "char_4019_ncdeer", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4019_ncdeer", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经其他干员介绍，来到罗德岛交流学习，近期将与罗德岛同行。"}
+{"head": "char_4019_ncdeer", "type": "ally_of", "tail": "char_117_myrrh", "tail_name": "末药", "source_section": "语音", "quote": "这种草药丸......很不错，末药小姐结合了药材的特性做了特殊的加工处理......稍后我会找末药小姐学习一下。", "notes": "研制草药丸的学习交流对象"}

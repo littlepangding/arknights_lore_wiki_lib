@@ -1,2 +1,3 @@
-{"head": "char_475_akafyu", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "notes": "常共度休息时间的同伴"}
-{"head": "char_475_akafyu", "type": "rival_of", "tail": "char_118_yuki", "tail_name": "白雪", "notes": "因主上安全对其高度防备"}
+{"head": "char_475_akafyu", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "要适应罗德岛的作战风格，仍需一段时间磨合。"}
+{"head": "char_475_akafyu", "type": "ally_of", "tail": "char_337_utage", "tail_name": "宴", "source_section": "档案资料二", "quote": "她会大笑着夸赞宴新做的指甲形状新潮……", "notes": "同为东国干员"}
+{"head": "char_475_akafyu", "type": "rival_of", "tail": "char_118_yuki", "tail_name": "白雪", "source_section": "档案资料四", "quote": "应尽量避免赤冬与干员白雪单独见面。", "notes": "政治立场对立"}

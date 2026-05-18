@@ -1,3 +1,7 @@
-{"head": "char_308_swire", "type": "rival_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "竞争对手"}
-{"head": "char_308_swire", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "notes": "近卫局同事"}
-{"head": "char_308_swire", "type": "ally_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "教官工作伙伴"}
+{"head": "char_308_swire", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "客观履历", "quote": "诗怀雅，龙门近卫局高级警司。"}
+{"head": "char_308_swire", "type": "rival_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "语音", "quote": "讨厌的陈，在不在这里？在近卫局的时候，一旦在过道上碰见她，就会被她恶狠狠地盯着"}
+{"head": "char_308_swire", "type": "ally_of", "tail": "char_136_hsguma", "tail_name": "星熊", "source_section": "档案资料四", "quote": "——龙门近卫局督察星熊的口述"}
+{"head": "char_308_swire", "type": "subordinate_of", "tail": "ent_8a3069", "tail_name": "魏彦吾", "source_section": "档案资料四", "quote": "营救是由魏长官和人质的祖父联手策划的"}
+{"head": "char_308_swire", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "档案资料二", "quote": "而她家族在维多利亚的产业，比在龙门的还要大！", "notes": "家族背景"}
+{"head": "char_308_swire", "type": "ally_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "语音", "quote": "教官办公室的布局，可以调整一下吧？……虽然杜宾说她无所谓"}
+{"head": "char_308_swire", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "语音", "quote": "龙门高级警司诗怀雅，现在，作为训练顾问，受聘于罗德岛。"}

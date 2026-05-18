@@ -1,0 +1,4 @@
+{"head": "char_606_csuppo", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "基础档案", "quote": "【组织】罗德岛"}
+{"head": "char_606_csuppo", "type": "ally_of", "tail": "char_601_cguard", "tail_name": "预备干员-近卫", "source_section": "语音", "quote": "虽然我是辅助，但我也想保护大家……所以，请让我和近卫他们一起战斗吧。"}
+{"head": "char_606_csuppo", "type": "ally_of", "tail": null, "tail_name": "预备干员-重装", "source_section": "语音", "quote": "即使是……重装的前辈，也要小心……", "ambiguous_candidates": ["char_514_rdfend", "char_602_cdfend"]}
+{"head": "char_606_csuppo", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "凯尔希医生曾经夸奖过我……她说，我很有潜力。"}

@@ -1,1 +1,4 @@
-{"head": "char_509_acast", "type": "ally_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "notes": "待她如亲友"}
+{"head": "char_509_acast", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_509_acast", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "术髓，罗德岛精英术师干员，擅长引导、解析、控制源石技艺。", "notes": "精英术师"}
+{"head": "char_509_acast", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "档案资料一", "quote": "她在从前的萨卡兹雇佣兵同伴的推荐下加入巴别塔"}
+{"head": "char_509_acast", "type": "ally_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料一", "quote": "在加入巴别塔的这几年中，特蕾西娅像亲友一般待她"}

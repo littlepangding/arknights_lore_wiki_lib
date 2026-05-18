@@ -1,5 +1,9 @@
-{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_225_haak", "tail_name": "阿", "notes": "事务所成员"}
-{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_226_hmau", "tail_name": "吽", "notes": "事务所成员"}
-{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "notes": "事务所成员"}
-{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_272_strong", "tail_name": "孑", "notes": "龙门摊贩，熟识"}
-{"head": "char_322_lmlee", "type": "ally_of", "tail": "ent_7b7416", "tail_name": "鼠王", "notes": "从其处得知罗德岛"}
+{"head": "char_322_lmlee", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_322_lmlee", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "干员招聘文本", "quote": "龙门私家侦探老鲤，不管遇到什么样的麻烦或困难，都尽可以请求他的帮助。"}
+{"head": "char_322_lmlee", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在罗德岛于龙门发展业务的过程中与罗德岛相识，随后建立合作关系。"}
+{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_225_haak", "tail_name": "阿", "source_section": "语音", "quote": "有槐琥和吽管着阿那小子，真是省心多了。", "notes": "事务所成员"}
+{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_226_hmau", "tail_name": "吽", "source_section": "语音", "quote": "有槐琥和吽管着阿那小子，真是省心多了。", "notes": "事务所成员"}
+{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_243_waaifu", "tail_name": "槐琥", "source_section": "语音", "quote": "有槐琥和吽管着阿那小子，真是省心多了。", "notes": "事务所成员"}
+{"head": "char_322_lmlee", "type": "ally_of", "tail": "char_272_strong", "tail_name": "孑", "source_section": "档案资料三", "quote": "直到老鲤发现孑的鳞丸铺连续三天没有出摊，忧心如焚地打听孑的下落时……"}
+{"head": "char_322_lmlee", "type": "ally_of", "tail": "ent_7b7416", "tail_name": "鼠王", "source_section": "档案资料三", "quote": "忧心如焚地打听孑的下落时，在鼠王那里，老鲤才第一次听到了罗德岛这个名字。"}
+{"head": "char_322_lmlee", "type": "ally_of", "tail": "ent_a30c81", "tail_name": "老董", "source_section": "语音", "quote": "老董把他的手艺，还有他那套人情义理都教给那小子了"}

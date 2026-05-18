@@ -1,1 +1,3 @@
-{"head": "char_115_headbr", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "notes": "重要的同伴，真理的言论对其有抑制作用"}
+{"head": "char_115_headbr", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛先锋干员凛冬，将凭借力量为小队取得开局的优势。"}
+{"head": "char_115_headbr", "type": "origin_from", "tail": "ent_bde9bf", "tail_name": "乌萨斯", "source_section": "基础档案", "quote": "【出身地】乌萨斯"}
+{"head": "char_115_headbr", "type": "ally_of", "tail": "char_195_glassb", "tail_name": "真理", "source_section": "档案资料一", "quote": "目前可以判断的是，干员真理的言论将对凛冬起到一定抑制作用。"}

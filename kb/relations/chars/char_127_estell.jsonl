@@ -1,2 +1,3 @@
-{"head": "char_127_estell", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "notes": "同族，曾给予鼓励"}
-{"head": "char_127_estell", "type": "ally_of", "tail": "char_411_tomimi", "tail_name": "特米米", "notes": "曾给予鼓励"}
+{"head": "char_127_estell", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "获准正式加入罗德岛。现作为近卫人员于罗德岛小队任职。"}
+{"head": "char_127_estell", "type": "ally_of", "tail": "char_187_ccheal", "tail_name": "嘉维尔", "source_section": "语音", "quote": "嘉维尔和特米米也这么说过，真的吗？", "notes": "同伴与朋友"}
+{"head": "char_127_estell", "type": "ally_of", "tail": "char_411_tomimi", "tail_name": "特米米", "source_section": "语音", "quote": "嘉维尔和特米米也这么说过，真的吗？", "notes": "同伴与朋友"}

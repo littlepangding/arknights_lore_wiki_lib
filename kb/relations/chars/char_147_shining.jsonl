@@ -1,3 +1,4 @@
-{"head": "char_147_shining", "type": "member_of", "tail": "ent_c4db6e", "tail_name": "赦罪师", "notes": "前成员"}
-{"head": "char_147_shining", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "临光", "notes": "旅途伙伴，值得托付生命的人"}
-{"head": "char_147_shining", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "罗德岛医疗部门同僚"}
+{"head": "char_147_shining", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_147_shining", "type": "member_of", "tail": "ent_c4db6e", "tail_name": "赦罪师", "source_section": "客观履历", "quote": "前萨卡兹医疗组织“赦罪师”成员，感染者援助团体“使徒”的一员。", "notes": "前成员"}
+{"head": "char_147_shining", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为医疗干员为罗德岛医疗部门提供源石技艺理论，并为多项行动提供战场医疗救护服务。", "notes": "医疗干员"}
+{"head": "char_147_shining", "type": "ally_of", "tail": "char_148_nearl", "tail_name": "临光", "source_section": "语音", "quote": "我和临光？是啊，她是我旅途的伙伴，也是值得托付生命的人。"}

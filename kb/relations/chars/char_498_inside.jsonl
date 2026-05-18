@@ -1,7 +1,10 @@
-{"head": "char_498_inside", "type": "identifies_as", "tail": "char_498_inside", "tail_name": "里凯莱·科伦波", "notes": "本名"}
-{"head": "char_498_inside", "type": "ally_of", "tail": "char_279_excu", "tail_name": "送葬人", "notes": "公证所同僚"}
-{"head": "char_498_inside", "type": "ally_of", "tail": "char_4036_forcer", "tail_name": "见行者", "notes": "公证所同僚"}
-{"head": "char_498_inside", "type": "ally_of", "tail": "char_4015_spuria", "tail_name": "斯普莉雅"}
-{"head": "char_498_inside", "type": "ally_of", "tail": "ent_1896cd", "tail_name": "奥伦"}
-{"head": "char_498_inside", "type": "ally_of", "tail": "char_271_spikes", "tail_name": "芳汀"}
-{"head": "char_498_inside", "type": "ally_of", "tail": "char_302_glaze", "tail_name": "安比尔"}
+{"head": "char_498_inside", "type": "identifies_as", "tail": "char_498_inside", "tail_name": "里凯莱·科伦波", "source_section": "档案资料一", "quote": "干员隐现，本名里凯莱·科伦波。", "notes": "本名"}
+{"head": "char_498_inside", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【出身地】拉特兰"}
+{"head": "char_498_inside", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "档案资料二", "quote": "在叙拉古边境某个小镇的街头长大", "notes": "童年成长地"}
+{"head": "char_498_inside", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现依罗德岛与公证所相关协议，作为狙击干员为罗德岛提供协助。", "notes": "合作干员"}
+{"head": "char_498_inside", "type": "ally_of", "tail": "char_279_excu", "tail_name": "送葬人", "source_section": "档案资料一", "quote": "干员送葬人在向我们介绍这位公证所同僚时", "notes": "公证所同僚"}
+{"head": "char_498_inside", "type": "ally_of", "tail": "char_4036_forcer", "tail_name": "见行者", "source_section": "档案资料一", "quote": "最初大家曾一度欣慰地认为他与见行者是同一类人物", "notes": "公证所同僚"}
+{"head": "char_498_inside", "type": "ally_of", "tail": "char_4015_spuria", "tail_name": "斯普莉雅", "source_section": "语音", "quote": "斯普莉雅和费德里科他们都这么努力地奔走", "notes": "公证所同僚"}
+{"head": "char_498_inside", "type": "ally_of", "tail": "ent_1896cd", "tail_name": "奥伦", "source_section": "语音", "quote": "在这方面我挺赞成奥伦的想法", "notes": "拉特兰执行官"}
+{"head": "char_498_inside", "type": "ally_of", "tail": "char_271_spikes", "tail_name": "芳汀", "source_section": "语音", "quote": "那是芳汀那臭小子？他什么时候变得听话了......", "notes": "罗德岛干员"}
+{"head": "char_498_inside", "type": "ally_of", "tail": "char_302_glaze", "tail_name": "安比尔", "source_section": "语音", "quote": "安比尔他们举办了甜品大会", "notes": "罗德岛干员"}

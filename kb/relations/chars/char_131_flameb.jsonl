@@ -1,2 +1,2 @@
-{"head": "char_131_flameb", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希"}
-{"head": "char_131_flameb", "type": "rival_of", "tail": "char_147_shining", "tail_name": "闪灵", "notes": "评价其原本是可以一战的强手"}
+{"head": "char_131_flameb", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛近卫干员炎客，将倾力毁灭那些值得一战的敌人。"}
+{"head": "char_131_flameb", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}

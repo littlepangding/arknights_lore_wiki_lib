@@ -1,2 +1,4 @@
-{"head": "char_4188_confes", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "notes": "负责为其提供修理与维护"}
-{"head": "char_4188_confes", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "人工服务转接合作对象"}
+{"head": "char_4188_confes", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现以干员身份定期驻舰，为罗德岛成员提供以听取告解为主的各项服务。"}
+{"head": "char_4188_confes", "type": "origin_from", "tail": "ent_68157a", "tail_name": "拉特兰", "source_section": "基础档案", "quote": "【产地】拉特兰"}
+{"head": "char_4188_confes", "type": "ally_of", "tail": "char_103_angel", "tail_name": "能天使", "source_section": "语音", "quote": "这里只有修习过信仰辅助器械设计的能天使小姐可以帮我", "notes": "负责机器维护"}
+{"head": "char_4188_confes", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "人工服务将转接到圣可露希尔姐姐的线路。", "notes": "负责人工转接服务"}

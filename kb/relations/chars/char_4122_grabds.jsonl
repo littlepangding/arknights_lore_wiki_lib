@@ -1,4 +1,10 @@
-{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_2025_shu", "tail_name": "黍", "notes": "称其为黍姐姐"}
-{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_4119_wanqin", "tail_name": "禾生", "notes": "大荒城的同伴"}
-{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "称其为阿米娅姐姐"}
-{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_4121_zuole", "tail_name": "左乐"}
+{"head": "char_4122_grabds", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_4122_grabds", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "跟随黍以访客身份暂居罗德岛。", "notes": "访客身份"}
+{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_2025_shu", "tail_name": "黍", "source_section": "客观履历", "quote": "跟随黍以访客身份暂居罗德岛。", "notes": "跟随其来到罗德岛"}
+{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "我最喜欢阿米娅姐姐，我们约好了，待会儿我要和她再给你起个好听一点的外号。"}
+{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_4121_zuole", "tail_name": "左乐", "source_section": "语音", "quote": "左乐是小烛台……"}
+{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_4196_reckpr", "tail_name": "录武官", "source_section": "语音", "quote": "录武官是小毛笔……"}
+{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_452_bstalk", "tail_name": "豆苗", "source_section": "档案资料二", "quote": "豆苗小姐坚称这是她的磐蟹们本来就会的技能"}
+{"head": "char_4122_grabds", "type": "ally_of", "tail": "char_4119_wanqin", "tail_name": "禾生", "source_section": "档案资料三", "quote": "有时候禾生还会为这些小曲填上词。……两人在大荒城留下了一首首童真的歌谣。"}
+{"head": "char_4122_grabds", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料三", "quote": "她听妈妈吹过芦苇哨。可她还来不及教年幼的小满如何……就因“天师职务”匆匆离开了大荒城。", "notes": "母亲，天师"}
+{"head": "char_4122_grabds", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料三", "quote": "可父母迟迟没有归乡。", "notes": "父亲"}

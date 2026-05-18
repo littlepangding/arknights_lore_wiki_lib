@@ -1,4 +1,5 @@
-{"head": "char_4140_lasher", "type": "ally_of", "tail": "char_4139_papyrs", "tail_name": "莎草", "notes": "引荐其加入罗德岛"}
-{"head": "char_4140_lasher", "type": "ally_of", "tail": "char_4139_papyrs", "tail_name": "阿娜特", "notes": "促成合作的人"}
-{"head": "char_4140_lasher", "type": "ally_of", "tail": "ent_2a11c8", "tail_name": "米奥", "notes": "陪伴身边的神秘生物"}
-{"head": "char_4140_lasher", "type": "ally_of", "tail": "ent_f2ebc8", "tail_name": "沃奥", "notes": "陪伴身边的神秘生物"}
+{"head": "char_4140_lasher", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经干员莎草介绍，与罗德岛达成合作", "notes": "合作干员"}
+{"head": "char_4140_lasher", "type": "ally_of", "tail": "char_4139_papyrs", "tail_name": "莎草", "source_section": "客观履历", "quote": "经干员莎草介绍，与罗德岛达成合作", "notes": "引荐人，即阿娜特"}
+{"head": "char_4140_lasher", "type": "ally_of", "tail": "ent_2a11c8", "tail_name": "米奥", "source_section": "晋升记录", "quote": "米奥告诉我，实际上它不是云兽……它们能够言语", "notes": "象征命运指引的生物"}
+{"head": "char_4140_lasher", "type": "ally_of", "tail": "ent_f2ebc8", "tail_name": "沃奥", "source_section": "晋升记录", "quote": "沃奥协助我使用新型材料打造了一个储存柜", "notes": "象征命运指引的生物"}
+{"head": "char_4140_lasher", "type": "identifies_as", "tail": "char_4140_lasher", "tail_name": "衡沙", "source_section": "语音", "quote": "我保留下来的，只有在商人之间的代号，“衡沙”。", "notes": "商人代号"}

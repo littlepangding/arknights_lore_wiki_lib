@@ -1,3 +1,5 @@
-{"head": "char_1034_jesca2", "type": "ally_of", "tail": "char_107_liskam", "tail_name": "雷蛇", "notes": "黑钢前辈"}
-{"head": "char_1034_jesca2", "type": "ally_of", "tail": "char_106_franka", "tail_name": "芙兰卡", "notes": "黑钢前辈"}
-{"head": "char_1034_jesca2", "type": "identifies_as", "tail": "char_235_jesica", "tail_name": "杰西卡", "notes": "过去身份及常用代号"}
+{"head": "char_1034_jesca2", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_1034_jesca2", "type": "identifies_as", "tail": "char_235_jesica", "tail_name": "杰西卡", "source_section": "基础档案", "quote": "【代号】杰西卡", "notes": "本名或曾用代号"}
+{"head": "char_1034_jesca2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为当地办事处的合作干员为罗德岛提供帮助与支持。", "notes": "合作干员"}
+{"head": "char_1034_jesca2", "type": "ally_of", "tail": "char_106_franka", "tail_name": "芙兰卡", "source_section": "干员语音", "quote": "我在去宿舍的路上遇到了芙兰卡前辈和雷蛇前辈。没想到这么久不见，和她们聊天也没有觉得很生疏", "notes": "前辈及前同事"}
+{"head": "char_1034_jesca2", "type": "ally_of", "tail": "char_107_liskam", "tail_name": "雷蛇", "source_section": "干员语音", "quote": "我在去宿舍的路上遇到了芙兰卡前辈和雷蛇前辈。没想到这么久不见，和她们聊天也没有觉得很生疏", "notes": "前辈及前同事"}

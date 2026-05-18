@@ -1,2 +1,2 @@
-{"head": "char_337_utage", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "notes": "协助对其刀具进行调查"}
-{"head": "char_337_utage", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "notes": "赠与其家传宝刀“狮子王”"}
+{"head": "char_337_utage", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后听从医师的建议来到罗德岛，经过评审成为了干员。"}
+{"head": "char_337_utage", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "语音", "quote": "妈妈怕我受欺负才把家传的狮子王送给我防身。", "notes": "母女"}

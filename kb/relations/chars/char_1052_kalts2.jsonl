@@ -1,5 +1,7 @@
-{"head": "char_1052_kalts2", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_1052_kalts2", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_1052_kalts2", "type": "ally_of", "tail": "char_4179_monstr", "tail_name": "Mon3tr", "notes": "陪伴并保护凯尔希的同伴，共同承担使命"}
-{"head": "char_1052_kalts2", "type": "identifies_as", "tail": "char_003_kalts", "tail_name": "AMa-10", "notes": "前文明制造的量产型多功能机器代号"}
-{"head": "char_1052_kalts2", "type": "rival_of", "tail": "ent_84e105", "tail_name": "普瑞赛斯", "notes": "曾对罗德岛构成威胁"}
+{"head": "char_1052_kalts2", "type": "origin_from", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "基础档案", "quote": "【出身地】罗德岛"}
+{"head": "char_1052_kalts2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛的医疗干员凯尔希，在经历过短暂的意外离别后，她回到了这里。"}
+{"head": "char_1052_kalts2", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料二", "quote": "你和阿米娅带领罗德岛做到了很了不起的事，我不会比你们做得更好。"}
+{"head": "char_1052_kalts2", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "干员语音", "quote": "阿米娅无疑已经是成熟的领袖，我也从未怀疑过可露希尔的才能与你的决策。"}
+{"head": "char_1052_kalts2", "type": "ally_of", "tail": "char_4179_monstr", "tail_name": "Mon3tr", "source_section": "干员语音", "quote": "我很高兴Mon3tr可以用这种方式融入罗德岛，虽然没有同类，但所幸还有许多人将她视作同伴。"}
+{"head": "char_1052_kalts2", "type": "rival_of", "tail": null, "tail_name": "普瑞赛斯", "source_section": "干员语音", "quote": "普瑞赛斯暂时不再威胁罗德岛的安全，她将选择交给了你。", "ambiguous_candidates": ["ent_4a9738", "ent_84e105"]}
+{"head": "char_1052_kalts2", "type": "identifies_as", "tail": "char_003_kalts", "tail_name": "AMa-10", "source_section": "档案资料三", "quote": "但是同样，一个自行破坏了双生循环后还能存活的AMa-10个体，不在任何人最初的预计中。", "notes": "指代其过去的身份或本质"}

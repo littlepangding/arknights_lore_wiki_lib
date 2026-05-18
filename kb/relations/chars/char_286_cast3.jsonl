@@ -1,1 +1,3 @@
-{"head": "char_286_cast3", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "管理者及改造者"}
+{"head": "char_286_cast3", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛近卫机器人Castle-3"}
+{"head": "char_286_cast3", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "虽然Castle-3我的管理者是“可露希尔主人”……", "notes": "管理者及主人"}
+{"head": "char_286_cast3", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【产地】哥伦比亚"}

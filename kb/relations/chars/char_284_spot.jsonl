@@ -1,2 +1,3 @@
-{"head": "char_284_spot", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "notes": "为其提供修剪毛发等审美建议"}
-{"head": "char_284_spot", "type": "ally_of", "tail": "char_283_midn", "tail_name": "月见夜", "notes": "预备行动组A6队友"}
+{"head": "char_284_spot", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "在通过干员测试后，成为罗德岛的一员，被分配到预备行动组A6。"}
+{"head": "char_284_spot", "type": "ally_of", "tail": "char_283_midn", "tail_name": "月见夜", "source_section": "语音", "quote": "月见夜又做什么了，他是不是终于因为在走廊上搭讪遭人讨厌甚至被送进医务室了？", "notes": "A6预备组队友"}
+{"head": "char_284_spot", "type": "ally_of", "tail": "char_278_orchid", "tail_name": "梓兰", "source_section": "档案资料三", "quote": "隔一段时间还会请梓兰小姐给他换一个毛型的萨尔贡人，确实是颇为少见。", "notes": "A6预备组队长"}

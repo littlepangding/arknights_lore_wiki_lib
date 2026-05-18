@@ -1,6 +1,8 @@
-{"head": "char_1023_ghost2", "type": "identifies_as", "tail": "char_143_ghost", "tail_name": "劳伦缇娜", "notes": "本名"}
-{"head": "char_1023_ghost2", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "notes": "同为深海猎人成员"}
-{"head": "char_1023_ghost2", "type": "subordinate_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "notes": "在歌蕾蒂娅带领下执行狩猎任务"}
-{"head": "char_1023_ghost2", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "notes": "同为深海猎人成员，曾为其创造击杀机会"}
-{"head": "char_1023_ghost2", "type": "rival_of", "tail": "ent_b2c5be", "tail_name": "昆图斯", "notes": "对其进行非人道实验的深海教会主教"}
-{"head": "char_1023_ghost2", "type": "rival_of", "tail": "ent_71887a", "tail_name": "阿玛雅", "notes": "负责记录其精神状态的实验人员"}
+{"head": "char_1023_ghost2", "type": "identifies_as", "tail": "char_143_ghost", "tail_name": "劳伦缇娜", "source_section": "客观履历", "quote": "幽灵鲨，本名劳伦缇娜，阿戈尔军事团体“深海猎人”成员…", "notes": "本名"}
+{"head": "char_1023_ghost2", "type": "member_of", "tail": "ent_0b1d88", "tail_name": "深海猎人", "source_section": "客观履历", "quote": "幽灵鲨，本名劳伦缇娜，阿戈尔军事团体“深海猎人”成员…"}
+{"head": "char_1023_ghost2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "至于现在，现在她有足够的时间去感悟与消化“自己”对周边环境、对罗德岛、对其他干员产生的影响。"}
+{"head": "char_1023_ghost2", "type": "ally_of", "tail": "char_474_glady", "tail_name": "歌蕾蒂娅", "source_section": "档案资料四", "quote": "她十分顺利地通过了改造，也迅速掌握了训练内容…跟随着歌蕾蒂娅一起狩猎海嗣。", "notes": "同为深海猎人"}
+{"head": "char_1023_ghost2", "type": "ally_of", "tail": "char_263_skadi", "tail_name": "斯卡蒂", "source_section": "档案资料二", "quote": "毕竟，她已经为斯卡蒂的队伍杀死那个所谓的“祂”创造过一次机会了。", "notes": "同为深海猎人"}
+{"head": "char_1023_ghost2", "type": "rival_of", "tail": "ent_b2c5be", "tail_name": "昆图斯", "source_section": "晋升记录", "quote": "昆图斯，被你耍得团团转的那个，应该是他们中最不值得谈论的。", "notes": "对其进行实验的人员之一"}
+{"head": "char_1023_ghost2", "type": "rival_of", "tail": "ent_71887a", "tail_name": "阿玛雅", "source_section": "晋升记录", "quote": "阿玛雅，那个该死的黎博利，我想你应该在伊比利亚那艘船上见过她。", "notes": "对其进行实验的人员之一"}
+{"head": "char_1023_ghost2", "type": "rival_of", "tail": "ent_bf4230", "tail_name": "海嗣", "source_section": "档案资料四", "quote": "她十分顺利地通过了改造…跟随着歌蕾蒂娅一起狩猎海嗣。", "notes": "死敌"}

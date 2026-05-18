@@ -1,2 +1,4 @@
-{"head": "char_452_bstalk", "type": "ally_of", "tail": "char_240_wyvern", "tail_name": "香草"}
-{"head": "char_452_bstalk", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "父亲"}
+{"head": "char_452_bstalk", "type": "origin_from", "tail": "ent_4e0c49", "tail_name": "哥伦比亚", "source_section": "基础档案", "quote": "【出身地】哥伦比亚"}
+{"head": "char_452_bstalk", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "最终经介绍前往罗德岛就职。"}
+{"head": "char_452_bstalk", "type": "ally_of", "tail": "char_240_wyvern", "tail_name": "香草", "source_section": "档案资料四", "quote": "外向的性格和有分寸的热情很快就令磐蟹饲养人结识了不少新朋友，其中也不乏香草之类……", "notes": "探讨饲养经验"}
+{"head": "char_452_bstalk", "type": "ally_of", "tail": "char_328_cammou", "tail_name": "卡达", "source_section": "语音", "quote": "哇！博士你怎么没告诉我那个卡达小姐也在罗德岛上啊！我可喜欢她的户外视频了！"}

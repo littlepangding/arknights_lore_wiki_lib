@@ -1,7 +1,6 @@
-{"head": "char_369_bena", "type": "ally_of", "tail": "char_338_iris", "tail_name": "爱丽丝", "notes": "同乡及同伴"}
-{"head": "char_369_bena", "type": "subordinate_of", "tail": "char_338_iris", "tail_name": "爱丽丝", "notes": "爱丽丝是城堡继承人"}
-{"head": "char_369_bena", "type": "family_of", "tail": "ent_b50dde", "tail_name": "奶奶", "notes": "抚养贝娜长大的城堡前员工"}
-{"head": "char_369_bena", "type": "subordinate_of", "tail": "ent_b50dde", "tail_name": "奶奶", "notes": "接替其为城堡工作"}
-{"head": "char_369_bena", "type": "creator_of", "tail": "ent_e22951", "tail_name": "安妮", "notes": "由贝娜亲手制作并赋予生命的人偶"}
-{"head": "char_369_bena", "type": "ally_of", "tail": "ent_e22951", "tail_name": "安妮", "notes": "最好的朋友"}
-{"head": "char_369_bena", "type": "identifies_as", "tail": "ent_e22951", "tail_name": "安妮", "notes": "视安妮为“另外一个我”"}
+{"head": "char_369_bena", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "之后便和爱丽丝一样，提出了留岛申请。"}
+{"head": "char_369_bena", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_369_bena", "type": "ally_of", "tail": "char_338_iris", "tail_name": "爱丽丝", "source_section": "客观履历", "quote": "试图将爱丽丝带回维多利亚无果后便滞留在岛至今。", "notes": "同伴"}
+{"head": "char_369_bena", "type": "ally_of", "tail": "ent_e22951", "tail_name": "安妮", "source_section": "语音", "quote": "来认识一下安妮，我最好的朋友，另外一个，“我”。", "notes": "最好的朋友"}
+{"head": "char_369_bena", "type": "creator_of", "tail": "ent_e22951", "tail_name": "安妮", "source_section": "晋升记录", "quote": "你现在所看到的她身上的全套服饰以及安妮，都由她亲手制作。", "notes": "亲手制作的人偶"}
+{"head": "char_369_bena", "type": "identifies_as", "tail": "ent_e22951", "tail_name": "安妮", "source_section": "晋升记录", "quote": "当贝娜说出安妮是“另外一个我”时，她并没有在说谎。", "notes": "视为另一个自我"}

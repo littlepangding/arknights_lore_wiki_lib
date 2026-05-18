@@ -1,1 +1,2 @@
-{"head": "char_187_ccheal", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "医疗部上级，常告诫其要温柔对待患者"}
+{"head": "char_187_ccheal", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "几经辗转最终加入罗德岛。"}
+{"head": "char_187_ccheal", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "语音", "quote": "不知道为什么，来这里以后，凯尔希医生总是告诫我，要好好对待患者。"}

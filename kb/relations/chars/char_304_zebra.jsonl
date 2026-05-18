@@ -1,3 +1,5 @@
-{"head": "char_304_zebra", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
-{"head": "char_304_zebra", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "notes": "受其指导转为重装干员"}
-{"head": "char_304_zebra", "type": "ally_of", "tail": "char_284_spot", "tail_name": "斑点", "notes": "曾在萨尔贡行军时受其帮助"}
+{"head": "char_304_zebra", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "几经辗转后加入罗德岛。"}
+{"head": "char_304_zebra", "type": "subordinate_of", "tail": "ent_a820a0", "tail_name": "王酋", "source_section": "客观履历", "quote": "前萨尔贡某王酋麾下士兵。", "notes": "前萨尔贡士兵身份"}
+{"head": "char_304_zebra", "type": "subordinate_of", "tail": "char_130_doberm", "tail_name": "杜宾", "source_section": "档案资料二", "quote": "杜宾教官最终决定让她成为一名重装干员", "notes": "接受杜宾的训练与职能安排"}
+{"head": "char_304_zebra", "type": "ally_of", "tail": "char_284_spot", "tail_name": "斑点", "source_section": "晋升记录", "quote": "斑点看她被其他同僚孤立，给她递了一瓶水，还借了她一本漫画。", "notes": "斑点曾在军队时期给予其帮助"}
+{"head": "char_304_zebra", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "阿米娅也在这里，我难道要被开除了吗......", "notes": "罗德岛同僚"}

@@ -1,2 +1,3 @@
-{"head": "char_4043_erato", "type": "ally_of", "tail": "char_485_pallas", "tail_name": "帕拉斯", "notes": "受其传闻吸引而结识的同乡战友"}
-{"head": "char_4043_erato", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "notes": "对其表现出极大兴趣并经常在疗养庭院关注对方"}
+{"head": "char_4043_erato", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "最终，埃拉托……主动提出想要留在这里。……埃拉托如愿成为一名外勤干员。"}
+{"head": "char_4043_erato", "type": "ally_of", "tail": "char_485_pallas", "tail_name": "帕拉斯", "source_section": "档案资料一", "quote": "出身同一个地区，又有着相似爱好与审美的两人自然很快熟络起来。", "notes": "同乡，理念有分歧"}
+{"head": "char_4043_erato", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "source_section": "权限记录", "quote": "盯着忙碌的调香师小姐出神，想要上前搭话却欲言又止的样子。", "notes": "关注的对象"}

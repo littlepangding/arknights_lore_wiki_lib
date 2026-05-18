@@ -1,4 +1,7 @@
-{"head": "char_4107_vrdant", "type": "ally_of", "tail": "char_181_flower", "tail_name": "调香师", "notes": "常协助莱娜小姐打理疗养庭院并提供新物种样本"}
-{"head": "char_4107_vrdant", "type": "ally_of", "tail": "char_131_flameb", "tail_name": "炎客", "notes": "感谢其在自己外勤期间代为照管实验用盆栽"}
-{"head": "char_4107_vrdant", "type": "ally_of", "tail": "char_258_podego", "tail_name": "波登可", "notes": "外出采集归来后会为其带回植物标本"}
-{"head": "char_4107_vrdant", "type": "ally_of", "tail": "char_358_lisa", "tail_name": "铃兰", "notes": "为其带回好看的花叶标本，档案中称其为丽萨"}
+{"head": "char_4107_vrdant", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4107_vrdant", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "来罗德岛寻求治疗后，与罗德岛签订合同。"}
+{"head": "char_4107_vrdant", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料四", "quote": "维荻告诉我们，他的父亲是个小有名气的民间手工艺人", "notes": "父亲"}
+{"head": "char_4107_vrdant", "type": "family_of", "tail": "ent_568f6d", "tail_name": "母亲", "source_section": "档案资料四", "quote": "最初对于花草、作物的认识，都是务农的母亲一点点教给他的", "notes": "母亲"}
+{"head": "char_4107_vrdant", "type": "ally_of", "tail": "char_181_flower", "tail_name": "莱娜", "source_section": "档案资料四", "quote": "他会定期帮助莱娜小姐清扫疗养庭院中的落叶", "notes": "即干员调香师"}
+{"head": "char_4107_vrdant", "type": "ally_of", "tail": "char_131_flameb", "tail_name": "炎客", "source_section": "档案资料四", "quote": "会在炎客先生替他照管实验用盆栽之后，回以一封字迹隽秀的感谢信"}
+{"head": "char_4107_vrdant", "type": "ally_of", "tail": "char_258_podego", "tail_name": "波登可", "source_section": "档案资料四", "quote": "为波登可小姐和丽萨小姐带回好看的花叶标本"}

@@ -1,4 +1,6 @@
-{"head": "char_4110_delphn", "type": "ally_of", "tail": "ent_8653df", "tail_name": "汉娜", "notes": "好友，拳馆负责人"}
-{"head": "char_4110_delphn", "type": "ally_of", "tail": "char_154_morgan", "tail_name": "摩根", "notes": "好友"}
-{"head": "char_4110_delphn", "type": "ally_of", "tail": "ent_6e4dcd", "tail_name": "贝尔德", "notes": "好友"}
-{"head": "char_4110_delphn", "type": "ally_of", "tail": "ent_69c845", "tail_name": "维娜", "notes": "同为维多利亚高位继承者，祝其顺利"}
+{"head": "char_4110_delphn", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_4110_delphn", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "同罗德岛达成了一系列战略合作条款，为罗德岛驻维多利亚办事处提供协助。", "notes": "战略合作"}
+{"head": "char_4110_delphn", "type": "ally_of", "tail": "ent_6e4dcd", "tail_name": "贝尔德", "source_section": "档案资料四", "quote": "我们也去看了贝尔德，摩根想给她带点新的录像带。"}
+{"head": "char_4110_delphn", "type": "ally_of", "tail": "char_154_morgan", "tail_name": "摩根", "source_section": "档案资料四", "quote": "我们也去看了贝尔德，摩根想给她带点新的录像带。"}
+{"head": "char_4110_delphn", "type": "ally_of", "tail": "ent_69c845", "tail_name": "维娜", "source_section": "语音", "quote": "维娜迟早要面对与我相同的抉择，不过卸下一顶王冠的阻碍可比放弃公爵之名大得多。", "notes": "祝愿其顺利"}
+{"head": "char_4110_delphn", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "source_section": "语音", "quote": "维多利亚的历史轨迹不会因为任何事情发生偏移，特雷西斯做不到，公爵们也做不到。"}

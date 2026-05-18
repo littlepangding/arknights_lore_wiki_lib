@@ -1,8 +1,8 @@
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4142_laios", "tail_name": "莱欧斯", "notes": "同队同伴"}
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4143_sensi", "tail_name": "森西", "notes": "同队同伴"}
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4114_harold", "tail_name": "哈洛德", "notes": "经常一起喝酒的同伴"}
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_188_helage", "tail_name": "赫拉格", "notes": "经常一起喝酒的同伴"}
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "notes": "聚会同伴"}
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4036_forcer", "tail_name": "见行者", "notes": "聚会同伴"}
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_236_rope", "tail_name": "暗索", "notes": "向其请教开锁技巧"}
-{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "notes": "曾与其聊天"}
+{"head": "char_4144_chilc", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现来罗德岛寻找返回原本所在地的方法，并在罗德岛作战任务中提供地形探查…帮助。"}
+{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4142_laios", "tail_name": "莱欧斯", "source_section": "档案资料一", "quote": "齐尔查克在莱欧斯小队中负责探查陷阱、开锁和规划路线…保障小队的生命安全。", "notes": "队友"}
+{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4143_sensi", "tail_name": "森西", "source_section": "语音", "quote": "接下来一段时间必须避免和森西还有莱欧斯一起出任务，不能再跟着他们一直吃了。", "notes": "队友"}
+{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4114_harold", "tail_name": "哈洛德", "source_section": "档案资料四", "quote": "不知从何时起，围绕在齐尔查克身边的干员变成了经常找他喝酒的哈洛德。", "notes": "酒友"}
+{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_188_helage", "tail_name": "赫拉格", "source_section": "档案资料四", "quote": "干员们偶尔会看到赫拉格加入他们，听到他们说起“已经很久没见我的三个女儿了...”…", "notes": "酒友"}
+{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_163_hpsts", "tail_name": "火神", "source_section": "档案资料四", "quote": "但后来不知道为什么火神和见行者也加入了他们。", "notes": "酒友"}
+{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_4036_forcer", "tail_name": "见行者", "source_section": "档案资料四", "quote": "但后来不知道为什么火神和见行者也加入了他们。", "notes": "酒友"}
+{"head": "char_4144_chilc", "type": "ally_of", "tail": "char_151_myrtle", "tail_name": "桃金娘", "source_section": "语音", "quote": "之前和她聊了两句，居然被她当成谎报年龄的同龄人——别笑了！", "notes": "被误认为同龄人"}

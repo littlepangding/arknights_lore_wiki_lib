@@ -1,8 +1,12 @@
-{"head": "char_1045_svash2", "type": "identifies_as", "tail": "char_172_svrash", "tail_name": "恩希欧迪斯·希瓦艾什", "notes": "本名"}
-{"head": "char_1045_svash2", "type": "family_of", "tail": "ent_088d6d", "tail_name": "恩雅", "notes": "大妹"}
-{"head": "char_1045_svash2", "type": "family_of", "tail": "char_173_slchan", "tail_name": "恩希亚", "notes": "小妹"}
-{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_206_gnosis", "tail_name": "诺希斯", "notes": "合作伙伴"}
-{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_4116_blkkgt", "tail_name": "锏", "notes": "合作伙伴"}
-{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_199_yak", "tail_name": "马特洪", "notes": "家臣"}
-{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_198_blackd", "tail_name": "魏斯", "notes": "物流公司负责人"}
-{"head": "char_1045_svash2", "type": "rival_of", "tail": "ent_f60253", "tail_name": "开斯特公爵", "notes": "维多利亚公爵，曾意图颠覆谢拉格"}
+{"head": "char_1045_svash2", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_1045_svash2", "type": "identifies_as", "tail": "ent_3eb568", "tail_name": "恩希欧迪斯", "source_section": "客观履历", "quote": "恩希欧迪斯，喀兰贸易公司前董事长，希瓦艾什家族现任族长。", "notes": "本名"}
+{"head": "char_1045_svash2", "type": "identifies_as", "tail": "char_172_svrash", "tail_name": "恩希欧迪斯·希瓦艾什", "source_section": "档案资料一", "quote": "这家公司由恩希欧迪斯·希瓦艾什一手创立，他本人毫无疑问是公司的一张名片。", "notes": "全名"}
+{"head": "char_1045_svash2", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "一个普通的谢拉格公民，已与罗德岛续约，重新介入战场。", "notes": "干员"}
+{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_206_gnosis", "tail_name": "诺希斯", "source_section": "档案资料四", "quote": "诺希斯......我很庆幸我有这样一个合作伙伴", "notes": "合作伙伴"}
+{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_4116_blkkgt", "tail_name": "锏", "source_section": "语音", "quote": "诺希斯和锏接手了喀兰贸易的工作，这本不是我许诺他们的事业，我可以体谅他们有些怨言。", "notes": "同伴"}
+{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_198_blackd", "tail_name": "魏斯", "source_section": "档案资料四", "quote": "魏斯问过我，既然现在没有职位，要不要去他的物流公司挂个闲职", "notes": "朋友"}
+{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_199_yak", "tail_name": "马特洪", "source_section": "档案资料四", "quote": "我把马特洪推荐给了他，马特洪为我做了这么多，他也该放个假了。", "notes": "同伴与下属"}
+{"head": "char_1045_svash2", "type": "ally_of", "tail": "ent_088d6d", "tail_name": "恩雅", "source_section": "档案资料四", "quote": "恩雅选择走上那条荆棘丛生的圣巡之路，去寻找一个能说服她自己的答案。我理解她，也默许了她的选择。", "notes": "妹妹"}
+{"head": "char_1045_svash2", "type": "ally_of", "tail": "char_173_slchan", "tail_name": "恩希亚", "source_section": "档案资料四", "quote": "而恩希亚......她已经直面了这个国家最残酷的一面。", "notes": "妹妹"}
+{"head": "char_1045_svash2", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "语音", "quote": "父亲当年前往维多利亚时应该不曾想象过与这个国家为敌的未来", "notes": "父亲"}
+{"head": "char_1045_svash2", "type": "rival_of", "tail": "ent_f60253", "tail_name": "开斯特公爵", "source_section": "档案资料二", "quote": "我们无从得知恩希欧迪斯与开斯特公爵在战舰上进行的谈判最终达成了什么样的成果......", "notes": "政治对手"}

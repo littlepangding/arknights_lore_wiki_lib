@@ -1,7 +1,8 @@
-{"head": "char_422_aurora", "type": "subordinate_of", "tail": null, "tail_name": "Sharp", "ambiguous_candidates": ["char_508_aguard", "char_609_acguad"]}
-{"head": "char_422_aurora", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔"}
-{"head": "char_422_aurora", "type": "subordinate_of", "tail": "char_172_svrash", "tail_name": "银灰"}
-{"head": "char_422_aurora", "type": "subordinate_of", "tail": "char_174_slbell", "tail_name": "圣女"}
-{"head": "char_422_aurora", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦"}
-{"head": "char_422_aurora", "type": "family_of", "tail": "ent_45f136", "tail_name": "妈妈", "notes": "母亲"}
-{"head": "char_422_aurora", "type": "identifies_as", "tail": "char_422_aurora", "tail_name": "洛拉"}
+{"head": "char_422_aurora", "type": "origin_from", "tail": "ent_74ee6b", "tail_name": "谢拉格", "source_section": "基础档案", "quote": "【出身地】谢拉格"}
+{"head": "char_422_aurora", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "来到罗德岛寻求治疗，经考核后，同时作为工程干员与行动队成员活跃在舰内舰外的各项任务中。"}
+{"head": "char_422_aurora", "type": "identifies_as", "tail": "char_422_aurora", "tail_name": "洛拉", "source_section": "晋升记录", "quote": "你见过洛拉打架吗？ ……在她离开谢拉格的那天，她和爹就是这样打了一架。", "notes": "本名"}
+{"head": "char_422_aurora", "type": "subordinate_of", "tail": "char_172_svrash", "tail_name": "银灰", "source_section": "语音", "quote": "在走廊上撞见银灰老爷和圣女大人的时候，我还是会忍不住行礼。"}
+{"head": "char_422_aurora", "type": "ally_of", "tail": "char_173_slchan", "tail_name": "崖心", "source_section": "档案资料四", "quote": "我并不是在怀疑干员崖心和其他来自喀兰贸易或者希瓦艾什领地的干员。", "notes": "同事"}
+{"head": "char_422_aurora", "type": "subordinate_of", "tail": null, "tail_name": "Sharp", "source_section": "语音", "quote": "让我当队长？我……会尽力学习Sharp队长的指挥方式。", "ambiguous_candidates": ["char_508_aguard", "char_609_acguad"], "notes": "所属小队队长"}
+{"head": "char_422_aurora", "type": "subordinate_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "博士，我是极光。可露希尔老大经常提起你。", "notes": "工程部上级"}
+{"head": "char_422_aurora", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "source_section": "档案资料三", "quote": "麦哲伦热情邀请了极光加入她的下一次冰原探险任务。"}

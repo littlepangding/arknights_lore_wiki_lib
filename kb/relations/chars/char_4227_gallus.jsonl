@@ -1,1 +1,4 @@
-{"head": "char_4227_gallus", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "相伴万余年"}
+{"head": "char_4227_gallus", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "从泽尔格勒撤离后跟随凯尔希回到罗德岛，作为历史顾问、生物学顾问，以及外勤干员协助工作。"}
+{"head": "char_4227_gallus", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "干员招聘文本", "quote": "凯尔希为之苦行万余年的那个使命，它并不在乎，但它想看看。", "notes": "与其同行万余年"}
+{"head": "char_4227_gallus", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "档案资料一", "quote": "它声称自己曾不遗余力地为凯尔希寻来研究所需的一切样本", "notes": "协助其搜集样本"}
+{"head": "char_4227_gallus", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "档案资料一", "quote": "它开始频繁光顾工程部，不仅追着可露希尔要求她对自己进行改装", "notes": "寻求改装"}

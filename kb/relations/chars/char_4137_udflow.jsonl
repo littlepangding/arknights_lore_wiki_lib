@@ -1,3 +1,6 @@
-{"head": "char_4137_udflow", "type": "identifies_as", "tail": "char_4137_udflow", "tail_name": "西昆妲", "notes": "本名"}
-{"head": "char_4137_udflow", "type": "subordinate_of", "tail": "char_4145_ulpia", "tail_name": "乌尔比安", "notes": "老师"}
-{"head": "char_4137_udflow", "type": "ally_of", "tail": "char_4009_irene", "tail_name": "艾丽妮"}
+{"head": "char_4137_udflow", "type": "identifies_as", "tail": "char_4137_udflow", "tail_name": "西昆妲", "source_section": "客观履历", "quote": "西昆妲，前深海猎人计划研究员，现服役于阿戈尔军团系统……", "notes": "原名"}
+{"head": "char_4137_udflow", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现以“深巡”为代号，登记为罗德岛合作干员。", "notes": "合作干员"}
+{"head": "char_4137_udflow", "type": "subordinate_of", "tail": "char_4145_ulpia", "tail_name": "乌尔比安", "source_section": "档案资料四", "quote": "“是的，老师。如我昨天所说，如果您更改了实验条件……”", "notes": "导师"}
+{"head": "char_4137_udflow", "type": "subordinate_of", "tail": "ent_fefe53", "tail_name": "布兰都斯", "source_section": "档案资料四", "quote": "报告已经给布兰都斯顾问验收过。", "notes": "研究顾问"}
+{"head": "char_4137_udflow", "type": "ally_of", "tail": "char_4009_irene", "tail_name": "艾丽妮", "source_section": "档案资料一", "quote": "谢谢你，艾丽妮。这说明我预先录入的知识是准确的。"}
+{"head": "char_4137_udflow", "type": "ally_of", "tail": "ent_0b1d88", "tail_name": "深海猎人", "source_section": "语音", "quote": "深海猎人以意想不到的方式归来……它们都与我这个守望者的预期相去甚远……"}

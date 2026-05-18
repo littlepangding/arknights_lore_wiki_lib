@@ -1,2 +1,3 @@
-{"head": "char_118_yuki", "type": "subordinate_of", "tail": "ent_4c223c", "tail_name": "文月", "notes": "主上，贴身护卫"}
-{"head": "char_118_yuki", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "notes": "受命协助其行动"}
+{"head": "char_118_yuki", "type": "subordinate_of", "tail": "ent_4c223c", "tail_name": "文月", "source_section": "语音", "quote": "文月公主是我的主上，你是我的雇主。", "notes": "主从关系"}
+{"head": "char_118_yuki", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料四", "quote": "罗德岛是在了解这一点的前提下接纳白雪小姐加入的"}
+{"head": "char_118_yuki", "type": "ally_of", "tail": "char_010_chen", "tail_name": "陈", "source_section": "语音", "quote": "白雪，依照文月公主的嘱托，协助陈小姐行动，并听从你的差遣。", "notes": "协助行动"}

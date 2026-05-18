@@ -1,2 +1,2 @@
-{"head": "char_144_red", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "受其指导、监护并为其提供服务"}
-{"head": "char_144_red", "type": "subordinate_of", "tail": "ent_88e9f2", "tail_name": "外婆", "notes": "受其塑造、影响并听从其呼唤"}
+{"head": "char_144_red", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现于凯尔希医生的指导下，作为特种干员为罗德岛提供服务。"}
+{"head": "char_144_red", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "客观履历", "quote": "红，身份不明，履历缺失，由凯尔希医生接收、监护并担保。", "notes": "由凯尔希监护与指导"}

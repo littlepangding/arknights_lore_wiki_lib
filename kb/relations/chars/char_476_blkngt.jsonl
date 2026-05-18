@@ -1,2 +1,3 @@
-{"head": "char_476_blkngt", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝"}
-{"head": "char_476_blkngt", "type": "rival_of", "tail": "char_322_lmlee", "tail_name": "老鲤"}
+{"head": "char_476_blkngt", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后经当地官员介绍，与罗德岛达成合作，活跃在大炎周边的各项委派任务中。"}
+{"head": "char_476_blkngt", "type": "ally_of", "tail": "char_124_kroos", "tail_name": "克洛丝", "source_section": "客观履历", "quote": "并在尚蜀城与罗德岛干员克洛丝相识"}
+{"head": "char_476_blkngt", "type": "rival_of", "tail": "char_322_lmlee", "tail_name": "老鲤", "source_section": "语音", "quote": "那个叫老鲤的，也在你们这里？上回不小心着了他的道，我想再跟他比划比划。"}

@@ -1,3 +1,5 @@
-{"head": "char_367_swllow", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "所属行动小队的队长"}
-{"head": "char_367_swllow", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "信任的同龄倾诉对象，受其感化与引导"}
-{"head": "char_367_swllow", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "notes": "并肩作战的队友，私下会互送礼物关怀"}
+{"head": "char_367_swllow", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现通过考核后成为罗德岛行动队成员。"}
+{"head": "char_367_swllow", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料二", "quote": "唯一的例外，灰喉极少数愿意交流的对象，正是阿米娅。"}
+{"head": "char_367_swllow", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "档案资料三", "quote": "阿米娅主动提出将灰喉纳入自己带领的行动小队，并圆满地执行了数次任务。"}
+{"head": "char_367_swllow", "type": "ally_of", "tail": "char_017_huang", "tail_name": "煌", "source_section": "语音", "quote": "煌能理解我是因为我们一同作战过，但不是任何有分歧的两个人、两个团体都能有这样的机会。"}
+{"head": "char_367_swllow", "type": "origin_from", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "但她加入罗德岛的时间远比她成为干员的时间要长得多。", "notes": "自幼被母亲托付给罗德岛"}

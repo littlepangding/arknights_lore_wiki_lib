@@ -1,11 +1,8 @@
-{"head": "char_2027_wang", "type": "family_of", "tail": "char_2024_chyue", "tail_name": "重岳", "notes": "兄长（大炎司岁台代理人）"}
-{"head": "char_2027_wang", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "notes": "妹妹（岁兽碎片）"}
-{"head": "char_2027_wang", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "notes": "妹妹（岁兽碎片）"}
-{"head": "char_2027_wang", "type": "family_of", "tail": "char_2023_ling", "tail_name": "令", "notes": "妹妹（岁兽碎片）"}
-{"head": "char_2027_wang", "type": "family_of", "tail": "char_2025_shu", "tail_name": "黍", "notes": "妹妹（岁兽碎片）"}
-{"head": "char_2027_wang", "type": "family_of", "tail": "char_2026_yu", "tail_name": "余", "notes": "弟弟（岁兽碎片）"}
-{"head": "char_2027_wang", "type": "family_of", "tail": "ent_710ff5", "tail_name": "均", "notes": "兄弟（岁兽碎片）"}
-{"head": "char_2027_wang", "type": "family_of", "tail": "char_4221_ju", "tail_name": "矩", "notes": "兄弟（岁兽碎片）"}
-{"head": "char_2027_wang", "type": "ally_of", "tail": "char_4121_zuole", "tail_name": "左乐", "notes": "通过对弈，消除了对炎国官方的戒备"}
-{"head": "char_2027_wang", "type": "identifies_as", "tail": "ent_43e84a", "tail_name": "岁", "notes": "巨兽“岁”的意识体现或碎片"}
-{"head": "char_2027_wang", "type": "identifies_as", "tail": "ent_da4754", "tail_name": "睚", "notes": "巨兽“岁”碎片之一的真名"}
+{"head": "char_2027_wang", "type": "origin_from", "tail": "ent_f12607", "tail_name": "炎", "source_section": "基础档案", "quote": "【出身地】炎"}
+{"head": "char_2027_wang", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经重岳先生介绍来到罗德岛养病，偶尔会为作战任务提供建议。"}
+{"head": "char_2027_wang", "type": "family_of", "tail": "char_2014_nian", "tail_name": "年", "source_section": "客观履历", "quote": "年、夕、令等人的兄长，重岳的弟弟。", "notes": "兄长"}
+{"head": "char_2027_wang", "type": "family_of", "tail": "char_2015_dusk", "tail_name": "夕", "source_section": "客观履历", "quote": "年、夕、令等人的兄长，重岳的弟弟。", "notes": "兄长"}
+{"head": "char_2027_wang", "type": "family_of", "tail": "char_2023_ling", "tail_name": "令", "source_section": "客观履历", "quote": "年、夕、令等人的兄长，重岳的弟弟。", "notes": "兄长"}
+{"head": "char_2027_wang", "type": "family_of", "tail": "char_2024_chyue", "tail_name": "重岳", "source_section": "客观履历", "quote": "年、夕、令等人的兄长，重岳的弟弟。", "notes": "弟弟"}
+{"head": "char_2027_wang", "type": "family_of", "tail": "char_2025_shu", "tail_name": "黍", "source_section": "档案资料一", "quote": "而一同出来的，是洋洋得意的年、红着眼睛的夕、面露愁色的黍，还有哭湿了袖子的余......", "notes": "家人"}
+{"head": "char_2027_wang", "type": "family_of", "tail": "char_2026_yu", "tail_name": "余", "source_section": "语音", "quote": "我知道今天是余弟下厨。", "notes": "兄弟"}

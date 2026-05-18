@@ -1,2 +1,4 @@
-{"head": "char_140_whitew", "type": "rival_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "notes": "表现出异常执着并渴望其变回过去的状态"}
-{"head": "char_140_whitew", "type": "rival_of", "tail": "char_144_red", "tail_name": "红", "notes": "强烈的生理忌惮反应及交战欲望"}
+{"head": "char_140_whitew", "type": "origin_from", "tail": "ent_bfbbd4", "tail_name": "叙拉古", "source_section": "基础档案", "quote": "【出身地】叙拉古"}
+{"head": "char_140_whitew", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为近卫干员，为罗德岛提供特别行动服务。"}
+{"head": "char_140_whitew", "type": "rival_of", "tail": "char_102_texas", "tail_name": "德克萨斯", "source_section": "档案资料三", "quote": "干员拉普兰德对企鹅物流职员，作为罗德岛行动协助人员的德克萨斯怀有密切的关注", "notes": "旧识与宿敌"}
+{"head": "char_140_whitew", "type": "rival_of", "tail": "char_144_red", "tail_name": "红", "source_section": "语音", "quote": "如果战斗的话一定会死，但是，还是想和那家伙打上一场啊......！", "notes": "渴望与之战斗"}

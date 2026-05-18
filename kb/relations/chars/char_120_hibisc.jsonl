@@ -1,2 +1,3 @@
-{"head": "char_120_hibisc", "type": "family_of", "tail": "char_121_lava", "tail_name": "炎熔", "notes": "孪生妹妹"}
-{"head": "char_120_hibisc", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "老师"}
+{"head": "char_120_hibisc", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_120_hibisc", "type": "family_of", "tail": "char_121_lava", "tail_name": "炎熔", "source_section": "客观履历", "quote": "生于维多利亚的伦蒂尼姆，干员炎熔的孪生姐姐。", "notes": "孪生妹妹"}
+{"head": "char_120_hibisc", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "天生就擅长照顾他人的性格和努力帮助芙蓉顺利地成为了罗德岛的医师。"}

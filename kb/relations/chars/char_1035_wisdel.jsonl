@@ -1,10 +1,10 @@
-{"head": "char_1035_wisdel", "type": "identifies_as", "tail": "char_113_cqbw", "tail_name": "W", "notes": "曾用代号及萨卡兹雇佣兵领袖身份"}
-{"head": "char_1035_wisdel", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "notes": "效忠的巴别塔领袖，名字由其亲自命名"}
-{"head": "char_1035_wisdel", "type": "subordinate_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "notes": "罗德岛领袖，执行其指派的任务"}
-{"head": "char_1035_wisdel", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "notes": "长期共同行动的雇佣兵战友"}
-{"head": "char_1035_wisdel", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "notes": "长期共同行动的雇佣兵战友"}
-{"head": "char_1035_wisdel", "type": "ally_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "罗德岛高层，战略合作与医疗对象"}
-{"head": "char_1035_wisdel", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "工程部部长，协助其进行武器维护"}
-{"head": "char_1035_wisdel", "type": "ally_of", "tail": "ent_9f2c59", "tail_name": "死魂灵", "notes": "寄宿在其武器增幅单元中的萨卡兹意志"}
-{"head": "char_1035_wisdel", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "notes": "军事委员会首领，主要的复仇与敌对目标"}
-{"head": "char_1035_wisdel", "type": "rival_of", "tail": "ent_d92222", "tail_name": "曼弗雷德", "notes": "军事委员会将领，战场上的对手"}
+{"head": "char_1035_wisdel", "type": "origin_from", "tail": "ent_1c9fad", "tail_name": "卡兹戴尔", "source_section": "基础档案", "quote": "【出身地】卡兹戴尔"}
+{"head": "char_1035_wisdel", "type": "identifies_as", "tail": "char_113_cqbw", "tail_name": "W", "source_section": "客观履历", "quote": "萨卡兹雇佣兵领袖W，现正式更名为维什戴尔。", "notes": "曾用代号"}
+{"head": "char_1035_wisdel", "type": "member_of", "tail": "ent_fba19a", "tail_name": "萨卡兹雇佣兵", "source_section": "客观履历", "quote": "萨卡兹雇佣兵领袖W，现正式更名为维什戴尔。", "notes": "领袖"}
+{"head": "char_1035_wisdel", "type": "ally_of", "tail": "ent_9f2c59", "tail_name": "死魂灵", "source_section": "档案资料一", "quote": "寄宿在其中的是一位死魂灵，而且就是曾经以出现在伦蒂尼姆的飞空艇为身躯的那一位。", "notes": "同行者"}
+{"head": "char_1035_wisdel", "type": "rival_of", "tail": "ent_21ad57", "tail_name": "特雷西斯", "source_section": "档案资料二", "quote": "已经确定了碎片大厦地底结构层的定向爆破位置，预期炸毁整个大厦，彻底埋了特雷西斯。"}
+{"head": "char_1035_wisdel", "type": "member_of", "tail": "ent_330c72", "tail_name": "巴别塔", "source_section": "档案资料三", "quote": "包括后来，她离开巴别塔，以自己的名义为殿下复仇……", "notes": "曾为成员"}
+{"head": "char_1035_wisdel", "type": "subordinate_of", "tail": "ent_90a323", "tail_name": "特蕾西娅", "source_section": "档案资料四", "quote": "我叫维什戴尔，这是萨卡兹唯一的魔王特蕾西娅殿下亲自起的名字。", "notes": "效忠对象"}
+{"head": "char_1035_wisdel", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "这瓶指甲油，还是小兔子之前送给我的，她说这个颜色和我很搭......", "notes": "小兔子指代阿米娅"}
+{"head": "char_1035_wisdel", "type": "ally_of", "tail": "char_4088_hodrer", "tail_name": "赫德雷", "source_section": "语音", "quote": "要是赫德雷在这，肯定又要借题发挥、长篇大论，然后伊内丝就会嘲笑他做无用功......", "notes": "旧识与同伴"}
+{"head": "char_1035_wisdel", "type": "ally_of", "tail": "char_4087_ines", "tail_name": "伊内丝", "source_section": "语音", "quote": "要是赫德雷在这，肯定又要借题发挥、长篇大论，然后伊内丝就会嘲笑他做无用功......", "notes": "旧识与同伴"}

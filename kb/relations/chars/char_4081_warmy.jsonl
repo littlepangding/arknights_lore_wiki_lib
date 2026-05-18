@@ -1,6 +1,8 @@
-{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_4178_alanna", "tail_name": "阿兰娜", "notes": "监护人，关系宛若家人"}
-{"head": "char_4081_warmy", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "父女"}
-{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_230_savage", "tail_name": "暴行", "notes": "推荐其前往罗德岛接受治疗"}
-{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_4117_ray", "tail_name": "莱伊", "notes": "旅行同伴，曾在咧嘴谷结伴"}
-{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "notes": "在饮食营养与康复方面有交流"}
-{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "notes": "向其申请采购地道食材"}
+{"head": "char_4081_warmy", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经干员暴行推荐，在监护人阿兰娜的陪同下来到罗德岛接受治疗"}
+{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_4178_alanna", "tail_name": "阿兰娜", "source_section": "客观履历", "quote": "在监护人阿兰娜的陪同下来到罗德岛接受治疗", "notes": "监护人"}
+{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_230_savage", "tail_name": "暴行", "source_section": "客观履历", "quote": "经干员暴行推荐，在监护人阿兰娜的陪同下来到罗德岛接受治疗", "notes": "推荐人"}
+{"head": "char_4081_warmy", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料二", "quote": "年幼的温米和身为矿场工人的父亲相依为命", "notes": "父女"}
+{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_4117_ray", "tail_name": "莱伊", "source_section": "晋升记录", "quote": "会在莱伊向她讲述传说动物故事时表现出少见的惊喜与好奇"}
+{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_120_hibisc", "tail_name": "芙蓉", "source_section": "档案资料四", "quote": "但是芙蓉姐姐说酸一点的配菜可以让人胃口大开"}
+{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_4228_closur", "tail_name": "可露希尔", "source_section": "语音", "quote": "我可以向可露希尔姐姐申请采购更多更地道的食材啦？"}
+{"head": "char_4081_warmy", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅", "source_section": "语音", "quote": "您愿意尝几块，再分给阿米娅姐和暴行姐几块？"}

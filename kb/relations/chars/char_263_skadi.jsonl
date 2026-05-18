@@ -1,3 +1,3 @@
-{"head": "char_263_skadi", "type": "identifies_as", "tail": "ent_b76b6e", "tail_name": "赏金猎人", "notes": "干员当前的职业身份"}
-{"head": "char_263_skadi", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "幽灵鲨", "notes": "知晓其过去并要求博士帮其记起职责"}
-{"head": "char_263_skadi", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "notes": "档案审查及医疗权限管理者"}
+{"head": "char_263_skadi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "斯卡蒂，赏金猎人，现为罗德岛所雇佣。"}
+{"head": "char_263_skadi", "type": "ally_of", "tail": "char_143_ghost", "tail_name": "幽灵鲨", "source_section": "档案资料二", "quote": "实际上，干员斯卡蒂的某些动作与另一位近卫干员，幽灵鲨，十分相似。", "notes": "同伴"}
+{"head": "char_263_skadi", "type": "subordinate_of", "tail": "char_003_kalts", "tail_name": "凯尔希", "source_section": "临床诊断分析", "quote": "申请已驳回。——凯尔希医生", "notes": "管理层"}

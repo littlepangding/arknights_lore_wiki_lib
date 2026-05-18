@@ -1,3 +1,5 @@
-{"head": "char_4123_ela", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "notes": "已故"}
-{"head": "char_4123_ela", "type": "ally_of", "tail": "char_456_ash", "tail_name": "灰烬", "notes": "同为彩虹小队成员"}
-{"head": "char_4123_ela", "type": "ally_of", "tail": "char_459_tachak", "tail_name": "战车", "notes": "同为彩虹小队成员"}
+{"head": "char_4123_ela", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "档案资料一", "quote": "在事件结束后登记在罗德岛合作人员的名单里", "notes": "合作人员"}
+{"head": "char_4123_ela", "type": "ally_of", "tail": "char_456_ash", "tail_name": "灰烬", "source_section": "档案资料一", "quote": "相比谨慎而略显严厉的灰烬，艾拉表现出的是艺术家般的冲劲和创造力。"}
+{"head": "char_4123_ela", "type": "family_of", "tail": "ent_069af8", "tail_name": "父亲", "source_section": "档案资料三", "quote": "只是说她的父亲去世了"}
+{"head": "char_4123_ela", "type": "ally_of", "tail": "char_240_wyvern", "tail_name": "香草", "source_section": "晋升记录", "quote": "最后还是香草帮了我们一个大忙——对，香草干员。"}
+{"head": "char_4123_ela", "type": "ally_of", "tail": "char_459_tachak", "tail_name": "战车", "source_section": "晋升记录", "quote": "战车在的时候也会来逗源石虫玩。"}

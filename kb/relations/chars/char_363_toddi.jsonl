@@ -1,2 +1,4 @@
-{"head": "char_363_toddi", "type": "identifies_as", "tail": "char_363_toddi", "tail_name": "阿丽安罗特", "notes": "本名"}
-{"head": "char_363_toddi", "type": "ally_of", "tail": "char_291_aglina", "tail_name": "安洁莉娜", "notes": "同为矿石病结晶异化感染者"}
+{"head": "char_363_toddi", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现已加入罗德岛，担任狙击干员与初级工匠"}
+{"head": "char_363_toddi", "type": "origin_from", "tail": "ent_71be58", "tail_name": "维多利亚", "source_section": "基础档案", "quote": "【出身地】维多利亚"}
+{"head": "char_363_toddi", "type": "identifies_as", "tail": "char_363_toddi", "tail_name": "阿丽安罗特", "source_section": "语音", "quote": "阿丽安罗特，代号熔泉。", "notes": "本名"}
+{"head": "char_363_toddi", "type": "ally_of", "tail": "char_291_aglina", "tail_name": "安洁莉娜", "source_section": "档案资料四", "quote": "和安洁莉娜一样，我们至今仍未找出熔泉源石结晶异化的原因", "notes": "同为结晶异化病例"}

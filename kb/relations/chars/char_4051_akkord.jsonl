@@ -1,1 +1,3 @@
-{"head": "char_4051_akkord", "type": "subordinate_of", "tail": "char_4047_pianst", "tail_name": "车尔尼", "notes": "老师"}
+{"head": "char_4051_akkord", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "后来经介绍来到罗德岛，接受治疗的同时……并作为术师干员协助战斗。"}
+{"head": "char_4051_akkord", "type": "origin_from", "tail": "ent_8322f0", "tail_name": "莱塔尼亚", "source_section": "基础档案", "quote": "【出身地】莱塔尼亚"}
+{"head": "char_4051_akkord", "type": "ally_of", "tail": "char_4047_pianst", "tail_name": "车尔尼", "source_section": "档案资料四", "quote": "这可是车尔尼老师特意为大家写的曲子，是为了大家能一起唱出来才存在的哦。", "notes": "合作演出，称其为老师"}

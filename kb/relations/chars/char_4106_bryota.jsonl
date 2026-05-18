@@ -1,7 +1,8 @@
-{"head": "char_4106_bryota", "type": "identifies_as", "tail": "char_4106_bryota", "tail_name": "埃尼斯·维瑟", "notes": "本名"}
-{"head": "char_4106_bryota", "type": "ally_of", "tail": "char_348_ceylon", "tail_name": "锡兰", "notes": "引荐其加入罗德岛，并为其处理矿石病"}
-{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_c1c047", "tail_name": "哈莉", "notes": "母亲（无血缘关系）"}
-{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_9343cb", "tail_name": "查克", "notes": "父亲（无血缘关系）"}
-{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_28ab28", "tail_name": "路特", "notes": "弟弟"}
-{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_a92b58", "tail_name": "丽芙", "notes": "妹妹"}
-{"head": "char_4106_bryota", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "notes": "曾一同经历汐斯塔火山改建与奇遇"}
+{"head": "char_4106_bryota", "type": "identifies_as", "tail": "char_4106_bryota", "tail_name": "埃尼斯·维瑟", "source_section": "客观履历", "quote": "苍苔，本名埃尼斯·维瑟，汐斯塔人。", "notes": "本名"}
+{"head": "char_4106_bryota", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "经由锡兰医生引荐，来到罗德岛接受规范治疗，并加入后勤部参与日常事务工作。", "notes": "后勤部干员"}
+{"head": "char_4106_bryota", "type": "ally_of", "tail": "char_348_ceylon", "tail_name": "锡兰", "source_section": "客观履历", "quote": "经由锡兰医生引荐，来到罗德岛接受规范治疗", "notes": "引荐人及主治医生"}
+{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_c1c047", "tail_name": "哈莉", "source_section": "档案资料四", "quote": "在“纯白火山”落成后，哈莉留在这座城市", "notes": "母亲，无血缘关系"}
+{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_9343cb", "tail_name": "查克", "source_section": "档案资料四", "quote": "...查克则选择继续踏上旅程。除定期寄回信件与生活费之外，查克基本上每年还会归来一两次", "notes": "父亲，无血缘关系"}
+{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_28ab28", "tail_name": "路特", "source_section": "档案资料四", "quote": "于是他将这个梦分享给了路特与丽芙——他们“成立”了一个探险小队。", "notes": "弟弟，无血缘关系"}
+{"head": "char_4106_bryota", "type": "family_of", "tail": "ent_a92b58", "tail_name": "丽芙", "source_section": "档案资料四", "quote": "于是他将这个梦分享给了路特与丽芙——他们“成立”了一个探险小队。", "notes": "妹妹，无血缘关系"}
+{"head": "char_4106_bryota", "type": "ally_of", "tail": "char_180_amgoat", "tail_name": "艾雅法拉", "source_section": "档案资料四", "quote": "与艾雅法拉和那群神秘生物的奇遇...改变了埃尼斯对人生的消极看法。"}

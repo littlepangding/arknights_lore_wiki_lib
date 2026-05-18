@@ -1,1 +1,2 @@
-{"head": "char_378_asbest", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "notes": "由其引荐加入罗德岛，曾在黑流树海共同探险"}
+{"head": "char_378_asbest", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "干员招聘文本", "quote": "罗德岛签约探险家石棉，十分不情愿地为你服务。"}
+{"head": "char_378_asbest", "type": "ally_of", "tail": "char_248_mgllan", "tail_name": "麦哲伦", "source_section": "客观履历", "quote": "由干员麦哲伦引荐来到罗德岛接受治疗，并在协商后签订协议成为干员。", "notes": "引荐人"}
