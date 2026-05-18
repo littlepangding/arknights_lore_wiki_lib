@@ -151,6 +151,17 @@ def test_parse_relations_block_preserves_cjk_semicolon_in_quote():
     assert rows[0].quote == "长姐如母；同袍如友"
 
 
+def test_parse_relations_block_accepts_trailing_semicolon_empty_notes():
+    """Real LLM output: when notes is absent the model often still emits
+    a trailing `;` (5-field shape with empty 5th). Treat as no-notes."""
+    body = _wrap("origin_from;龙门;基础档案;【出身地】龙门;\n")
+    rows, warns = relations_bake.parse_relations_block(body)
+    assert warns == []
+    assert len(rows) == 1
+    assert rows[0].notes is None
+    assert rows[0].quote == "【出身地】龙门"
+
+
 # -------- resolve_tail -----------------------------------------------
 
 
@@ -422,6 +433,37 @@ def test_bake_only_filter_restricts_to_one_char(tmp_path):
     assert report.wrote == ["char_a"]
     # No write for char_b (and its file should not exist).
     assert not paths.char_relations_path(rels_root, "char_b").is_file()
+
+
+def test_bake_only_filter_does_not_prune_other_chars(tmp_path):
+    """Regression for the PR5 footgun: `--char X --force` used to prune
+    every other char's cache because `selected` was restricted to X.
+    With `only` set, prune is suppressed — partial bakes are additive."""
+    kb_root = _make_char_dir(tmp_path, "char_a", {"profile.txt": "A"})
+    (kb_root / "chars" / "char_b").mkdir(parents=True, exist_ok=True)
+    (kb_root / "chars" / "char_b" / "manifest.json").write_text(
+        json.dumps({"char_id": "char_b", "name": "B"}), encoding="utf-8"
+    )
+    (kb_root / "chars" / "char_b" / "profile.txt").write_text("B", encoding="utf-8")
+    rels_root = tmp_path / "kb/relations"
+    (rels_root / "chars").mkdir(parents=True, exist_ok=True)
+    # Pre-existing char_b relation file from an earlier full bake.
+    existing_b = paths.char_relations_path(rels_root, "char_b")
+    existing_b.write_text(
+        '{"head": "char_b", "type": "member_of", "tail": "ent_x", "tail_name": "X"}\n',
+        encoding="utf-8",
+    )
+
+    chars = {
+        "char_a": {"char_id": "char_a", "name": "A"},
+        "char_b": {"char_id": "char_b", "name": "B"},
+    }
+    client = FakeClient(responses=[_wrap("")])
+    relations_bake.bake_relations_all(
+        kb_root, rels_root, client, {}, chars, only=["char_a"], force=True,
+    )
+    # char_b's file must survive — `only=["char_a"]` is additive, not destructive.
+    assert existing_b.is_file()
 
 
 def test_bake_nameless_char_is_skipped(tmp_path):

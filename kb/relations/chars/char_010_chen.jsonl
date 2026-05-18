@@ -1,1 +1,2 @@
-{"head": "char_010_chen", "type": "ally_of", "tail": "char_002_amiya", "tail_name": "阿米娅"}
+{"head": "char_010_chen", "type": "origin_from", "tail": "ent_a21077", "tail_name": "龙门", "source_section": "基础档案", "quote": "【出身地】龙门", "notes": "出身地"}
+{"head": "char_010_chen", "type": "member_of", "tail": "ent_9ee096", "tail_name": "罗德岛", "source_section": "客观履历", "quote": "现作为特别人员协助罗德岛行动，并为现场提供战术指挥支援。", "notes": "协助行动"}

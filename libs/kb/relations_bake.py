@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable, Optional
@@ -176,15 +175,15 @@ _PROMPT_OVERHEAD = len(SYSTEM_PROMPT_RELATIONS) + len(
 
 # --- response parsing ------------------------------------------------
 
-# A bake line is `type;tail;source_section;quote[;notes]` — five
-# semicolon-separated fields, the last (notes) optional. ASCII `;`
-# inside any field is disallowed by the prompt (the LLM is told to
-# replace it with `，`); CJK fullwidth `；` is fine and stays in the
-# quote verbatim. Empty / `#` / blank lines are ignored.
-_LINE_RE = re.compile(
-    r"^\s*([^;]+?)\s*;\s*([^;]+?)\s*;\s*([^;]+?)\s*;\s*([^;]+?)\s*"
-    r"(?:;\s*(.+?))?\s*$"
-)
+# A bake line is `type;tail;source_section;quote[;notes]` — four
+# required fields plus optional notes. The prompt instructs the LLM to
+# replace ASCII `;` in source text with `，`, so the first four splits
+# correspond 1:1 to fields; anything from the 5th `;` onward folds into
+# notes (allowing trailing `;` with empty notes, which the LLM emits
+# more often than not). CJK fullwidth `；` inside the quote is fine —
+# it isn't a delimiter.
+_MIN_FIELDS = 4
+_NOTES_FIELD = 4
 
 
 @dataclass
@@ -215,15 +214,12 @@ def parse_relations_block(body: str) -> tuple[list[_ParsedLine], list[dict]]:
         s = line.strip()
         if not s or s.startswith("#"):
             continue
-        m = _LINE_RE.match(s)
-        if not m:
+        parts = [p.strip() for p in s.split(";", _NOTES_FIELD)]
+        if len(parts) < _MIN_FIELDS:
             warnings.append({"line_no": i, "raw": line, "reason": "unparseable line"})
             continue
-        rtype = m.group(1).strip()
-        tail = m.group(2).strip()
-        section = m.group(3).strip()
-        quote = m.group(4).strip()
-        notes = m.group(5)
+        rtype, tail, section, quote = parts[0], parts[1], parts[2], parts[3]
+        notes_raw = parts[_NOTES_FIELD] if len(parts) > _NOTES_FIELD else ""
         if not rtype or not tail or not section or not quote:
             warnings.append({
                 "line_no": i,
@@ -237,7 +233,7 @@ def parse_relations_block(body: str) -> tuple[list[_ParsedLine], list[dict]]:
                 tail_surface=tail,
                 source_section=section,
                 quote=quote,
-                notes=(notes.strip() if notes else None),
+                notes=(notes_raw or None),
                 line_no=i,
             )
         )
@@ -519,10 +515,13 @@ def bake_relations_all(
         force=force, persist=_persist, progress=progress,
     )
 
-    if prune and not report.terminal_error:
+    # Prune only on a full-corpus run. When `only` is set the user is
+    # asking for a partial bake; pruning everything-not-in-`only` would
+    # destroy the rest of the cache (a real footgun caught during the
+    # PR5 single-char test). The full-corpus path still cleans up
+    # chars that have left `char_manifests` entirely.
+    if prune and only is None and not report.terminal_error:
         report.pruned = prune_stale_char_relations(relations_root, set(selected))
-        # Strip manifest entries for pruned chars so a future run sees
-        # them as truly absent rather than "cached but file deleted".
         for cid in report.pruned:
             section.pop(cid, None)
 
