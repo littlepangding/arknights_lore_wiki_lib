@@ -400,15 +400,32 @@ def estimate_char_cost(
 
 # --- char selection -------------------------------------------------
 
+# IS-mode (Integrated Strategies) reserve-operator generics. char_600
+# through char_617 are gameplay-only placeholders ("预备干员-先锋" etc.);
+# their handbooks are empty, and the LLM responds by fabricating quotes
+# from general Arknights knowledge while citing non-existent `客观履历`
+# sections. Exclude them from selection so future bakes don't burn
+# tokens producing schema-grounded but content-fabricated rows.
+_RESERVE_OPERATOR_BLOCKLIST: frozenset[str] = frozenset(
+    f"char_{n:03d}_" for n in range(600, 618)
+)
+
+
+def _is_reserve_operator(cid: str) -> bool:
+    return any(cid.startswith(prefix) for prefix in _RESERVE_OPERATOR_BLOCKLIST)
+
 
 def _select_chars(
     char_manifests: dict[str, dict],
     only: Optional[Iterable[str]],
 ) -> dict[str, dict]:
     """Restrict to the requested char_ids when `only` is set. Drops
-    nameless chars (no display name → no useful bake target)."""
+    nameless chars (no display name → no useful bake target) and the
+    IS-mode reserve-operator generics (`char_600`–`char_617`)."""
     selected = {
-        cid: mf for cid, mf in char_manifests.items() if mf.get("name")
+        cid: mf
+        for cid, mf in char_manifests.items()
+        if mf.get("name") and not _is_reserve_operator(cid)
     }
     if only:
         only_set = set(only)

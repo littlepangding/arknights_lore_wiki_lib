@@ -747,3 +747,33 @@ only full-corpus runs may prune. Regression test:
   not representative until the entity index catches up.
 - Optional post-bake quote validator (substring check against
   handbook) — small code, no spend, can land alongside the paid run.
+
+### 2026-05-18 — Curate IS-mode reserve operators out of relations bake
+
+**User intent:** After the PR5 re-bake left 10 reserve-operator chars unbaked
+when the Flash quota expired (`char_608_acpion` → `char_617_sharp2`), the user
+questioned whether the quota-stop was coincidental with task completion. The
+audit revealed it wasn't (the batch driver halts on `TerminalQuotaError`, so
+the 9 chars after `char_608` were never attempted) and surfaced a deeper
+issue: the `char_600`–`char_607` reserve ops *did* bake but all five
+non-empty results (603/604/605/606/607) are LLM fabrications — those chars
+have **zero handbook content** in the KB, yet the LLM produced rows citing
+non-existent `客观履历` sections with invented quotes (including 606's
+plausible-looking 凯尔希/近卫/重装 voice lines). The bake log already
+showed the LLM saying "the handbook is empty, I'll fall back to general AK
+knowledge" before producing these rows.
+
+**Outcome:**
+- Added `_RESERVE_OPERATOR_BLOCKLIST = char_600`–`char_617` to
+  `libs/kb/relations_bake.py:_select_chars`, so future bakes skip the
+  IS-mode reserve-operator generics entirely.
+- Deleted all 18 stale/fabricated per-char relation files under
+  `kb/relations/chars/char_60?_*.jsonl` and `char_61?_*.jsonl`.
+- Removed the 18 manifest entries from `kb/relations/manifest.json`.
+- Re-ran `scripts.kb.build`: collated `kb/data/relations.jsonl` dropped
+  from 2391 → 2330 rows. Grounding rate jumped to **100.0% (2330/2330)** —
+  the 53 ungrounded rows we had post-PR5 were all reserve-op fabrications.
+- Test suite (667 tests) remains green.
+- Defers (still): post-bake substring-quote validator for the remaining
+  Flash-baked chars whose handbooks *do* exist but whose quotes haven't
+  been verified verbatim.
