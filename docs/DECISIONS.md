@@ -687,3 +687,63 @@ production code, no LLM spend. 663/663 tests pass on the live KB.
 - 陈 → resolves to `char_010_chen` and is the ONLY entity named 陈 (catches: `min_event_count` floor regression).
 - act6d5 / 星熊 → `summary_qa.build_qa_report` continues to flag the known participant-drift finding.
 - relations → every collated row obeys `navigation_only ⇔ not is_grounded(row)`.
+
+### 2026-05-17 — PR5: relation evidence prompt + parser (code-only)
+
+**User intent:** Address codex review #09 P2.2 (add evidence quotes to
+relation bake rows). PR3.1 added the schema (`source_section`,
+`quote`, derived `navigation_only`); PR5 makes the bake actually emit
+those fields so a future paid re-bake will populate them.
+
+**Outcome:** Code-only landing — prompt + parser updated, regression
+test added, single-char sample run on `char_010_chen` proves the new
+prompt produces parseable grounded output. No full re-bake yet.
+
+**Shipped (no LLM spend in CI):**
+- `USER_PROMPT_RELATIONS` extended: line format
+  `type;tail;notes` → `type;tail;source_section;quote;notes`. Source-
+  section + quote are now required per assertion; the prompt explicitly
+  asks for verbatim ≤50字 quotes and forbids ASCII `;` in any field
+  (CJK `；` inside quotes is fine — `split(";", 4)` makes the
+  delimiter unambiguous).
+- `parse_relations_block` switched from regex to `str.split(";", 4)` —
+  handles trailing `;` with empty notes (real LLM output shape) and
+  preserves CJK punctuation in quotes. `_LINE_RE` replaced by
+  `_MIN_FIELDS` / `_NOTES_FIELD` constants. Dropped the now-unused
+  `re` import.
+- `assemble_char_rows` writes `source_section` + `quote` on every
+  resulting row; rows without them land in `parse_warnings` and are
+  dropped (curator's punch list).
+- `EST_RELATIONS_OUT_CHARS` 1000 → 2500 to reflect the new row size.
+
+**Bug caught during sample run — `--char X --force` was pruning the
+other 443 chars' relation files.** `bake_relations_all` passed
+`set(selected)` (the filter) to `prune_stale_char_relations`, treating
+everything-not-in-`only` as stale. Recovered via `git restore` since
+`kb/relations/` is committed. Fix: suppress prune when `only` is set;
+only full-corpus runs may prune. Regression test:
+`test_bake_only_filter_does_not_prune_other_chars`.
+
+**Sample evidence (`char_010_chen`):**
+- LLM call: 1, ~16k in / ~16k out / 32s wall / ~$0.05.
+- Emitted: 5 assertions, all 5-field, all with verbatim handbook quotes.
+- After resolve: 2 kept (`origin_from→龙门`, `member_of→罗德岛`), 3
+  dropped as unresolved tail (`龙门近卫局`, `龙门近卫局特别督察组`,
+  `维多利亚皇家近卫学校` — these need curated entity entries to
+  reach the ground-truth tier).
+- Both kept quotes pass verbatim substring grounding against the
+  chen handbook. `char_010_chen.jsonl` is the first row in the table
+  with `navigation_only=False` after the next `kb_build`.
+
+**Full re-bake estimate (deferred to a paid run):**
+- 422 LLM calls, ~5.96M input + ~1.06M output ≈ ~7.02M tokens total.
+- At Gemini 3.1 Pro typical pricing: ~$4.50 corpus-wide.
+- Flash would be ~10× cheaper but lower grounding fidelity.
+- The bake is hash-gated and resume-safe; an interrupt is cheap.
+
+**Open before the paid run:**
+- Curate the high-frequency unresolved-tail surfaces (`龙门近卫局` and
+  similar) so the keep-rate stays high. The sample's 2/5 keep ratio is
+  not representative until the entity index catches up.
+- Optional post-bake quote validator (substring check against
+  handbook) — small code, no spend, can land alongside the paid run.
