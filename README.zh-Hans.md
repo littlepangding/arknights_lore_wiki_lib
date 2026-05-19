@@ -170,7 +170,8 @@ source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token�
 |---|---|
 | `update-lore-wiki` | 游戏数据更新后的端到端 wiki 更新流程：找新故事 → 确认 → LLM 概括 → 发现候选角色 → 确认 → LLM 生成角色页 → 编译 → PR。在每次 LLM 调用前强制人工审核闸口。 |
 | `refresh-kb` | 把 `kb/data/`（确定性构建）和 `kb/summaries/`（LLM 活动摘要）刷新到最新。同一个流程既能首次完整构建，也能后续增量刷新；`kb_build` 幂等、`kb_summarize` 命中 hash 缓存即跳过，所以对没变过的内容反复跑不花钱。 |
-| `audit-wiki-page` | 审核某一个 `char_v3` wiki 页面与知识库的一致性：5 道确定性 pass + 逐条 claim 的 LLM grounding + 跨页一致性探测。LLM 调用前后共三道人工闸口。仅做报告 —— 不会写入 `arknights_lore_wiki/`。 |
+| `audit-wiki-page` | 审核某一个 wiki 页面（`char_v3/<file>.txt` 或 `data/stories/<event_id>.txt` —— 类型自动识别）与知识库的一致性：5 道确定性 pass（角色）/ 3 道（剧情）+ 逐条 claim 的 LLM grounding + 跨页一致性探测。LLM 调用前后共三道人工闸口。仅做报告 —— 不会写入 `arknights_lore_wiki/`。 |
+| `audit-claim` | 单条 claim 的 agent 编排式验证器。便宜优先：先 `（出自...）` 取证 + 罕见短语 grep（不调 LLM）；只有这条路径走不通时才升级到 Gemini Flash 摘要语义筛选，再 Gemini Pro 在冻结 pack 上下判断。当 `audit-wiki-page` 返回 不确定/无依据、想确认字面重叠排序器是不是真的找到对的章节时，作为外科手术式的兜底。 |
 
 每个 skill 都在 `.claude/skills/` 下有自己的文件夹。读对应的 `SKILL.md` 可以看到准确的前置条件、流程和触发词。
 
