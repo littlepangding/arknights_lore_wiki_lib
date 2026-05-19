@@ -293,6 +293,19 @@ This pairs with `kb.audit_claim --name <name> --claim "..."` when you
 want to spend on an LLM verdict against the assembled pack — same
 resolver, same source pack, just adds the audit call on top.
 
+### Recipe 6 — Per-claim agentic verifier: the `audit-claim` skill
+
+When `kb_audit_wiki` returns 不确定 / 无依据 on a claim and you suspect the source pack didn't reach the right stage, invoke the per-claim agentic skill instead of re-running the fixed pipeline at higher cost. The skill prefers **free recall** primitives — citation fetch + verbatim grep — and only pays for an LLM call once the right pack is assembled.
+
+See `.claude/skills/audit-claim/SKILL.md` for the workflow. Typical loop, in escalating cost order:
+
+1. **Diagnose** the claim shape — has `（出自…）` citation? Quoted `<name>:<text>` dialogue lines? Distinctive CJK 4-grams (`我好想你`, `航行日志`, `欢迎回来，凯尔希`)?
+2. **Free recall** — fetch the cited chunk via `kb.query event stage / char get / summary event`, *or* grep the distinctive phrases scoped to the event: `grep -rln "<phrase>" kb/data/events/<eid>/`. Intersection of phrase hits ≈ the source stage.
+3. **Free fallback** (when grep misses) — pull stage summaries (`kb/summaries/stages/<eid>/*.md`, ~1KB each) + 1 Gemini Flash call to ask "which stages likely contain this claim?"
+4. **Verdict** — assemble the stages into a frozen pack; `kb.audit_claim --pack-file <pack.json> --llm cli --model gemini-3.1-pro-preview` for the judgement.
+
+**Why this exists:** the literal-overlap ranker in `_select_candidate_stages` (`libs/kb/source_pack.py`) scores stages by claim-text n-gram overlap. When a wiki claim's distinctive vocabulary concentrates on the *setup* (e.g. main_17 claim #4: 代码转移, 转储盒, 创生舱) but the *climax dialogue* lives in a later stage that overlaps mainly on high-frequency tokens (凯尔希/Mon3tr/我/欢迎回来), the climax stage drops out of the top-K and the verdict comes back 无依据 — a false positive. A grep on the climax-only phrase ("我好想你" in claim #4) finds the right stage instantly. **All free-path tools are listed in "Capabilities at a glance" above — the skill just composes them.**
+
 ## When to use which LLM backend
 
 - **Default (Gemini CLI):** cheap, long context, good at zh. Use for bulk summarization and audit work.

@@ -89,9 +89,16 @@ The KB is designed for command-line consumption by an agent or a human:
 .venv/bin/python -m scripts.kb.query char appearances char_002_amiya             # every (event, stage) this char shows up in, tiered
 .venv/bin/python -m scripts.kb.query char card char_002_amiya          # deterministic fact card (basics / 客观履历 / skins / modules / storysets)
 .venv/bin/python -m scripts.kb.query grep 巨枭 --in summaries          # search the baked event summaries (high-signal); also --in events|chars|all
+.venv/bin/python -m scripts.kb.query entity resolve 作家                # entity layer: operators + curated NPCs + auto-seeded unknowns
+.venv/bin/python -m scripts.kb.query entity get ent_dab856              # one entity record (id, kind, names, sources)
+.venv/bin/python -m scripts.kb.query relations for char_010_chen        # typed assertions touching one entity (after `kb.relations` bake)
+.venv/bin/python -m scripts.kb.query relations between char_010_chen char_1050_chen3
+.venv/bin/python -m scripts.kb.query relations cooccur char_010_chen    # deterministic char-pair co-occurrence (always available)
+.venv/bin/python -m scripts.kb.lookup 作家                              # free-form name → assembled dossier (no LLM); --md for navigation summary
+.venv/bin/python -m scripts.kb.lookup 作家 --claim "作家讲述塔拉的故事"   # rank candidate stages by overlap with the claim
 ```
 
-JSON output by default; `--text` returns raw chunks where applicable. The fact card is deterministic (parsed from `character_table` + `handbook_info_table`, every field tagged with its source) — it's the cheapest correctness anchor for checking a wiki page's basics.
+JSON output by default; `--text` returns raw chunks where applicable. The fact card is deterministic (parsed from `character_table` + `handbook_info_table`, every field tagged with its source) — it's the cheapest correctness anchor for checking a wiki page's basics. `kb.lookup` is the read-path companion to `kb.audit_claim --name`: it takes any free-form name / alias / id, resolves through the entity registry (ambiguous names exit 2 with all candidates listed), and dumps the same source pack the auditor would feed the LLM.
 
 **Char↔stage edges come in three layers** (`event chars` / `char appearances` merge them; `--source` picks one):
 - `deterministic` — the exact handbook-storyset links (372/372 verified). Ground truth; always passes any `--min-tier`.
@@ -115,22 +122,45 @@ Optional layer — small zh summaries committed to git as a navigation aid. Two 
 
 Source-hash cache: re-runs over unchanged events are no-ops (no token re-spend). A real run streams a per-event progress line (`[i/N] <event_id>  done X/Y ev  ~tok_done/tok_total  elapsed  ETA ~…`) so a multi-hour bake isn't silent. Malformed-tag responses are first repaired heuristically (unclosed trailing tag, full-width brackets, markdown labels) before any re-ask; the raw text of *every* model response is archived under `llm_archive/<date>/` (gitignored — they cost tokens and the committed `.md` keeps only a canonicalized subset; `--no-archive` to skip, `--archive-dir` / `keys.json llm_archive_path` to relocate). `--estimate` calls no LLM — it just prints the projected cost (events to run, single vs multi pass, LLM calls, input/output/total chars ≈ tokens) of the run that *would* happen; honors `--event` / `--force`.
 
-### 5. Audit a published wiki page against the KB
+A read-only QA report over the baked summaries lives at `scripts.kb.summary_qa` (markdown by default, `--json` to switch): flags `<关键人物>` rows whose name failed to resolve, summaries that under-mention top participants, etc. — useful before promoting a summaries bake into a relations or audit run.
 
-Once a `char_v3/<file>.txt` page exists, you can check it against the KB for omissions, wrong attributions, and ungrounded claims. Five deterministic passes (`tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation`) plus per-claim LLM grounding plus a cross-page consistency probe — gated end-to-end so each LLM call is confirmed before it runs:
+### 5. Bake typed relations (`kb/relations/`)
+
+One LLM call per operator reads `profile.txt` + `archive.txt` + `voice.txt` and emits typed assertions (`member_of`, `mentor_of`, `identifies_as`, …) with grounded evidence — each row is `type;tail;source_section;quote;notes`, where `quote` is one line copied verbatim from the handbook. Per-char files land at `kb/relations/chars/<char_id>.jsonl` (committed). The collated view at `kb/data/relations.jsonl` (and the `kb.query relations for|between|cooccur` answers) is rebuilt by `kb.build` from these per-char files plus the curated override.
+
+```bash
+.venv/bin/python -m scripts.kb.relations --char char_002_amiya          # one operator
+.venv/bin/python -m scripts.kb.relations                                 # all operators (token cost)
+.venv/bin/python -m scripts.kb.relations --estimate                      # dry-run: chars left, calls, ≈ tokens
+.venv/bin/python -m scripts.kb.relations --llm cli --model gemini-3.1-pro-preview
+```
+
+Hash-gated manifest at `kb/relations/manifest.json`: unchanged handbooks are skipped on re-run (no token re-spend; `--force` overrides). Persisted after every write — a kill / quota wall mid-bake never loses paid-for work; just re-run to resume. Generic IS-mode reserve-operator placeholders (`char_504`–`char_507`, `char_600`–`char_617`) are excluded by default — their handbooks are empty, so the LLM hallucinates citations against general game knowledge. Post-bake, re-run `kb.build` so the new per-char files collate into `kb/data/relations.jsonl` and become visible to `kb.query relations …`.
+
+### 6. Audit a published wiki page against the KB
+
+Once a `char_v3/<file>.txt` or `data/stories/<event_id>.txt` page exists, you can check it against the KB for omissions, wrong attributions, and ungrounded claims. Target kind is auto-detected from the path (`--kind char|story` to override):
+
+- **Char wikis** — six passes: `tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation` (all code, free) + `claim_grounding` (LLM — one call per parsed `<剧情高光>` / `<战斗表现>` / `<trivia>` / `<详细介绍>` claim).
+- **Story wikis** — four passes: `tags` / `event` / `story_omission` (all code, free; `story_omission` flags speakers in stages absent from `<关键人物>` + `<角色剧情概括>` + the page haystack — Signal 1) + `claim_grounding` (LLM, source-pack anchored on the event).
+
+Plus a cross-page consistency probe. End-to-end gating means each LLM call is confirmed before it runs:
 
 ```bash
 .venv/bin/python -m scripts.kb.health                                       # is the KB built? counts + staleness
 .venv/bin/python -m scripts.kb.audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
                                                                             # deterministic passes + claim/budget estimate (no LLM)
+.venv/bin/python -m scripts.kb.audit_wiki --target arknights_lore_wiki/data/stories/act12side.txt --dry-run
+                                                                            # story audit auto-detected from the path
 .venv/bin/python -m scripts.kb.audit_wiki --target ... --llm cli --model gemini-3-flash-preview
                                                                             # full run incl. per-claim grounding
+.venv/bin/python -m scripts.kb.audit_wiki --target ... --no-llm             # deterministic only — skip LLM grounding entirely
 .venv/bin/python -m scripts.kb.source_pack --char char_010_chen --claim "<one claim>" --citation "干员档案"  # what the auditor would feed the LLM
 .venv/bin/python -m scripts.kb.audit_claim --pack <pack.json> --claim "..." --llm cli                       # grade a single claim
 .venv/bin/python -m scripts.kb.consistency --head char_010_chen                                              # cross-page deterministic probe
 ```
 
-`kb_audit_wiki` is hash-gated via `tmp/audit/manifest.json`: re-running the same target without `--force` is a no-op. Output is a markdown report at `tmp/audit/<basename>_<timestamp>.md` (gitignored) with one section per pass. `kb_consistency` runs three deterministic seeds — `shared_named_entity_drift`, `hinted_relation_over_id`, `sibling_card_conflict` — surfacing the cross-page contradictions a single-page audit can't see. **The whole flow is report-only — nothing in `arknights_lore_wiki/` is written.** For interactive use, invoke `/audit-wiki-page` (below) instead of running these by hand.
+`audit_wiki` is hash-gated via `tmp/audit/manifest.json`: re-running the same target without `--force` is a no-op. Output is a markdown report at `tmp/audit/<basename>_<timestamp>.md` (gitignored) with one section per pass. `--max-claims N` caps LLM spend per run (default 50). `consistency` runs three deterministic seeds — `shared_named_entity_drift`, `hinted_relation_over_id`, `sibling_card_conflict` — surfacing the cross-page contradictions a single-page audit can't see. **The whole flow is report-only — nothing in `arknights_lore_wiki/` is written.** For interactive use, invoke `/audit-wiki-page` (below) instead of running these by hand.
 
 ## Skills (Claude Code)
 
@@ -139,8 +169,9 @@ Repo-local skills under `.claude/skills/` orchestrate the multi-step flows so yo
 | Skill | What it does |
 |---|---|
 | `update-lore-wiki` | The end-to-end wiki update flow after game data lands: find new stories → confirm → LLM-summarize → discover candidate chars → confirm → LLM-generate char wikis → compile → PR. Enforces the human review gates before any LLM call. |
-| `refresh-kb` | Bring `kb/data/` (deterministic build) and `kb/summaries/` (LLM event summaries) up to date. Same flow handles first-time full builds and later incremental refreshes; `kb_build` is idempotent and `kb_summarize` is hash-skip cached, so running it freely costs nothing for unchanged content. |
-| `audit-wiki-page` | Audit one `char_v3` wiki page against the KB: 5 deterministic passes + per-claim LLM grounding + cross-page consistency probe. Three human gates around the LLM calls. Report-only — never writes to `arknights_lore_wiki/`. |
+| `refresh-kb` | Bring `kb/data/` (deterministic build), `kb/summaries/` (LLM event + stage summaries), and `kb/relations/` (LLM typed relations) up to date. Same flow handles first-time full builds and later incremental refreshes; `kb.build` is idempotent and the LLM bakes are hash-skip cached, so re-running over unchanged content costs nothing. |
+| `audit-wiki-page` | Audit one wiki page (`char_v3/<file>.txt` or `data/stories/<event_id>.txt` — kind auto-detected) against the KB: 5 deterministic passes (char) / 3 (story) + per-claim LLM grounding + cross-page consistency probe. Three human gates around the LLM calls. Report-only — never writes to `arknights_lore_wiki/`. |
+| `audit-claim` | Agent-orchestrated verifier for ONE claim. Cheap-first: tries citation fetch + rare-phrase grep (free, 0 LLM) before paying. Only escalates to a Gemini Flash semantic-pick on stage summaries when grep misses, then a Gemini Pro verdict against a frozen pack. Use as the surgical fallback when `audit-wiki-page` returns 不确定 / 无依据 and you want to verify whether the literal-overlap ranker reached the right stage. |
 
 Each skill lives in its own folder under `.claude/skills/`. Read the `SKILL.md` to see the exact preconditions, workflow, and trigger phrases.
 
@@ -155,12 +186,13 @@ libs/
   ui.py           # render data/*.txt → docs/*.md for the published wiki
   kb/             # the knowledge-base package (paths, chunker, indexer, query, cards, entities,
                   #  participants, cooccurrence, relations, relations_bake, summarize,
-                  #  citations, health, source_pack, audit_claim, audit_wiki, consistency)
+                  #  summary_qa, citations, health, source_pack, audit_claim, audit_wiki,
+                  #  consistency)
 scripts/
   find_new_stories.py + find_chars_in_new_stories.py  # update-flow helpers
   get_story_wiki.py + get_char_wiki_v3.py             # LLM generators
   compile_website.py                                   # render wiki docs
-  kb/             # KB CLIs — build / query / lookup / summarize / relations
+  kb/             # KB CLIs — build / query / lookup / summarize / summary_qa / relations
                   #  / health / source_pack / audit_claim / audit_wiki / consistency
 kb/                # KB on-disk artifacts (single top-level anchor)
   data/             # deterministic raw chunks + indexes  (gitignored)
