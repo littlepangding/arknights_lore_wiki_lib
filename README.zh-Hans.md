@@ -89,9 +89,16 @@ python3 -m venv .venv
 .venv/bin/python -m scripts.kb.query char appearances char_002_amiya             # 该角色出现在每个 (event, stage) 的分层视图
 .venv/bin/python -m scripts.kb.query char card char_002_amiya          # 确定性事实卡（基础档案 / 客观履历 / 皮肤 / 模组 / storyset）
 .venv/bin/python -m scripts.kb.query grep 巨枭 --in summaries          # 在已烤的活动摘要里搜索（信号高）；也可 --in events|chars|all
+.venv/bin/python -m scripts.kb.query entity resolve 作家                # 实体层：干员 + curated NPC + 自动播种的"未知"
+.venv/bin/python -m scripts.kb.query entity get ent_dab856              # 单条实体记录（id、kind、names、sources）
+.venv/bin/python -m scripts.kb.query relations for char_010_chen        # 涉及该实体的类型化断言（需先 `kb.relations` 烤过）
+.venv/bin/python -m scripts.kb.query relations between char_010_chen char_1050_chen3
+.venv/bin/python -m scripts.kb.query relations cooccur char_010_chen    # 确定性的角色对共现（一直可用，无需 LLM 烤制）
+.venv/bin/python -m scripts.kb.lookup 作家                              # 自由文本名 → 组装好的 dossier（不调 LLM）；`--md` 可输出导航 markdown
+.venv/bin/python -m scripts.kb.lookup 作家 --claim "作家讲述塔拉的故事"   # 让候选章节按与 claim 的字面重叠重新排序
 ```
 
-默认输出 JSON；`--text` 在可行时返回原始 chunk。事实卡是确定性的（直接从 `character_table` + `handbook_info_table` 解析、每个字段标注来源），是检查百科页"基础信息"对不对的最便宜的核验锚点。
+默认输出 JSON；`--text` 在可行时返回原始 chunk。事实卡是确定性的（直接从 `character_table` + `handbook_info_table` 解析、每个字段标注来源），是检查百科页"基础信息"对不对的最便宜的核验锚点。`kb.lookup` 是 `kb.audit_claim --name` 的读路径同伴：接受任意自由文本名 / 别名 / id，走实体注册表解析（含义有歧义时 exit 2 列出所有候选），并输出审核器会喂给 LLM 的同一份 source pack。
 
 **角色↔章节边层共有三层**（`event chars` / `char appearances` 把它们合并；用 `--source` 指定层）：
 - `deterministic` —— 精确的 handbook-storyset 链接（已验证 372/372）。Ground truth，永远通过任何 `--min-tier`。
@@ -115,22 +122,45 @@ python3 -m venv .venv
 
 source-hash 缓存：对没变过的活动重跑是 no-op（不重复花 token）。真实运行时每个活动一行进度日志（`[i/N] <event_id>  done X/Y ev  ~tok_done/tok_total  elapsed  ETA ~…`），多小时的烤制不会沉默无声。如果模型返回的标签格式错乱，先做启发式修补（未闭合的末尾标签、全角括号、markdown 标签名等），修补失败才会重新提问；*每一次*模型响应的原文都会归档到 `llm_archive/<date>/` 下（gitignored —— 这些数据花钱了，而入 git 的 `.md` 只保留规范化的子集；`--no-archive` 可关闭，`--archive-dir` / `keys.json llm_archive_path` 可指定位置）。`--estimate` 不调用 LLM —— 仅打印计划运行的成本预测（要跑的活动数、单遍 vs 多遍、LLM 调用数、输入/输出/总字符 ≈ token），会响应 `--event` / `--force`。
 
-### 5. 审核已发布的 wiki 页面与知识库的一致性
+针对已烤摘要的只读 QA 报告在 `scripts.kb.summary_qa`（默认 markdown，`--json` 可切换）：标出 `<关键人物>` 中名字解析失败的行、对前几名参与者关注度过低的摘要等 —— 把摘要烤制推到 relations / audit 之前先跑一次，比较稳妥。
 
-一旦 `char_v3/<file>.txt` 已存在，可以用知识库去核对它，查找遗漏、归属错误、缺乏依据的论述。五道确定性 pass（`tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation`）+ 逐条论述的 LLM grounding + 跨页一致性探测 —— 全流程都有人工闸口，每个 LLM 调用都需要先确认：
+### 5. 烤制类型化关系（`kb/relations/`）
+
+每个干员一次 LLM 调用，读 `profile.txt` + `archive.txt` + `voice.txt`，输出带证据的类型化断言（`member_of`、`mentor_of`、`identifies_as`、…）—— 每行 `type;tail;source_section;quote;notes`，其中 `quote` 是从档案里一字不差摘录的一行。每个角色一份 jsonl 文件落在 `kb/relations/chars/<char_id>.jsonl`（入 git）。汇总视图 `kb/data/relations.jsonl`（以及 `kb.query relations for|between|cooccur` 的返回值）由 `kb.build` 从这些 per-char 文件 + 人工 override 重新合成。
+
+```bash
+.venv/bin/python -m scripts.kb.relations --char char_002_amiya          # 单个干员
+.venv/bin/python -m scripts.kb.relations                                 # 全量干员（消耗 token）
+.venv/bin/python -m scripts.kb.relations --estimate                      # 干跑：剩多少角色 / LLM 调用 / ≈ token
+.venv/bin/python -m scripts.kb.relations --llm cli --model gemini-3.1-pro-preview
+```
+
+`kb/relations/manifest.json` hash 门控：档案没变过的角色在重跑时跳过（不重复花 token；`--force` 可绕过）。每写一份就持久化 —— 中途被 kill / 撞配额墙也不会丢失已付费的工作；直接重跑即可继续。集成模式的预备干员占位符（`char_504`–`char_507`、`char_600`–`char_617`）默认排除 —— 它们的档案为空，LLM 会拿通用游戏知识硬编"引用"。烤完后重跑 `kb.build`，新的 per-char 文件才会汇总进 `kb/data/relations.jsonl`、被 `kb.query relations …` 看到。
+
+### 6. 审核已发布的 wiki 页面与知识库的一致性
+
+一旦 `char_v3/<file>.txt` 或 `data/stories/<event_id>.txt` 页面已存在，可以用知识库去核对它，查找遗漏、归属错误、缺乏依据的论述。审核器从路径自动识别目标类型（`--kind char|story` 可显式指定）：
+
+- **角色 wiki** —— 六道 pass：`tags` / `xref` / `entity_diff` / `card_check` / `relation_navigation`（均为代码、不花钱）+ `claim_grounding`（LLM —— 每条解析到的 `<剧情高光>` / `<战斗表现>` / `<trivia>` / `<详细介绍>` 一次调用）。
+- **剧情 wiki** —— 四道 pass：`tags` / `event` / `story_omission`（均为代码、不花钱；`story_omission` 把在章节里说过话、但在 `<关键人物>` + `<角色剧情概括>` + 页面正文中都缺席的 speaker 捞出来 —— Signal 1）+ `claim_grounding`（LLM，证据包锚定在活动上）。
+
+再加一个跨页一致性探测。端到端有人工闸口，每个 LLM 调用都需要先确认：
 
 ```bash
 .venv/bin/python -m scripts.kb.health                                       # KB 构建到位了吗？数量 + 陈旧度
 .venv/bin/python -m scripts.kb.audit_wiki --target arknights_lore_wiki/data/char_v3/char_010_chen.txt --dry-run
                                                                             # 仅跑确定性 pass + 待审 claim/预算估算（不调 LLM）
+.venv/bin/python -m scripts.kb.audit_wiki --target arknights_lore_wiki/data/stories/act12side.txt --dry-run
+                                                                            # 剧情 wiki 审核，从路径自动识别
 .venv/bin/python -m scripts.kb.audit_wiki --target ... --llm cli --model gemini-3-flash-preview
                                                                             # 完整运行，包含逐条 claim 的 LLM 验证
+.venv/bin/python -m scripts.kb.audit_wiki --target ... --no-llm             # 只跑确定性 pass —— 完全跳过 LLM grounding
 .venv/bin/python -m scripts.kb.source_pack --char char_010_chen --claim "<某条论述>" --citation "干员档案"  # 看一眼审核器会喂给 LLM 的证据包
 .venv/bin/python -m scripts.kb.audit_claim --pack <pack.json> --claim "..." --llm cli                       # 单独评一条 claim
 .venv/bin/python -m scripts.kb.consistency --head char_010_chen                                              # 跨页一致性探测（不调 LLM）
 ```
 
-`kb_audit_wiki` 通过 `tmp/audit/manifest.json` hash 门控：同一目标在 `--force` 缺席时是 no-op。输出是一份 markdown 报告 `tmp/audit/<basename>_<timestamp>.md`（gitignored），每个 pass 一个章节。`kb_consistency` 跑三种确定性 seed —— `shared_named_entity_drift`、`hinted_relation_over_id`、`sibling_card_conflict` —— 把单页审核看不见的跨页矛盾捞出来。**整套流程仅做报告 —— `arknights_lore_wiki/` 不会被改写。** 交互式使用请调 `/audit-wiki-page`（见下），不要手动拼步骤。
+`audit_wiki` 通过 `tmp/audit/manifest.json` hash 门控：同一目标在 `--force` 缺席时是 no-op。输出是一份 markdown 报告 `tmp/audit/<basename>_<timestamp>.md`（gitignored），每个 pass 一个章节。`--max-claims N` 限制单次 LLM 花费（默认 50）。`consistency` 跑三种确定性 seed —— `shared_named_entity_drift`、`hinted_relation_over_id`、`sibling_card_conflict` —— 把单页审核看不见的跨页矛盾捞出来。**整套流程仅做报告 —— `arknights_lore_wiki/` 不会被改写。** 交互式使用请调 `/audit-wiki-page`（见下），不要手动拼步骤。
 
 ## Skills（Claude Code）
 
