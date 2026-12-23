@@ -2,7 +2,7 @@
   const q = document.getElementById("q"), box = document.getElementById("hits"), up = document.body.dataset.up;
   let data, on = -1, turn = 0;
   const norm = s => s.toLowerCase().replace(/[\s·・•.\-'’“”"]/g, "");
-  const load = () => data ||= fetch(up + "search.json").then(r => { if (!r.ok) throw 0; return r.json(); })
+  const load = () => data ||= fetch(up + "search.json?v=" + document.body.dataset.v).then(r => { if (!r.ok) throw 0; return r.json(); })
     .then(d => d.map(([t, u, k, a, f]) => ({ t, u, k, a, f, n: norm(t), an: a.map(norm) }))).catch(() => { data = null; throw 0; });
   const score = (e, s) => {
     if (e.n === s) return [0]; const i = e.an.indexOf(s); if (i >= 0) return [1, e.a[i]];
@@ -47,12 +47,31 @@
     btns.forEach(x => x.setAttribute("aria-pressed", String(on && x === b)));
     tiles.forEach(t => { t.hidden = on && t.dataset.class !== b.dataset.class; });
   });
+  // char_index.html#class-medic (the front page's side bar) opens with that class picked
+  const pick = () => {
+    const b = bar.querySelector(`button[data-class="${CSS.escape(location.hash.replace("#class-", ""))}"]`);
+    if (!b) return;
+    if (b.getAttribute("aria-pressed") !== "true") b.click();
+    bar.parentElement.scrollIntoView();
+  };
+  addEventListener("hashchange", pick); pick();
+})();
+// front page: mark the section in view in the side bar
+(() => {
+  const links = [...document.querySelectorAll(".spy a")]; if (!links.length) return;
+  const secs = links.map(a => document.getElementById(a.hash.slice(1)));
+  const mark = () => {
+    let at = secs.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * .35);
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) at = secs.length - 1;
+    links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  };
+  addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
 })();
 // hover card on links to a character or a story (mouse or keyboard; touch goes straight to the page)
 (() => {
   const up = document.body.dataset.up, can = matchMedia("(hover: hover) and (pointer: fine)");
   let data, box, now, timer;
-  const load = () => data ||= fetch(up + "cards.json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { data = null; return {}; });
+  const load = () => data ||= fetch(up + "cards.json?v=" + document.body.dataset.v).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { data = null; return {}; });
   const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
   const pic = (src, cls) => { const x = el("img", cls); x.src = up + src; x.alt = ""; return x; };
   const key = a => { const m = /(?:^|\/)(char_v3|stories)\/([^\/?#]+)\.html$/.exec(decodeURI(a.pathname)); return m && m[1] + "/" + m[2]; };

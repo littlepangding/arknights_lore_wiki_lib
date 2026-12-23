@@ -77,6 +77,22 @@ def test_assets_are_optional(wiki, tmp_path):
     assert r["portraits"] == 0 and not (out / "avatar").exists() and "cards.json" in {f.name for f in out.iterdir()}
 
 
+def test_version_tag_is_stable(wiki, tmp_path):
+    pages = []
+    for name in ("a", "b"):
+        build(wiki, tmp_path / name)
+        pages.append((tmp_path / name / "index.html").read_text(encoding="utf-8"))
+    assert pages[0] == pages[1] and "style.css?v=" in pages[0]
+
+
+def test_front_page_side_bar(wiki, tmp_path):
+    build(wiki, tmp_path / "site")
+    text = (tmp_path / "site/index.html").read_text(encoding="utf-8")
+    side = text[text.index("<aside>") : text.index("</aside>")]
+    assert 'href="#main-line"' in side and 'href="story_index.html#g1"' in side and 'href="char_index.html#g1"' in side
+    assert 'href="#side"' not in side  # no such section in this wiki
+
+
 def test_makers_are_credited(wiki, tmp_path):
     build(wiki, tmp_path / "site")
     for f in ("index.html", "char_v3/char_1.html"):
