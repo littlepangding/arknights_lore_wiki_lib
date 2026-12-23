@@ -11,6 +11,7 @@ Search engines are refused unless --index is given (which also writes sitemap.xm
 """
 import argparse
 import collections
+import hashlib
 import html
 import json
 import re
@@ -54,6 +55,12 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
 
     def git(*a): return subprocess.run(["git", "-C", str(wiki), *a], capture_output=True, text=True, check=True).stdout.strip()
     COMMIT, DATE = git("rev-parse", "--short", "HEAD"), git("log", "-1", "--format=%cs")
+
+    # tag on styles, scripts and data files: changes with them, so browsers may cache them for long
+    stamp = hashlib.md5(COMMIT.encode())
+    for f in sorted(ASSETS.iterdir()) + ([assets / "meta.json"] if assets else []) + [Path(__file__)]:
+        stamp.update(f.read_bytes())
+    tag = stamp.hexdigest()[:10]
 
     def load(kind):
         pages = {}
@@ -155,8 +162,8 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
         t = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(full)}</title><meta name="description" content="{E(desc[:150])}">{robots}<link rel="canonical" href="{E(canon)}">
-<meta name="theme-color" content="#0d0f10"><link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="{up}style.css"></head>
-<body class="{cls}" data-up="{up}"><a class="skip" href="#main">跳到正文</a>
+<meta name="theme-color" content="#0d0f10"><link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="{up}style.css?v={tag}"></head>
+<body class="{cls}" data-up="{up}" data-v="{tag}"><a class="skip" href="#main">跳到正文</a>
 <header class="top"><a class="brand" href="{up}index.html">明日方舟剧情 Wiki</a><nav>{tab("char", "角色")}{tab("stor", "剧情")}</nav>
 <div class="find" role="search"><input id="q" type="search" placeholder="搜索角色、别名、活动" aria-label="搜索角色、别名、活动" autocomplete="off"><ul id="hits" hidden></ul></div></header>
 <main id="main">{main}</main>
@@ -164,14 +171,14 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
 <p>本站内容由大语言模型阅读剧情原文后总结生成，错误与幻觉无法完全避免，请勿当作一手来源。</p>
 <p>玩家自制的非官方网站，与鹰角网络无关。《明日方舟》及其角色、剧情{"、图像" if faces else ""}的权利归鹰角网络所有。</p>
 <p>数据来自 <a href="{GH}">littlepangding/arknights_lore_wiki</a>（<a href="{GH}/graphs/contributors">贡献者</a>，MIT License），版本 {COMMIT}，{DATE}。</p></div></footer>
-<script src="{up}search.js" defer></script></body></html>"""
+<script src="{up}search.js?v={tag}" defer></script></body></html>"""
         f = out / path; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(t, encoding="utf-8")
 
     def latin(i):
         """The first alias in Latin letters (Amiya, Nearl): the operator's code name; "" when there is none."""
         t = chars[i]["title"]
         official = meta["chars"].get(i, {}).get("latin", "")
-        if official and official.isascii() and not t.isascii():
+        if official and not t.isascii() and not re.search(r"[\u3000-\u9fff]", official):  # also Зима
             return official
         return "" if t.isascii() else next((a for a in chars[i]["alias"] if a.isascii() and re.search(r"[A-Za-z]{2}", a) and len(a) <= 24), "")
 
@@ -278,14 +285,25 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
     seen_in = collections.Counter(i for ids in cast.values() for i in ids)
     top = sorted(chars, key=lambda i: -seen_in[i])[:30]
     makers = "".join(f'<li><a href="{E(url)}"><b>{E(who)}</b><span>{E(video)}</span></a></li>' for who, video, url in MAKERS)
+    # front page: (anchor, heading, content), and a side bar with those sections, the classes and the story types
+    blocks = [("cast", "登场最多的角色", names(top, "char_v3") + f'<p class="more"><a href="char_index.html">全部 {len(chars)} 位角色</a></p>'),
+              ("main-line", "主线", f'<div class="line"><ol tabindex="0" aria-label="主线章节，可左右滚动">{line}</ol></div>' if main_line else ""),
+              ("side", "Side Story", gallery(sec["Side Story"]) if sec.get("Side Story") else ""),
+              ("sets", "故事集", gallery(sec["故事集"]) if sec.get("故事集") else ""),
+              ("makers", "制作", f'<ul class="makers">{makers}</ul>')]
+    blocks = [b for b in blocks if b[2]]
+    count = collections.Counter(m["class"] for i, m in meta["chars"].items() if i in chars)
+    label = {m["class"]: m["className"] for m in meta["chars"].values()}
+    side = '<p>本页</p><ul class="spy">' + "".join(f'<li><a href="#{k}">{E(h)}</a></li>' for k, h, _ in blocks) + "</ul>"
+    side += "<p>角色</p><ul>" + "".join(
+        f'<li><a href="char_index.html#class-{c}">{f'<img src="class/{c}.webp" alt="" width="96" height="96">' if c in pics["class"] else ""}{E(label[c])}<small>{count[c]}</small></a></li>' for c in CLASS_ORDER if count[c])
+    side += "".join(f'<li><a href="char_index.html#g{n}">{E(h)}<small>{len(ids)}</small></a></li>' for n, (h, ids) in enumerate(char_secs, 1) if not (count and h == "干员")) + "</ul>"
+    side += "<p>剧情</p><ul>" + "".join(f'<li><a href="story_index.html#g{n}">{E(h)}<small>{len(ids)}</small></a></li>' for n, (h, ids) in enumerate(story_secs, 1)) + "</ul>"
     page("index.html", "明日方舟剧情 Wiki", f"""<div class="hero"><div><h1>明日方舟<br>剧情 Wiki</h1>
 <p>由大语言模型阅读剧情原文后整理的故事总结与角色经历。</p>
 <div class="gates"><a href="char_index.html"><b>{len(chars)}</b>位角色</a><a href="story_index.html"><b>{len(stories)}</b>篇剧情</a></div></div></div>
-<div class="wide first"><section><h2>登场最多的角色</h2>{names(top, "char_v3")}<p class="more"><a href="char_index.html">全部 {len(chars)} 位角色</a></p></section></div>
-<section class="line"><h2>主线</h2><ol tabindex="0" aria-label="主线章节，可左右滚动">{line}</ol></section>
-<div class="wide"><section><h2>Side Story</h2>{gallery(sec.get("Side Story", []))}</section>
-<section><h2>故事集</h2>{gallery(sec.get("故事集", []))}</section>
-<section id="makers"><h2>制作</h2><ul class="makers">{makers}</ul></section></div>""",
+<div class="front"><aside><nav aria-label="网站导航">{side}</nav></aside><div class="blocks">
+{"".join(f'<section id="{k}"><h2>{E(h)}</h2>{body}</section>' for k, h, body in blocks)}</div></div>""",
          f"{len(stories)} 篇明日方舟剧情总结与 {len(chars)} 位角色的生平。", "home")
     (out / "cards.json").write_text(json.dumps(cards, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     idx = [[p["title"], "char_v3/" + i, 0, p["alias"]] + ([1] if i in faces else []) for i in order for p in [chars[i]]] + [[stories[i]["title"], "stories/" + i, 1, []] for _, ids in story_secs for i in ids]
@@ -304,7 +322,7 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
     missing = []
     for f in out.rglob("*.html"):
         for u in re.findall(r'(?:href|src)="([^"#]+)"', f.read_text(encoding="utf-8")):
-            if not re.match(r"[a-z]+:", u) and not (f.parent / u).resolve().exists():
+            if not re.match(r"[a-z]+:", u) and not (f.parent / u.split("?")[0]).resolve().exists():
                 missing.append(f"{f.relative_to(out)} -> {u}")
     return {"characters": len(chars), "portraits": len(used["avatar"]), "event_art": len(used["event"]), "stories": len(stories), "commit": COMMIT, "date": DATE, "missing": missing,
             "removed_links": bad, "notes": dict(problems), "sections": [(n, len(i)) for n, i in char_secs + story_secs]}
