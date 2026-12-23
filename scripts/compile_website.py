@@ -76,6 +76,8 @@ if __name__ == "__main__":
             continue
         for v1 in val["storysets"]:
             story_to_char[v1["storySetName"]] = name
+            if v1.get("storySetId"):
+                story_to_char[v1["storySetId"]] = name  # titles can repeat (起点), ids cannot
     ### TODO
 
     # initial version of v1 char pages

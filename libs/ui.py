@@ -300,7 +300,9 @@ def output_story_wiki(
     return index
 
 
-def get_char_name_from_story(n, story_to_char):
+def get_char_name_from_story(n, story_to_char, story_id=""):
+    if story_id in story_to_char:
+        return f"({story_to_char[story_id]})"
     if n in story_to_char:
         return f"({story_to_char[n]})"
     else:
@@ -339,7 +341,8 @@ def output_story_index_page(index, story_review_data, story_to_char):
         ind1 = sorted(ind1, key=lambda x: lazy_pinyin(x[0]))
 
         contents1 = [
-            f"[{n}](stories/{f}){get_char_name_from_story(n, story_to_char)}" for n, f in ind1
+            f"[{n}](stories/{f}){get_char_name_from_story(n, story_to_char, f[:-3])}"
+            for n, f in ind1
         ]
         lines.append(list_to_markdown_table(contents1, 5))
 

@@ -1,7 +1,7 @@
 import json
 
 from libs.story_refs import clean_placeholders, find_refs, link_stories
-from libs.ui import get_char_md_page, parse_lines_to_bold_list
+from libs.ui import get_char_md_page, get_char_name_from_story
 from libs.core.bases import char_wiki_tags
 from scripts.fetch_site_assets import match_portraits, parse_verdicts, speaker_pictures
 from scripts.postprocess_wiki import run
@@ -76,3 +76,9 @@ def test_verdicts_must_cover_every_picture():
         except ValueError:
             continue
         raise AssertionError(bad)
+
+
+def test_records_sharing_a_title_keep_their_own_operator():
+    owners = {"起点": "灵知", "story_gnosis_set_1": "灵知", "story_nearl2_set_1": "耀骑士临光"}
+    assert get_char_name_from_story("起点", owners, "story_nearl2_set_1") == "(耀骑士临光)"
+    assert get_char_name_from_story("起点", owners) == "(灵知)"  # as before for callers without an id
