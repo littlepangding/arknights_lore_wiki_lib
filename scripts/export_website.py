@@ -1,0 +1,230 @@
+"""Export the published wiki (arknights_lore_wiki/docs/*.md) as a self-contained static website.
+
+    .venv/bin/python -m scripts.export_website [--wiki-path ...] [--out dist/website] [--base-url https://.../] [--index]
+
+Run after scripts.compile_website. Reads docs/ only and never writes to the wiki repo; no game data and no LLM needed.
+All links are relative, so the output works under any path; page paths equal GitHub Pages' (char_v3/X.html, stories/X.html).
+Version 1 character pages (docs/chars) are left out: they are no longer updated.
+Search engines are refused unless --index is given (which also writes sitemap.xml).
+"""
+import argparse
+import collections
+import html
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from markdown_it import MarkdownIt
+
+from libs.core import bases
+
+ASSETS = Path(__file__).resolve().parent.parent / "website"
+GH = "https://github.com/littlepangding/arknights_lore_wiki"
+BASE_URL = "https://worldlineengine.com/arknights_lore_wiki/"
+V1 = re.compile(r"\(\[v1\]\([^)]*\)\)")
+E = html.escape
+
+
+def build(wiki, out, base=BASE_URL, indexable=False):
+    """Write the website into `out` (rebuilt from scratch) and return a report."""
+    wiki, out = Path(wiki).resolve(), Path(out).resolve()
+    docs = wiki / "docs"
+    if out.exists() and any(out.iterdir()) and not (out / "search.json").exists():
+        raise SystemExit(f"{out} is not an earlier export; refusing to replace it")
+    base = base.rstrip("/") + "/"
+    md = MarkdownIt("commonmark", {"html": False}).enable("table")
+    problems = collections.Counter(); bad = []
+
+    def git(*a): return subprocess.run(["git", "-C", str(wiki), *a], capture_output=True, text=True, check=True).stdout.strip()
+    COMMIT, DATE = git("rev-parse", "--short", "HEAD"), git("log", "-1", "--format=%cs")
+
+    def load(kind):
+        pages = {}
+        for f in sorted((docs / kind).glob("*.md")):
+            t = V1.sub("", f.read_text(encoding="utf-8"))
+            title = re.search(r"^# (.+)$", t, re.M).group(1).strip()
+            cut = re.search(r"^## ", t, re.M)
+            body = t[cut.start():] if cut else ""
+            if not body: problems["empty page"] += 1; bad.append(f"empty {kind}/{f.stem}")
+            pages[f.stem] = {"title": title, "body": body}
+        return pages
+
+    chars, stories = load("char_v3"), load("stories")
+
+    def sections(name):
+        found, cur = [], None
+        for line in (docs / name).read_text(encoding="utf-8").splitlines():
+            h = re.match(r"^(#{2,3}) (.+?)\s*(?:\(共计:\d+\))?\s*$", line)
+            if h: cur = (h.group(2), []); found.append(cur); continue
+            if cur: cur[1].extend(re.findall(r"\]\((?:char_v3|stories)/([^)]+)\.md\)", line))
+        return [(n, list(dict.fromkeys(i))) for n, i in found if i]
+
+    def listed(secs, pages, what):
+        seen, groups = set(), []
+        for n, ids in secs:
+            ids = [i for i in ids if i in pages and i not in seen]
+            seen |= set(ids)
+            if ids: groups.append((n, ids))
+        rest = [i for i in pages if i not in seen]
+        if rest: problems[f"{what} not in the repo's index"] += len(rest); groups.append(("未归类", rest))
+        return groups
+
+    char_secs, story_secs = listed(sections("char_index.md"), chars, "characters"), listed(sections("story_index.md"), stories, "stories")
+    num = lambda i: [int(x) for x in re.findall(r"\d+", i)] or [999]
+    story_secs = [(n, sorted(ids, key=num) if n == "主线" else ids) for n, ids in story_secs]
+    split = []
+    for n, ids in story_secs:                      # 「其他」 holds the operator records and the rest: shown apart
+        rec = [i for i in ids if n == "其他" and i.startswith("story_")]
+        if rec: split += [("干员密录", rec)] + ([("其他活动", [i for i in ids if i not in set(rec)])] if len(rec) < len(ids) else [])
+        else: split.append((n, ids))
+    story_secs = split
+
+    for i, p in chars.items():
+        m = re.search(r"^## 其他名称\s*\n(.*?)(?=^## )", p["body"], re.S | re.M)
+        p["alias"] = [a.strip() for a in re.split(r"[;；\n]", m.group(1)) if a.strip()] if m else []
+        if m: p["body"] = p["body"][:m.start()] + p["body"][m.end():]
+        m = re.search(r"^## 简要介绍\s*\n+(.+)$", p["body"], re.M)
+        p["lead"] = re.sub(r"[*\[\]]|\([^)]*\.md\)", "", m.group(1)) if m else ""
+    cast = collections.defaultdict(list)
+    order = [i for _, ids in char_secs for i in ids]
+    for i in order:
+        for s in dict.fromkeys(re.findall(r"\]\(\.\./stories/([^)]+)\.md\)", chars[i]["body"])): cast[s].append(i)
+
+    def render(kind, body, where):
+        def link(m):
+            t = m.group(1)
+            if re.match(r"https?:", t): return m.group(0)
+            path = (docs / kind / t).resolve()
+            k, s = path.parent.name, path.stem
+            pages = {"char_v3": chars, "stories": stories}.get(k)
+            if pages is None or s not in pages:
+                problems["broken link removed"] += 1; bad.append(f"{where} -> {t}"); return "](#dead)"
+            return f"](../{k}/{s}.html)"
+        body = re.sub(r"\]\(([^)\s]+)\)", link, body)
+        h = md.render(body)
+        h = re.sub(r'<a href="#dead">(.*?)</a>', r"\1", h)
+        h = h.replace("&lt;i&gt;", "<i>").replace("&lt;/i&gt;", "</i>")
+        toc = []
+        def head(m):
+            toc.append(m.group(1)); return f'<h2 id="s{len(toc)}">{m.group(1)}</h2>'
+        return re.sub(r"<h2>(.*?)</h2>", head, h), toc
+
+    def rows(h):
+        """`- **[X](x)**：text` (related characters, activities) -> a two-column row; other list items are left alone."""
+        h = re.sub(r"<li>\s*(?:<p>)?<strong>(.*?)</strong>\s*[：:]\s*(.*?)(?:</p>)?\s*</li>", r'<li class="row"><b>\1</b><span>\2</span></li>', h, flags=re.S)
+        return re.sub(r'<ul>(\s*<li class="row">)', r'<ul class="rows">\1', h)
+
+    def page(path, title, main, desc="", cls=""):
+        up = "../" * path.count("/")
+        robots = "" if indexable else '<meta name="robots" content="noindex">'
+        canon = base + ("" if path == "index.html" else path)
+        full = title if path == "index.html" else f"{title} · 明日方舟剧情 Wiki"
+        def tab(k, name):
+            here = path.startswith(k)
+            return f'<a href="{up}{"char_index" if k == "char" else "story_index"}.html"{" class=here" if here else ""}>{name}</a>'
+        t = f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(full)}</title><meta name="description" content="{E(desc[:150])}">{robots}<link rel="canonical" href="{E(canon)}">
+<meta name="theme-color" content="#0d0f10"><link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="{up}style.css"></head>
+<body class="{cls}" data-up="{up}"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><a class="brand" href="{up}index.html">明日方舟剧情 Wiki</a><nav>{tab("char", "角色")}{tab("stor", "剧情")}</nav>
+<div class="find" role="search"><input id="q" type="search" placeholder="搜索角色、别名、活动" aria-label="搜索角色、别名、活动" autocomplete="off"><ul id="hits" hidden></ul></div></header>
+<main id="main">{main}</main>
+<footer><div><p>本站内容由大语言模型阅读剧情原文后总结生成，错误与幻觉无法完全避免，请勿当作一手来源。</p>
+<p>玩家自制的非官方网站，与鹰角网络无关。《明日方舟》及其角色、剧情的权利归鹰角网络所有。</p>
+<p>数据来自 <a href="{GH}">littlepangding/arknights_lore_wiki</a>（<a href="{GH}/graphs/contributors">贡献者</a>，MIT License），版本 {COMMIT}，{DATE}。</p></div></footer>
+<script src="{up}search.js" defer></script></body></html>"""
+        f = out / path; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(t, encoding="utf-8")
+
+    def latin(i):
+        """The first alias in Latin letters (Amiya, Nearl): the operator's code name; "" when there is none."""
+        t = chars[i]["title"]
+        return "" if t.isascii() else next((a for a in chars[i]["alias"] if a.isascii() and re.search(r"[A-Za-z]{2}", a) and len(a) <= 24), "")
+
+    def episode(i):
+        m = re.fullmatch(r"main_(\d+)", i)
+        return f"{int(m.group(1)):02d}" if m else ""
+
+    def names(ids, kind, up=""):
+        pages = chars if kind == "char_v3" else stories
+        def tile(i):
+            sub = latin(i) if kind == "char_v3" else (f"EPISODE {episode(i)}" if episode(i) else "")
+            return f'<li><a href="{up}{kind}/{i}.html"><span>{E(pages[i]["title"])}</span>{f"<small lang=en>{E(sub)}</small>" if sub else ""}</a></li>'
+        return '<ul class="names">' + "".join(map(tile, ids)) + "</ul>"
+
+    sec = dict(story_secs)
+    main_line = sec.get("主线", [])
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for kind, pages in (("char_v3", chars), ("stories", stories)):
+        for i, p in pages.items():
+            body, toc = render(kind, p["body"], f"{kind}/{i}")
+            body = rows(body)
+            if kind == "stories" and cast.get(i):
+                toc.append("登场角色"); body += f'<h2 id="s{len(toc)}">登场角色</h2>' + names(cast[i], "char_v3", "../")
+            step = ""
+            if kind == "stories" and i in main_line:
+                n = main_line.index(i)
+                near = [(main_line[n - 1], "上一章") if n else None, (main_line[n + 1], "下一章") if n + 1 < len(main_line) else None]
+                step = '<nav class="step" aria-label="主线章节">' + "".join(
+                    f'<a href="{x[0]}.html"><small>{x[1]}</small>{E(stories[x[0]]["title"])}</a>' if x else "<span></span>" for x in near) + "</nav>"
+            plate = latin(i) if kind == "char_v3" else (f"EPISODE {episode(i)}" if episode(i) else "")
+            others = [a for a in p.get("alias", []) if a != plate]
+            alias = f'<p class="alias">{"".join(f"<span>{E(a)}</span>" for a in others)}</p>' if others else ""
+            lead = p.get("lead") or re.sub(r"[*\[\]#]|\([^)]*\.md\)", "", p["body"]).replace("剧情总结", "", 1).strip()[:150]
+            tocs = "".join(f'<li><a href="#s{n}">{t}</a></li>' for n, t in enumerate(toc, 1))
+            page(f"{kind}/{i}.html", p["title"],
+                 f'<div class="plate"><div>{f"<p class=code lang=en>{E(plate)}</p>" if plate else ""}<h1>{E(p["title"])}</h1>{alias}</div></div>'
+                 f'<div class="read"><aside><nav aria-label="本页目录"><ol>{tocs}</ol></nav></aside><article>{body}{step}'
+                 f'<p class="tools"><a href="{GH}/issues/new?title={E(p["title"])}">报告错误</a><a href="{GH}/blob/main/docs/{kind}/{i}.md">查看源文件</a></p></article></div>', lead)
+
+    def index(path, title, secs, kind):
+        jump = "".join(f'<a href="#g{n}">{E(s)}<small>{len(ids)}</small></a>' for n, (s, ids) in enumerate(secs, 1))
+        page(path, title, f'<div class="plate"><div><h1>{title}</h1><nav class="jump" aria-label="分类">{jump}</nav></div></div><div class="wide">' + "".join(
+            f'<section id="g{n}"><h2>{E(s)}</h2>{names(ids, kind)}</section>' for n, (s, ids) in enumerate(secs, 1)) + "</div>", title)
+    index("char_index.html", "角色", char_secs, "char_v3"); index("story_index.html", "剧情", story_secs, "stories")
+
+    line = "".join(f'<li><a href="stories/{i}.html"><i aria-hidden="true">{episode(i)}</i><b>{E(stories[i]["title"])}</b><small lang="en">EPISODE {episode(i)}</small></a></li>' for i in main_line)
+    top = sorted(chars, key=lambda i: -len(chars[i]["body"]))[:48]
+    page("index.html", "明日方舟剧情 Wiki", f"""<div class="hero"><div><h1>明日方舟<br>剧情 Wiki</h1>
+<p>由大语言模型阅读剧情原文后整理的故事总结与角色经历。</p>
+<div class="gates"><a href="story_index.html"><b>{len(stories)}</b>篇剧情</a><a href="char_index.html"><b>{len(chars)}</b>位角色</a></div></div></div>
+<section class="line"><h2>主线</h2><ol tabindex="0" aria-label="主线章节，可左右滚动">{line}</ol></section>
+<div class="wide"><section><h2>Side Story</h2>{names(sec.get("Side Story", []), "stories")}</section>
+<section><h2>故事集</h2>{names(sec.get("故事集", []), "stories")}</section>
+<section><h2>经历最多的角色</h2>{names(top, "char_v3")}<p class="more"><a href="char_index.html">全部 {len(chars)} 位角色</a></p></section></div>""",
+         f"{len(stories)} 篇明日方舟剧情总结与 {len(chars)} 位角色的生平。", "home")
+    idx = [[p["title"], "char_v3/" + i, 0, p["alias"]] for i in order for p in [chars[i]]] + [[stories[i]["title"], "stories/" + i, 1, []] for _, ids in story_secs for i in ids]
+    (out / "search.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for f in ASSETS.iterdir(): shutil.copy(f, out / f.name)
+    if indexable:
+        urls = [f.relative_to(out).as_posix() for f in sorted(out.rglob("*.html"))]
+        (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
+            f"<url><loc>{E(base + ('' if u == 'index.html' else u))}</loc></url>" for u in urls) + "</urlset>", encoding="utf-8")
+    missing = []
+    for f in out.rglob("*.html"):
+        for u in re.findall(r'(?:href|src)="([^"#]+)"', f.read_text(encoding="utf-8")):
+            if not re.match(r"[a-z]+:", u) and not (f.parent / u).resolve().exists():
+                missing.append(f"{f.relative_to(out)} -> {u}")
+    return {"characters": len(chars), "stories": len(stories), "commit": COMMIT, "date": DATE, "missing": missing,
+            "removed_links": bad, "notes": dict(problems), "sections": [(n, len(i)) for n, i in char_secs + story_secs]}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--wiki-path", default="")
+    ap.add_argument("--out", default="dist/website")
+    ap.add_argument("--base-url", default=BASE_URL)
+    ap.add_argument("--index", action="store_true", help="let search engines index the site and write sitemap.xml")
+    args = ap.parse_args()
+    report = build(args.wiki_path or bases.get_value("lore_wiki_path"), args.out, args.base_url, args.index)
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+    return 1 if report["missing"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

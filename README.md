@@ -65,6 +65,14 @@ Don't piece it together by hand. Invoke the orchestrating skill from Claude Code
 
 The skill enforces the human review gates and validation passes that the user requires before any LLM call. See `.claude/skills/update-lore-wiki/SKILL.md`.
 
+### 1b. Export the wiki as a website (no LLM, no game data)
+
+```bash
+.venv/bin/python -m scripts.export_website --wiki-path ../arknights_lore_wiki   # -> dist/website
+```
+
+Run it after `scripts.compile_website`. It reads the wiki's `docs/` only and never writes to that repo. Links are relative, so the folder can be served under any path; `--base-url` sets the canonical address and `--index` lets search engines in and writes `sitemap.xml`. Styles, script and drawings live in `website/` (no game art). Version 1 character pages are left out.
+
 ### 2. Build the knowledge base (no LLM)
 
 ```bash
