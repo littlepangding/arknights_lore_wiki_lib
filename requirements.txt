@@ -1,3 +1,5 @@
 google-genai
 pypinyin
 pytest
+markdown-it-py
+pillow

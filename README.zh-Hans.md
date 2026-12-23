@@ -65,6 +65,14 @@ python3 -m venv .venv
 
 这个 skill 会在每次 LLM 调用前强制执行人工审核闸口与验证步骤。具体见 `.claude/skills/update-lore-wiki/SKILL.md`。
 
+### 1b. 后处理并导出网站（无 LLM，一条命令）
+
+```bash
+.venv/bin/python -m scripts.update_website        # -> dist/website；路径取自 keys.json，也可用 --wiki-path / --game-data-path
+```
+
+依次运行 `postprocess_wiki`（清理 `{@nickname}` 等占位符，写出 `data/story_refs.json`）、`compile_website`（`docs/` 中的出处变为链接）、`fetch_site_assets`（头像、图标、活动图，只下载新增）、`export_website`（静态网站）。可重复运行；没有 `story_refs.json` 时编译结果与以前相同。头像配错时改 `website/portraits.json`；`--verify` 可选用 LLM 核对头像（有费用）。图片版权归鹰角网络，不提交到仓库。细节见英文 README 与 `update-website` skill。
+
 ### 2. 构建知识库（无 LLM）
 
 ```bash

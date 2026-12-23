@@ -134,6 +134,14 @@ Same recovery pattern as step 3. For a persistent failure, the user can manually
 
 ### Step 6 — Compile the website
 
+Post-process first (no LLM: removes leftover `{@nickname}` placeholders and records which story each source note points to, so the pages get links):
+
+```
+.venv/bin/python -m scripts.postprocess_wiki
+```
+
+To rebuild the static website as well, use the `update-website` skill after this step.
+
 ```
 .venv/bin/python -m scripts.compile_website \
     --new-stories-file tmp/stories_<BATCH_DATE>.txt \
@@ -147,7 +155,7 @@ Regenerates every `docs/<sub>/*.md`, the indexes, and prints a copy-pasteable RE
 ```
 cd ~/Claude/arknights/arknights_lore_wiki
 git status
-git add data/stories/  data/char_v3/  data/char_alias.txt  docs/
+git add data/stories/  data/char_v3/  data/char_alias.txt  data/story_refs.json  docs/
 # update README.md "what's new" section with the snippet from step 6
 $EDITOR README.md
 git add README.md

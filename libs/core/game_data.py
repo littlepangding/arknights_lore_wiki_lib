@@ -134,6 +134,7 @@ def extract_data_from_handbook_info_table(game_data_path, filename):
             },
             "storysets": [
                 {
+                    "storySetId": v1.get("storySetId", ""),
                     "storySetName": v1["storySetName"],
                     "storyTxt": v1["avgList"][0]["storyTxt"],
                     "storyInfoTxt": _get_story_info_text(
@@ -177,13 +178,15 @@ def get_char_info_raw(all_data):
         [v1 for v1 in chain(*[list(v.keys()) for _, v in all_data.items()])]
     )
     print(f"the number of all char id: {len(all_charid)}")
-    ret = {char_id: {"charId": char_id} for char_id in all_charid}
-    for char_id in all_charid:
+    ret = {char_id: {"charId": char_id} for char_id in sorted(all_charid)}
+    for char_id in sorted(all_charid):
         for _, val in all_data.items():
             if char_id not in val:
                 continue
             ret[char_id].update(val[char_id])
-    ret_name = {val["name"]: val for k, val in ret.items() if val.get("name", None)}
+    # two ids can share a name (暮落): the one with operator records wins, the same way on every run
+    by_records = sorted(ret.values(), key=lambda v: bool(v.get("storysets")))
+    ret_name = {val["name"]: val for val in by_records if val.get("name", None)}
     return ret, ret_name
 
 
