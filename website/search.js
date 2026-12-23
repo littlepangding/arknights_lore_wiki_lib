@@ -18,7 +18,7 @@
     if (!r.length) return note("没有找到相关的角色或剧情。");
     box.replaceChildren(...r.map(([sc, e]) => {
       const li = document.createElement("li"), a = document.createElement("a"), sm = document.createElement("small");
-      a.href = up + e.u + ".html"; a.textContent = e.t; sm.textContent = (e.k ? "剧情" : "角色") + (sc[1] ? "，又名 " + sc[1] : ""); a.append(sm);
+      a.href = up + e.u + document.body.dataset.ext; a.textContent = e.t; sm.textContent = (e.k ? "剧情" : "角色") + (sc[1] ? "，又名 " + sc[1] : ""); a.append(sm);
       if (e.f) a.prepend(Object.assign(document.createElement("img"), { src: up + "avatar/" + e.u.split("/")[1] + ".webp", alt: "", className: "face" }));
       li.append(a); return li;
     })); box.hidden = false;
@@ -74,7 +74,7 @@
   const load = () => data ||= fetch(up + "cards.json?v=" + document.body.dataset.v).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { data = null; return {}; });
   const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
   const pic = (src, cls) => { const x = el("img", cls); x.src = up + src; x.alt = ""; return x; };
-  const key = a => { const m = /(?:^|\/)(char_v3|stories)\/([^\/?#]+)\.html$/.exec(decodeURI(a.pathname)); return m && m[1] + "/" + m[2]; };
+  const key = a => { const m = /(?:^|\/)(char_v3|stories)\/([^\/?#]+)(?:\.html)?$/.exec(decodeURI(a.pathname)); return m && m[1] + "/" + m[2]; };
   const hide = () => { clearTimeout(timer); if (box) box.hidden = true; now?.removeAttribute("aria-describedby"); now = null; };
   function fill(c, k) {
     box.replaceChildren(); box.className = "card" + (c.e ? " wide-art" : "");

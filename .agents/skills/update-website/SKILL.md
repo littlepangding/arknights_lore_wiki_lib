@@ -18,7 +18,7 @@ Run from `arknights_lore_wiki_lib/`. Paths come from `keys.json` (`lore_wiki_pat
 4. Look at the result: `python3 -m http.server -d dist/website`. Open the home page, a new story, a new character, and hover a few links.
 5. Review the wiki repo's diff. `data/` should change only in placeholders and `story_refs.json`; `docs/` only in links and new content. Commit both together with the content update, on a branch, and open a PR. Ask the user before pushing.
 
-`update_website` never pushes or publishes. Publishing the folder is a separate step the user must ask for.
+`update_website` never pushes or publishes. The live site is https://arknightswiki.com/ (Cloudflare Pages, project `arknightswiki`); build for it with `--index --clean-urls`. Uploading needs the owner's Cloudflare token and is a separate step the user must ask for.
 
 ## Portraits
 

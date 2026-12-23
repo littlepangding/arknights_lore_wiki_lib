@@ -93,6 +93,19 @@ def test_front_page_side_bar(wiki, tmp_path):
     assert 'href="#side"' not in side  # no such section in this wiki
 
 
+def test_clean_urls(wiki, tmp_path):
+    out = tmp_path / "site"
+    r = build(wiki, out, "https://example.com", indexable=True, clean_urls=True)
+    assert r["missing"] == []
+    page, home, lost = ((out / f).read_text(encoding="utf-8") for f in ("char_v3/char_1.html", "index.html", "404.html"))
+    assert 'href="../stories/main_2"' in page and 'href="../"' in page and "canonical\" href=\"https://example.com/char_v3/char_1\"" in page
+    assert 'href="char_index"' in home and 'href="./"' in home and not any('.html"' in x or ".html#" in x for x in (page, home, lost))
+    assert 'href="https://example.com/"' in lost and "noindex" in lost and "noindex" not in home
+    sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+    assert "https://example.com/stories/main_2<" in sitemap and "404" not in sitemap and ".html" not in sitemap
+    assert "Sitemap: https://example.com/sitemap.xml" in (out / "robots.txt").read_text(encoding="utf-8")
+
+
 def test_makers_are_credited(wiki, tmp_path):
     build(wiki, tmp_path / "site")
     for f in ("index.html", "char_v3/char_1.html"):

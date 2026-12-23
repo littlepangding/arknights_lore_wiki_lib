@@ -25,6 +25,7 @@ def main():
     ap.add_argument("--no-assets", action="store_true", help="text-only website, no downloads")
     ap.add_argument("--out", default="dist/website")
     ap.add_argument("--base-url", default="")
+    ap.add_argument("--clean-urls", action="store_true", help="links without .html, for Cloudflare Pages")
     ap.add_argument("--index", action="store_true", help="let search engines in and write sitemap.xml")
     ap.add_argument("--verify", action="store_true", help="let a vision model check new portraits (LLM cost)")
     add_llm_args(ap)
@@ -36,7 +37,7 @@ def main():
         llm = ["--verify"] + (["--llm", a.llm] if a.llm else []) + (["--model", a.model] if a.model else []) if a.verify else []
         steps.append(("fetch_site_assets", wiki + game + ["--out", a.assets] + llm))
     steps.append(("export_website", wiki + ["--out", a.out] + ([] if a.no_assets else ["--assets", a.assets])
-                  + (["--base-url", a.base_url] if a.base_url else []) + (["--index"] if a.index else [])))
+                  + (["--base-url", a.base_url] if a.base_url else []) + (["--index"] if a.index else []) + (["--clean-urls"] if a.clean_urls else [])))
     for name, extra in steps:
         print(f"== {name}", flush=True)
         if subprocess.run([sys.executable, "-m", f"scripts.{name}", *extra]).returncode:

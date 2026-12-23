@@ -27,7 +27,7 @@ from libs.core import bases
 
 ASSETS = Path(__file__).resolve().parent.parent / "website"
 GH = "https://github.com/littlepangding/arknights_lore_wiki"
-BASE_URL = "https://worldlineengine.com/arknights_lore_wiki/"
+BASE_URL = "https://arknightswiki.com/"
 MAKERS = [  # name, video title, address: shown on the home page and in the footer
     ("胖小丁kira", "我做了一个明日方舟剧情wiki", "https://www.bilibili.com/video/BV1gdJ7zqESe/"),
     ("Mr_日天", "PRTS.chat剧情检索站发布啦，小刻来了也能看懂舟和终的剧情！", "https://www.bilibili.com/video/BV1ypCXzJEHw/"),
@@ -37,7 +37,7 @@ V1 = re.compile(r"\(\[v1\]\([^)]*\)\)")
 E = html.escape
 
 
-def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
+def build(wiki, out, base=BASE_URL, indexable=False, assets=None, clean_urls=False):
     """Write the website into `out` (rebuilt from scratch) and return a report."""
     wiki, out = Path(wiki).resolve(), Path(out).resolve()
     docs = wiki / "docs"
@@ -152,8 +152,8 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
         return re.sub(r'<ul>(\s*<li class="row">)', r'<ul class="rows">\1', h)
 
     def page(path, title, main, desc="", cls=""):
-        up = "../" * path.count("/")
-        robots = "" if indexable else '<meta name="robots" content="noindex">'
+        up = base if path == "404.html" else "../" * path.count("/")   # the 404 page is shown at any depth
+        robots = "" if indexable and path != "404.html" else '<meta name="robots" content="noindex">'
         canon = base + ("" if path == "index.html" else path)
         full = title if path == "index.html" else f"{title} · 明日方舟剧情 Wiki"
         def tab(k, name):
@@ -163,7 +163,7 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(full)}</title><meta name="description" content="{E(desc[:150])}">{robots}<link rel="canonical" href="{E(canon)}">
 <meta name="theme-color" content="#0d0f10"><link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="stylesheet" href="{up}style.css?v={tag}"></head>
-<body class="{cls}" data-up="{up}" data-v="{tag}"><a class="skip" href="#main">跳到正文</a>
+<body class="{cls}" data-up="{up}" data-v="{tag}" data-ext="{"" if clean_urls else ".html"}"><a class="skip" href="#main">跳到正文</a>
 <header class="top"><a class="brand" href="{up}index.html">明日方舟剧情 Wiki</a><nav>{tab("char", "角色")}{tab("stor", "剧情")}</nav>
 <div class="find" role="search"><input id="q" type="search" placeholder="搜索角色、别名、活动" aria-label="搜索角色、别名、活动" autocomplete="off"><ul id="hits" hidden></ul></div></header>
 <main id="main">{main}</main>
@@ -315,14 +315,22 @@ def build(wiki, out, base=BASE_URL, indexable=False, assets=None):
     for k, ids in used.items():
         if ids: (out / k).mkdir()
         for i in ids: shutil.copy(pics[k][i], out / k / f"{i}.webp")
+    page("404.html", "没有这个页面", '<div class="wide"><h1>没有这个页面</h1><p>可以在上方搜索，或从<a href="' + base + 'index.html">首页</a>进入。</p></div>')
+    if clean_urls:                                                # for hosts that serve X.html as X (Cloudflare Pages)
+        own = re.compile(r'((?:href|content)=")((?:' + re.escape(base) + r")?(?:[\w./()'-]|%[0-9A-F]{2})*?)(index)?\.html(?=[\"#])")
+        for f in out.rglob("*.html"):
+            f.write_text(own.sub(lambda m: m.group(1) + ((m.group(2) or "./") if m.group(3) and m.group(2)[-1:] in ("", "/") else m.group(2) + (m.group(3) or "")), f.read_text(encoding="utf-8")), encoding="utf-8")
     if indexable:
-        urls = [f.relative_to(out).as_posix() for f in sorted(out.rglob("*.html"))]
+        (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n", encoding="utf-8")
+        urls = [f.relative_to(out).as_posix() for f in sorted(out.rglob("*.html")) if f.name != "404.html"]
+        if clean_urls:
+            urls = [u if u == "index.html" else u[:-5] for u in urls]
         (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
             f"<url><loc>{E(base + ('' if u == 'index.html' else u))}</loc></url>" for u in urls) + "</urlset>", encoding="utf-8")
     missing = []
     for f in out.rglob("*.html"):
         for u in re.findall(r'(?:href|src)="([^"#]+)"', f.read_text(encoding="utf-8")):
-            if not re.match(r"[a-z]+:", u) and not (f.parent / u.split("?")[0]).resolve().exists():
+            if not re.match(r"[a-z]+:", u) and not any((f.parent / (u.split("?")[0] + e)).resolve().exists() for e in ("", ".html")):
                 missing.append(f"{f.relative_to(out)} -> {u}")
     return {"characters": len(chars), "portraits": len(used["avatar"]), "event_art": len(used["event"]), "stories": len(stories), "commit": COMMIT, "date": DATE, "missing": missing,
             "removed_links": bad, "notes": dict(problems), "sections": [(n, len(i)) for n, i in char_secs + story_secs]}
@@ -334,9 +342,10 @@ def main():
     ap.add_argument("--out", default="dist/website")
     ap.add_argument("--base-url", default=BASE_URL)
     ap.add_argument("--index", action="store_true", help="let search engines index the site and write sitemap.xml")
+    ap.add_argument("--clean-urls", action="store_true", help="links without .html, for Cloudflare Pages")
     ap.add_argument("--assets", default=None, help="folder made by scripts.fetch_site_assets; without it the site is text only")
     args = ap.parse_args()
-    report = build(args.wiki_path or bases.get_value("lore_wiki_path"), args.out, args.base_url, args.index, args.assets)
+    report = build(args.wiki_path or bases.get_value("lore_wiki_path"), args.out, args.base_url, args.index, args.assets, args.clean_urls)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 1 if report["missing"] else 0
 
