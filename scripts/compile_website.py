@@ -2,6 +2,7 @@ import os
 import argparse
 
 from libs.core import bases
+from libs.story_refs import load_refs
 from libs.ui import (
     output_char_wikis,
     get_char_name_and_display_second,
@@ -54,6 +55,9 @@ if __name__ == "__main__":
 
     game_data_path = args.game_data_path or bases.get_value("game_data_path")
     print(f"param\t game_data_path:{game_data_path}")
+
+    # written by scripts.postprocess_wiki; {} when that step was not run (pages are then as before)
+    story_refs = load_refs(data_path)
 
     story_review_data = extract_data_from_story_review_table(game_data_path)
 
@@ -155,6 +159,7 @@ if __name__ == "__main__":
         force=True,
         n2d_c=n2d_p,
         n2d_s=n2d_s,
+        story_refs=story_refs,
     )
     print(f_issues_v3)
 
@@ -167,6 +172,7 @@ if __name__ == "__main__":
         os.path.join(data_path, story_data_subdir),
         os.path.join(site_path, story_site_subdir),
         n2d=n2d_p,
+        story_refs=story_refs,
     )
 
     story_dict = {k: v for k, v in index_s}

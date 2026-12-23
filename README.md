@@ -65,13 +65,28 @@ Don't piece it together by hand. Invoke the orchestrating skill from Claude Code
 
 The skill enforces the human review gates and validation passes that the user requires before any LLM call. See `.claude/skills/update-lore-wiki/SKILL.md`.
 
-### 1b. Export the wiki as a website (no LLM, no game data)
+### 1b. Post-process and export the website (no LLM, one command)
 
 ```bash
-.venv/bin/python -m scripts.export_website --wiki-path ../arknights_lore_wiki   # -> dist/website
+.venv/bin/python -m scripts.update_website        # -> dist/website, uses keys.json; or --wiki-path / --game-data-path
 ```
 
-Run it after `scripts.compile_website`. It reads the wiki's `docs/` only and never writes to that repo. Links are relative, so the folder can be served under any path; `--base-url` sets the canonical address and `--index` lets search engines in and writes `sitemap.xml`. Styles, script and drawings live in `website/` (no game art). Version 1 character pages are left out.
+It runs four steps, each also usable alone and safe to repeat:
+
+| Step | Does |
+|---|---|
+| `scripts.postprocess_wiki` | Replaces leftover `{@nickname}` / `{@nbs}` in the wiki's `data/`, and writes `data/story_refs.json`: the story behind each （出自 …） note and 《story》 mention. `--check` only reports. |
+| `scripts.compile_website` | `data/` → `docs/*.md`, now with those links. Without `story_refs.json` it renders as before. |
+| `scripts.fetch_site_assets` | Portraits (operators and story characters), class icons, faction logos and event art into `tmp/site_assets`; downloads only what is new. |
+| `scripts.export_website` | `docs/` → a static website: search, class filter, hover cards, light/dark, phone layout. |
+
+- Story characters get the picture that is on screen while they speak in the stories their page lists. To correct one, edit `website/portraits.json`: `{"extended_char_x": "avg_npc_1_1#1$1"}` uses that picture, `null` uses none.
+- `--verify` (optional, LLM cost; works with `--llm claude|cli|gai`) lets a vision model look for wrong portraits. Only new matches are asked about.
+- Links are relative, so the folder can be served under any path. `--base-url` sets the canonical address; `--index` lets search engines in and writes `sitemap.xml`.
+- The pictures belong to Hypergryph and are never committed (`tmp/` is gitignored). `--no-assets` builds a text-only site.
+- Credits on the site: `MAKERS` in `scripts/export_website.py`.
+
+Agents: use the `update-website` skill.
 
 ### 2. Build the knowledge base (no LLM)
 

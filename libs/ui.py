@@ -6,6 +6,7 @@ from libs.core.bases import (
     char_wiki_tags,
     story_wiki_tags,
 )
+from libs.story_refs import link_stories
 from pypinyin import lazy_pinyin
 
 
@@ -84,12 +85,21 @@ def parse_lines_to_bold_list(txt, n2d=None):
     return "\n".join(["-   " + l for l in lines])
 
 
-def get_char_md_page(data_file, n2d_c=None, n2d_s=None):
+def page_refs(story_refs, data_file):
+    """This page's {title: story id} from data/story_refs.json (scripts.postprocess_wiki); {} when there is none."""
+    sub, name = os.path.split(os.path.abspath(data_file))
+    return (story_refs or {}).get(f"{os.path.basename(sub)}/{name[:-4]}", {})
+
+
+def get_char_md_page(data_file, n2d_c=None, n2d_s=None, story_refs=None):
     with open(data_file, "r") as f:
         txt = f.read()
     txt = validate_and_rebuild(txt, char_wiki_tags)
     output_filename = extract_tagged_contents(txt, "ID")[0].strip() + ".md"
     char_name = extract_tagged_contents(txt, "名称")[0].strip().replace("\n", "")
+    refs = page_refs(story_refs, data_file)
+    if n2d_s and refs:
+        n2d_s = {**n2d_s, **{t: f"[{t}](../stories/{i}.md)" for t, i in refs.items()}}
     lines = []
     lines.append(f"# {char_name}")
     lines.append(f"页面版本:{extract_tagged_contents(txt, 'version')[0].strip()}")
@@ -104,12 +114,16 @@ def get_char_md_page(data_file, n2d_c=None, n2d_s=None):
                 tag_content,
                 n2d=n2d_c if tag == "相关角色" else n2d_s,
             )
+        if tag != "相关活动":
+            tag_content = link_stories(tag_content, refs)
         lines.append(f"## {tag}\n{tag_content}")
     out = "\n".join(lines)
     return char_name, output_filename, out
 
 
-def output_char_wikis(data_subdir, site_subdir, force=True, n2d_c=None, n2d_s=None):
+def output_char_wikis(
+    data_subdir, site_subdir, force=True, n2d_c=None, n2d_s=None, story_refs=None
+):
     files = get_txt_files(data_subdir)
     len(files)
 
@@ -127,6 +141,7 @@ def output_char_wikis(data_subdir, site_subdir, force=True, n2d_c=None, n2d_s=No
                 os.path.join(data_subdir, f),
                 n2d_c,
                 n2d_s,
+                story_refs,
             )
             out_file = f.replace(".txt", ".md")
             index.append((name, out_file))
@@ -239,7 +254,7 @@ def output_char_index_page_v1(n2d_p, n2d_np, n2d_p_o, n2d_np_o):
     return "\n".join(lines)
 
 
-def get_story_md_page(data_file, n2d=None):
+def get_story_md_page(data_file, n2d=None, story_refs=None):
     with open(data_file, "r") as f:
         txt = f.read()
     txt = validate_and_rebuild(txt, story_wiki_tags)
@@ -255,12 +270,15 @@ def get_story_md_page(data_file, n2d=None):
             "角色剧情概括",
         ]:
             tag_content = parse_lines_to_bold_list(tag_content, n2d)
+        tag_content = link_stories(tag_content, page_refs(story_refs, data_file), prefix="")
         lines.append(f"## {tag}\n{tag_content}")
     out = "\n".join(lines)
     return char_name, output_filename, out
 
 
-def output_story_wiki(data_subdir="stories", site_subdir="stories", n2d=None):
+def output_story_wiki(
+    data_subdir="stories", site_subdir="stories", n2d=None, story_refs=None
+):
     story_files = get_txt_files(data_subdir)
     len(story_files)
     # write to the indivudual page
@@ -268,7 +286,9 @@ def output_story_wiki(data_subdir="stories", site_subdir="stories", n2d=None):
     index = []
     for f in story_files:
         # print(f)
-        name, _, out = get_story_md_page(os.path.join(data_subdir, f), n2d)
+        name, _, out = get_story_md_page(
+            os.path.join(data_subdir, f), n2d, story_refs
+        )
         out_file = f.replace(".txt", ".md")
         index.append((name, out_file))
         out_path = os.path.join(site_subdir, out_file)

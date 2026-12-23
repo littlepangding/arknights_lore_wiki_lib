@@ -3,7 +3,7 @@
   let data, on = -1, turn = 0;
   const norm = s => s.toLowerCase().replace(/[\s·・•.\-'’“”"]/g, "");
   const load = () => data ||= fetch(up + "search.json").then(r => { if (!r.ok) throw 0; return r.json(); })
-    .then(d => d.map(([t, u, k, a]) => ({ t, u, k, a, n: norm(t), an: a.map(norm) }))).catch(() => { data = null; throw 0; });
+    .then(d => d.map(([t, u, k, a, f]) => ({ t, u, k, a, f, n: norm(t), an: a.map(norm) }))).catch(() => { data = null; throw 0; });
   const score = (e, s) => {
     if (e.n === s) return [0]; const i = e.an.indexOf(s); if (i >= 0) return [1, e.a[i]];
     if (e.n.startsWith(s)) return [2]; if (e.n.includes(s)) return [3];
@@ -18,7 +18,9 @@
     if (!r.length) return note("没有找到相关的角色或剧情。");
     box.replaceChildren(...r.map(([sc, e]) => {
       const li = document.createElement("li"), a = document.createElement("a"), sm = document.createElement("small");
-      a.href = up + e.u + ".html"; a.textContent = e.t; sm.textContent = (e.k ? "剧情" : "角色") + (sc[1] ? "，又名 " + sc[1] : ""); a.append(sm); li.append(a); return li;
+      a.href = up + e.u + ".html"; a.textContent = e.t; sm.textContent = (e.k ? "剧情" : "角色") + (sc[1] ? "，又名 " + sc[1] : ""); a.append(sm);
+      if (e.f) a.prepend(Object.assign(document.createElement("img"), { src: up + "avatar/" + e.u.split("/")[1] + ".webp", alt: "", className: "face" }));
+      li.append(a); return li;
     })); box.hidden = false;
   }
   q.addEventListener("focus", () => { load().catch(() => {}); if (q.value) run(); }); q.addEventListener("input", run);
@@ -32,4 +34,57 @@
     }
   });
   document.addEventListener("click", e => { if (!e.target.closest(".find")) box.hidden = true; });
+})();
+
+// class filter on the character index
+(() => {
+  const bar = document.querySelector(".pick"); if (!bar) return;
+  bar.hidden = false;
+  const tiles = [...bar.parentElement.querySelectorAll("li[data-class]")], btns = [...bar.querySelectorAll("button")];
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    btns.forEach(x => x.setAttribute("aria-pressed", String(on && x === b)));
+    tiles.forEach(t => { t.hidden = on && t.dataset.class !== b.dataset.class; });
+  });
+})();
+// hover card on links to a character or a story (mouse or keyboard; touch goes straight to the page)
+(() => {
+  const up = document.body.dataset.up, can = matchMedia("(hover: hover) and (pointer: fine)");
+  let data, box, now, timer;
+  const load = () => data ||= fetch(up + "cards.json").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { data = null; return {}; });
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
+  const pic = (src, cls) => { const x = el("img", cls); x.src = up + src; x.alt = ""; return x; };
+  const key = a => { const m = /(?:^|\/)(char_v3|stories)\/([^\/?#]+)\.html$/.exec(decodeURI(a.pathname)); return m && m[1] + "/" + m[2]; };
+  const hide = () => { clearTimeout(timer); if (box) box.hidden = true; now?.removeAttribute("aria-describedby"); now = null; };
+  function fill(c, k) {
+    box.replaceChildren(); box.className = "card" + (c.e ? " wide-art" : "");
+    const head = el("div", "head"), id = k.split("/")[1], t = el("div");
+    if (c.f) head.append(pic("avatar/" + id + ".webp", "face"));
+    if (c.e) box.append(pic("event/" + id + ".webp", "ev"));
+    if (c.l) { const l = el("small", "", c.l); l.lang = "en"; t.append(l); }
+    t.append(el("b", "", c.n));
+    const f = el("p", "facts");
+    if (c.c) { const j = el("span", "job"); j.append(pic("class/" + c.c + ".webp"), c.cn); f.append(j, el("span", "stars", "★".repeat(c.s))); if (c.g) f.append(el("span", "", c.g)); }
+    if (c.k) f.append(el("span", "", c.k)); if (c.d) f.append(el("span", "", c.d));
+    if (f.childNodes.length) t.append(f);
+    head.append(t); const body = el("div", "in"); body.append(head, el("p", "", c.t));
+    if (c.w) { const w = el("div", "who"); w.append(...c.w.map(i => pic("avatar/" + i + ".webp", "face"))); body.append(w); }
+    box.append(body);
+  }
+  async function show(a) {
+    const k = key(a), c = (await load())[k]; if (now !== a) return; if (!c) { now = null; return; }
+    if (!box) { box = el("div"); box.id = "card"; box.setAttribute("role", "tooltip"); document.body.append(box); }
+    fill(c, k); box.hidden = false; a.setAttribute("aria-describedby", "card");
+    const r = a.getClientRects()[0] || a.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, gap = 10;
+    box.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + "px";
+    box.style.top = (r.bottom + gap + h < innerHeight || r.top - gap - h < 60 ? Math.min(r.bottom + gap, Math.max(60, innerHeight - h - 8)) : r.top - gap - h) + "px";
+  }
+  const want = (a, wait) => { if (a === now) return; hide(); if (!key(a) || a.pathname === location.pathname) return; now = a; load(); timer = setTimeout(show, wait, a); };
+  const link = e => e.target.closest?.("main a[href]");
+  document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse" || !can.matches) return; const a = link(e); if (a) want(a, 220); else if (now) hide(); });
+  document.addEventListener("pointermove", e => { if (now || e.pointerType !== "mouse" || !can.matches) return; const a = link(e); if (a) want(a, 220); }, { passive: true });
+  document.addEventListener("focusin", e => { const a = link(e); if (a && a.matches(":focus-visible")) want(a, 220); else hide(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  addEventListener("scroll", hide, { passive: true }); document.addEventListener("pointerdown", hide); document.documentElement.addEventListener("pointerleave", hide);
 })();

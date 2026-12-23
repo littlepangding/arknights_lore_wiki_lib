@@ -76,7 +76,10 @@ scripts/
   get_story_wiki.py               # LLM: 1 event -> data/stories/<id>.txt
   get_char_wiki_v3.py             # LLM (3-step, checkpointed): 1 char -> data/char_v3/<file>.txt
   compile_website.py              # render docs/, build indexes, emit README "what's new" snippet
-  export_website.py               # docs/*.md -> static website in dist/website (assets in website/)
+  update_website.py               # one command: the next two + compile_website + fetch_site_assets (skill: update-website)
+  postprocess_wiki.py             # placeholders in data/, story links -> data/story_refs.json (no LLM; run before compile)
+  fetch_site_assets.py            # portraits, icons, event art -> tmp/site_assets (never committed); --verify = optional LLM check
+  export_website.py               # docs/*.md -> static website in dist/website (assets and portrait overrides in website/)
   kb/                             # KB CLIs (build / query / lookup / summarize / relations / health / source_pack / audit_claim / audit_wiki / consistency)
 kb/                               # KB on-disk artifacts (single top-level anchor)
   data/                           # deterministic raw chunks + indexes  (gitignored)

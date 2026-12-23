@@ -277,9 +277,10 @@ def archive_llm_output(label: str, content: str, *, kind: str = "out") -> Option
 
 
 def get_txt_files(path):
+    # sorted: where two pages share a name, the last one wins in the index, so the order must not depend on the disk
     return [
         f
-        for f in os.listdir(path)
+        for f in sorted(os.listdir(path))
         if f.endswith(".txt") and os.path.isfile(os.path.join(path, f))
     ]
 
