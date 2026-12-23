@@ -82,7 +82,7 @@ It runs four steps, each also usable alone and safe to repeat:
 
 - Story characters get the picture that is on screen while they speak in the stories their page lists. To correct one, edit `website/portraits.json`: `{"extended_char_x": "avg_npc_1_1#1$1"}` uses that picture, `null` uses none.
 - `--verify` (optional, LLM cost; works with `--llm claude|cli|gai`) lets a vision model look for wrong portraits. Only new matches are asked about.
-- Links are relative, so the folder can be served under any path. `--base-url` sets the canonical address; `--index` lets search engines in and writes `sitemap.xml`.
+- Links are relative, so the folder can be served under any path. `--base-url` sets the canonical address (default https://arknightswiki.com/); `--clean-urls` drops `.html` from links, which Cloudflare Pages needs; `--index` lets search engines in and writes `sitemap.xml`.
 - The pictures belong to Hypergryph and are never committed (`tmp/` is gitignored). `--no-assets` builds a text-only site.
 - Credits on the site: `MAKERS` in `scripts/export_website.py`.
 
